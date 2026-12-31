@@ -1,15 +1,15 @@
 <section
-  class="design-touch-actions mx-auto grid max-w-sm gap-5 medium:pt-8 expanded:mt-4 expanded:max-w-none expanded:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] expanded:gap-6 expanded:pt-0 large:mt-10 large:gap-10"
+  class="design-touch-actions mx-auto grid max-w-sm gap-5 medium:pt-8 business:max-w-md essential:max-w-sm product:expanded:mt-4 product:expanded:max-w-none product:expanded:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] product:expanded:gap-6 product:expanded:pt-0 product:large:mt-10 product:large:gap-10"
 >
   <header
-    class="min-w-0 expanded:flex expanded:flex-col expanded:justify-between expanded:rounded-2xl expanded:bg-primary-container expanded:p-8 expanded:text-on-primary-container large:p-10"
+    class="min-w-0 business:border-b business:border-outline-variant business:pb-5 product:expanded:flex product:expanded:flex-col product:expanded:justify-between product:expanded:rounded-2xl product:expanded:bg-primary-container product:expanded:p-8 product:expanded:text-on-primary-container product:large:p-10"
   >
     <div>
       <h1
         id="auth-heading"
         tabindex="-1"
         data-route-focus
-        class="type-headline-lg-emphasized expanded:type-display-md-emphasized large:type-display-lg-emphasized"
+        class="type-headline-lg-emphasized product:expanded:type-display-md-emphasized product:large:type-display-lg-emphasized"
       >
         {{ copy().title }}
       </h1>
@@ -17,11 +17,11 @@
     <div>
       @if (sampleAccount) {
         <div
-          class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 expanded:mt-6 expanded:flex-col expanded:items-start"
+          class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 product:expanded:mt-6 product:expanded:flex-col product:expanded:items-start"
         >
           <p
             id="sample-notice"
-            class="type-body-sm text-on-surface-variant expanded:text-on-primary-container"
+            class="type-body-sm text-on-surface-variant product:expanded:text-on-primary-container"
           >
             @if (mode() === 'register') {
               Use @example.test and a fake password.
@@ -42,14 +42,14 @@
       @if (completed() === 'verified') {
         <p
           role="status"
-          class="mt-3 type-body-md text-on-surface expanded:text-on-primary-container"
+          class="mt-3 type-body-md text-on-surface product:expanded:text-on-primary-container"
         >
           Email verified.
         </p>
       } @else if (completed() === 'reset') {
         <p
           role="status"
-          class="mt-3 type-body-md text-on-surface expanded:text-on-primary-container"
+          class="mt-3 type-body-md text-on-surface product:expanded:text-on-primary-container"
         >
           Password reset.
         </p>
@@ -65,7 +65,7 @@
     </div>
   </header>
   <div
-    class="min-w-0 expanded:flex expanded:flex-col expanded:justify-center expanded:py-8 expanded:px-4 large:px-12"
+    class="min-w-0 product:expanded:flex product:expanded:flex-col product:expanded:justify-center product:expanded:py-8 product:expanded:px-4 product:large:px-12"
   >
     <p role="status" aria-atomic="true" class="sr-only">
       {{

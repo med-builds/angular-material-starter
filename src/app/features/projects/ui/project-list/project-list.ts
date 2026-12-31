@@ -8,44 +8,57 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
   host: { class: 'block' },
   imports: [MatButton, MatCard],
   template: `
-    <div class="grid gap-2">
+    <div
+      role="list"
+      aria-label="Projects"
+      class="grid gap-2 essential:gap-0 essential:divide-y essential:divide-outline-variant product:gap-4 product:medium:grid-cols-2 product:large:grid-cols-3"
+    >
       @for (project of projects(); track project.id) {
-        <mat-card appearance="filled" class="gap-3 p-5 compact:gap-2 compact:p-3">
-          <div class="flex flex-col gap-3 medium:flex-row medium:items-center">
-            <div class="min-w-0 flex-1 space-y-2">
-              <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <h2 class="type-title-lg-emphasized wrap-anywhere">{{ project.name }}</h2>
-                <span
-                  class="type-label-md rounded-full px-3 py-1"
-                  [class]="statusClasses[project.status]"
-                >
-                  {{ statusLabels[project.status] }}
-                </span>
+        <div role="listitem" class="flex min-w-0">
+          <mat-card
+            appearance="filled"
+            class="h-full w-full min-w-0 gap-3 p-5 essential:px-0 essential:py-4 product:p-5 compact:gap-2 compact:p-3"
+          >
+            <div
+              class="flex h-full flex-col gap-3 medium:flex-row medium:items-center product:medium:flex-col product:medium:items-start"
+            >
+              <div class="min-w-0 flex-1 space-y-2 product:w-full">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <h2 class="type-title-md wrap-anywhere product:type-title-lg-emphasized">
+                    {{ project.name }}
+                  </h2>
+                  <span
+                    class="type-label-md rounded-full px-3 py-1 essential:rounded-sm business:rounded-sm"
+                    [class]="statusClasses[project.status]"
+                  >
+                    {{ statusLabels[project.status] }}
+                  </span>
+                </div>
+                <p class="type-body-md wrap-anywhere text-on-surface-variant">
+                  {{ project.description || 'No description' }}
+                </p>
               </div>
-              <p class="type-body-md wrap-anywhere text-on-surface-variant">
-                {{ project.description || 'No description' }}
-              </p>
+              <div class="design-touch-actions flex flex-wrap items-center gap-2 product:mt-auto">
+                <button
+                  matButton="tonal"
+                  type="button"
+                  [attr.aria-label]="'Edit ' + project.name"
+                  (click)="editProject.emit(project)"
+                >
+                  Edit
+                </button>
+                <button
+                  matButton
+                  type="button"
+                  [attr.aria-label]="'Delete ' + project.name"
+                  (click)="deleteProject.emit(project)"
+                >
+                  Delete
+                </button>
+              </div>
             </div>
-            <div class="design-touch-actions flex flex-wrap items-center gap-2">
-              <button
-                matButton="tonal"
-                type="button"
-                [attr.aria-label]="'Edit ' + project.name"
-                (click)="editProject.emit(project)"
-              >
-                Edit
-              </button>
-              <button
-                matButton
-                type="button"
-                [attr.aria-label]="'Delete ' + project.name"
-                (click)="deleteProject.emit(project)"
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        </mat-card>
+          </mat-card>
+        </div>
       }
     </div>
   `,

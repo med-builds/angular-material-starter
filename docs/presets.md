@@ -70,6 +70,37 @@ npx ng generate @angular/material:theme-color --primary-color="#006B60" --second
 npx ng generate @angular/material:theme-color --primary-color="#6846B5" --tertiary-color="#C35D35" --include-high-contrast=true --directory=src/ --force
 ```
 
+## Identity and interaction
+
+Each preset changes how the same feature is organized, not just its accent.
+The underlying route, data, validation and Material controls stay shared.
+
+- **Essential — calm, utility-first.** A narrower reading column, regular type,
+  flat surface-level list with dividers, inline actions and an understated
+  progress summary. Inspired by [Apple's design principles](https://developer.apple.com/design/human-interface-guidelines/design-principles/)
+  and [Material lists and dividers](https://m3.material.io/components/lists/guidelines).
+- **Business — structured workbench.** A tonal navigation pane, compact title
+  and status summary, one table toolbar with search, filter and primary action,
+  clear row boundaries and hover/focus feedback. On smaller screens the same
+  data becomes a readable list; reduced density is precision-pointer-only.
+  Based on [Material desktop layout](https://m3.material.io/foundations/desktop),
+  [Material density](https://m3.material.io/foundations/layout/grids-spacing/density)
+  and [Carbon data table guidance](https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines).
+  No Carbon dependencies are introduced.
+- **Product — expressive studio.** A broader content canvas, high-contrast type
+  roles, a primary tonal hero with a clearly contained tertiary progress
+  panel, responsive feed of project cards with anchored actions. Auth uses
+  a split composition on expanded screens, whereas Business/Essential stay
+  focused in a single column. Based on [M3 canonical layouts](https://m3.material.io/foundations/layout/canonical-layouts)
+  and [Google's Expressive research](https://design.google/library/expressive-material-design-google-research).
+
+The centralized Tailwind `essential:`, `business:` and `product:` variants
+scope layout and existing semantic utilities to the root identity. Component
+tokens remain exclusively in the Material theme. No extra font, UI framework,
+animation engine, feature-controller duplication or decorative illustrations.
+Expressive is independent: Standard/Compact keep the selected identity's
+palette and structure. Primary touch actions remain at least 48px visibly.
+
 ## Appearance
 
 Appearance is independent of the application preset. Set the default in

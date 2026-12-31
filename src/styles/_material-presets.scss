@@ -18,7 +18,7 @@
       (
         elevated-container-shape: var(--mat-sys-corner-medium),
         filled-container-shape: var(--mat-sys-corner-medium),
-        filled-container-color: var(--mat-sys-surface-container-low),
+        filled-container-color: var(--mat-sys-surface),
         outlined-container-shape: var(--mat-sys-corner-medium),
       )
     );
@@ -110,6 +110,14 @@
         outlined-container-shape: var(--mat-sys-corner-medium),
       )
     );
+    .design-tonal-progress {
+      @include mat.progress-bar-overrides(
+        (
+          active-indicator-color: var(--mat-sys-on-tertiary-container),
+          track-color: color-mix(in srgb, var(--mat-sys-on-tertiary-container) 20%, transparent),
+        )
+      );
+    }
     @include mat.dialog-overrides(
       (
         container-shape: var(--mat-sys-corner-extra-large),

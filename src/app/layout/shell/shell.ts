@@ -24,10 +24,10 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
     >
     <header>
       <div
-        class="mx-auto flex min-h-16 items-center justify-between gap-4 px-6"
-        [class.max-w-4xl]="!authPage() && !business()"
+        class="mx-auto flex min-h-16 items-center justify-between gap-4 px-4 medium:px-6"
+        [class.max-w-3xl]="!authPage() && preset() === 'essential'"
         [class.max-w-7xl]="business()"
-        [class.max-w-6xl]="authPage()"
+        [class.max-w-6xl]="authPage() || preset() === 'product'"
       >
         @if (authPage()) {
           <a
@@ -37,7 +37,10 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
             >Starter</a
           >
         } @else {
-          <span class="type-title-lg text-on-surface">Starter</span>
+          <span
+            class="type-title-lg text-on-surface essential:type-title-md business:type-title-md product:type-title-lg-emphasized"
+            >Starter</span
+          >
         }
         @if (accountLoader && preset() !== 'essential' && !authPage()) {
           @if (account(); as control) {
@@ -54,26 +57,26 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
     </header>
     <div
       class="mx-auto"
-      [class.max-w-4xl]="!authPage() && !business()"
-      [class.max-w-6xl]="authPage()"
+      [class.max-w-3xl]="!authPage() && preset() === 'essential'"
+      [class.max-w-6xl]="authPage() || preset() === 'product'"
       [class.max-w-7xl]="business()"
       [class.expanded:flex]="business()"
     >
       @if (business()) {
         <nav
           aria-label="Project navigation"
-          class="flex flex-wrap gap-1 px-6 pt-2 expanded:w-52 expanded:shrink-0 expanded:flex-col expanded:pt-6"
+          class="mx-4 mt-2 flex flex-wrap gap-1 rounded-lg bg-surface-container-low p-2 medium:mx-6 expanded:sticky expanded:top-6 expanded:mx-0 expanded:mt-6 expanded:ml-6 expanded:w-48 expanded:shrink-0 expanded:self-start expanded:flex-col expanded:p-3"
         >
           <a
             routerLink="/"
             fragment="projects-heading"
-            class="flex min-h-12 items-center rounded-full px-4 type-label-lg text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
+            class="flex min-h-12 items-center rounded-sm px-4 type-label-lg text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
             >Overview</a
           >
           <a
             routerLink="/"
             fragment="projects-list"
-            class="flex min-h-12 items-center rounded-full px-4 type-label-lg text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
+            class="flex min-h-12 items-center rounded-sm px-4 type-label-lg text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
             >Projects</a
           >
         </nav>
@@ -82,7 +85,7 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
         #main
         id="main-content"
         tabindex="-1"
-        class="min-w-0 flex-1 bg-surface p-6 text-on-surface"
+        class="min-w-0 flex-1 bg-surface p-4 text-on-surface medium:p-6"
       >
         @if (preview && !authPage()) {
           <div class="mb-6"><ng-container *ngComponentOutlet="preview" /></div>

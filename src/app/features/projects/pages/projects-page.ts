@@ -8,6 +8,7 @@ import {
   viewChild,
   ViewContainerRef,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { MatButton } from '@angular/material/button';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -29,6 +30,7 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
 @Component({
   selector: 'app-projects-page',
   imports: [
+    NgTemplateOutlet,
     MatButton,
     MatFormField,
     MatLabel,
@@ -40,38 +42,7 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
   ],
   template: `
     <section class="space-y-6 compact:space-y-4 design-density" aria-labelledby="projects-heading">
-      <header
-        class="space-y-4"
-        [class]="
-          preset() === 'product'
-            ? 'rounded-2xl bg-primary-container p-5 text-on-primary-container medium:p-8'
-            : business()
-              ? 'rounded-lg bg-surface-container p-4'
-              : ''
-        "
-      >
-        <div class="flex flex-col gap-5 medium:flex-row medium:items-center medium:justify-between">
-          <div class="space-y-2">
-            <h1
-              id="projects-heading"
-              [class]="
-                preset() === 'product'
-                  ? 'type-headline-lg-emphasized medium:type-display-sm-emphasized'
-                  : 'type-headline-md-emphasized'
-              "
-            >
-              Projects
-            </h1>
-            <p class="type-body-md">Local demo · changes reset on reload.</p>
-          </div>
-          <div class="space-y-2 medium:w-56">
-            <p class="type-display-sm-emphasized">
-              {{ completedProjects() }}<span class="type-title-lg"> / {{ projects().length }}</span>
-            </p>
-            <p class="type-label-lg">Projects completed</p>
-            <mat-progress-bar aria-label="Project completion" [value]="completionPercentage()" />
-          </div>
-        </div>
+      <ng-template #newProjectAction>
         <button
           #newProject
           matButton="filled"
@@ -81,9 +52,47 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
         >
           New project
         </button>
+      </ng-template>
+
+      <header
+        class="space-y-4 essential:border-b essential:border-outline-variant essential:pb-5 business:border-b business:border-outline-variant business:pb-4 product:rounded-2xl product:bg-primary-container product:p-5 product:text-on-primary-container product:medium:p-8"
+      >
+        <div
+          class="grid gap-4 medium:grid-cols-[minmax(0,1fr)_auto] medium:items-center product:medium:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)]"
+        >
+          <div class="min-w-0 space-y-3">
+            <h1
+              id="projects-heading"
+              class="type-headline-md essential:type-headline-lg product:type-headline-lg-emphasized product:medium:type-display-md-emphasized"
+            >
+              Projects
+            </h1>
+            <p
+              class="type-body-sm essential:text-on-surface-variant business:text-on-surface-variant"
+            >
+              Local demo · changes reset on reload.
+            </p>
+            @if (!business()) {
+              <div class="design-touch-actions">
+                <ng-container *ngTemplateOutlet="newProjectAction" />
+              </div>
+            }
+          </div>
+          <div
+            class="space-y-2 medium:min-w-48 design-tonal-progress product:rounded-xl product:bg-tertiary-container product:p-4 product:text-on-tertiary-container product:medium:p-6"
+          >
+            <p class="type-label-lg">Projects completed</p>
+            <p class="type-title-lg product:type-display-sm-emphasized">
+              {{ completedProjects() }}<span class="type-title-md"> / {{ projects().length }}</span>
+            </p>
+            <mat-progress-bar aria-label="Project completion" [value]="completionPercentage()" />
+          </div>
+        </div>
       </header>
 
-      <div class="grid gap-3 medium:grid-cols-2">
+      <div
+        class="grid gap-3 medium:grid-cols-2 business:expanded:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] business:expanded:items-center"
+      >
         <mat-form-field class="w-full">
           <mat-label>Search projects</mat-label>
           <input
@@ -104,6 +113,11 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
             }
           </select>
         </mat-form-field>
+        @if (business()) {
+          <div class="design-touch-actions medium:col-span-2 expanded:col-span-1">
+            <ng-container *ngTemplateOutlet="newProjectAction" />
+          </div>
+        }
       </div>
       <p id="projects-list" class="type-label-lg text-on-surface-variant">
         {{ filteredProjects().length }} of {{ projects().length }} projects

@@ -7,21 +7,21 @@ import { AuthSession } from '../../../../core/auth/data-access/auth-session';
   imports: [MatButton, RouterLink],
   template: `
     <section
-      class="design-touch-actions mx-auto grid max-w-sm gap-5 medium:pt-8 expanded:mt-4 expanded:max-w-none expanded:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] expanded:gap-6 expanded:pt-0 large:mt-10 large:gap-10"
+      class="design-touch-actions mx-auto grid max-w-sm gap-5 medium:pt-8 business:max-w-md essential:max-w-sm product:expanded:mt-4 product:expanded:max-w-none product:expanded:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] product:expanded:gap-6 product:expanded:pt-0 product:large:mt-10 product:large:gap-10"
     >
       <header
-        class="min-w-0 expanded:flex expanded:flex-col expanded:justify-center expanded:rounded-2xl expanded:bg-primary-container expanded:p-8 expanded:text-on-primary-container large:p-10"
+        class="min-w-0 business:border-b business:border-outline-variant business:pb-5 product:expanded:flex product:expanded:flex-col product:expanded:justify-center product:expanded:rounded-2xl product:expanded:bg-primary-container product:expanded:p-8 product:expanded:text-on-primary-container product:large:p-10"
       >
         <h1
           tabindex="-1"
           data-route-focus
-          class="type-headline-lg-emphasized expanded:type-display-md-emphasized large:type-display-lg-emphasized"
+          class="type-headline-lg-emphasized product:expanded:type-display-md-emphasized product:large:type-display-lg-emphasized"
         >
           My account
         </h1>
       </header>
       <div
-        class="min-w-0 expanded:flex expanded:flex-col expanded:justify-center expanded:py-8 expanded:px-4 large:px-12"
+        class="min-w-0 product:expanded:flex product:expanded:flex-col product:expanded:justify-center product:expanded:py-8 product:expanded:px-4 product:large:px-12"
       >
         @let state = auth.state();
         @switch (state.kind) {

@@ -15,6 +15,11 @@
   --breakpoint-xlarge: 100rem;
 }
 
+/* The same semantic utilities adapt to each application identity. */
+@custom-variant essential (&:where(html[data-preset='essential'] *));
+@custom-variant business (&:where(html[data-preset='business'] *));
+@custom-variant product (&:where(html[data-preset='product'] *));
+
 /* Compact is deliberately limited to expanded precision-pointer layouts. */
 @custom-variant compact {
   @media (min-width: 52.5rem) and (hover: hover) and (pointer: fine) {

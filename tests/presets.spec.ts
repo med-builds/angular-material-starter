@@ -220,3 +220,65 @@ test('normal starter homepage exposes both selectors without enabling mock auth'
   await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(0);
   expect(calls).toEqual([]);
 });
+
+test('preset identity changes the actual reading and work layouts, not only tokens', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto(demo);
+  const picker = page.getByRole('combobox', { name: 'Application preset' });
+  const appearance = page.getByRole('combobox', { name: 'Appearance' });
+  const projectList = page.getByRole('list', { name: 'Projects' });
+  await expect(projectList).toHaveCSS(
+    'grid-template-columns',
+    /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px \d+(?:\.\d+)?px$/,
+  );
+  await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toHaveCSS(
+    'font-weight',
+    '500',
+  );
+  const progress = page.locator('.design-tonal-progress');
+  const progressColor = await progress.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const tertiary = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.backgroundColor = 'var(--mat-sys-tertiary-container)';
+    document.body.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  });
+  expect(progressColor).toBe(tertiary);
+
+  await picker.selectOption('essential');
+  await appearance.selectOption('standard');
+  await expect(projectList).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px$/);
+  const card = page.getByRole('listitem').first().locator('mat-card');
+  const surface = await page.locator('body').evaluate((el) => getComputedStyle(el).backgroundColor);
+  await expect(card).toHaveCSS('background-color', surface);
+  await expect(page.getByRole('listitem').first()).toHaveCSS('border-bottom-width', '1px');
+  await expect(page.getByRole('button', { name: 'New project' })).toHaveCSS('height', '48px');
+
+  await picker.selectOption('business');
+  await appearance.selectOption('compact');
+  const search = page.getByRole('searchbox', { name: 'Search projects' });
+  const create = page.getByRole('button', { name: 'New project' });
+  const searchBox = await page.locator('mat-form-field').filter({ has: search }).boundingBox();
+  const createBox = await create.boundingBox();
+  expect(searchBox && createBox && Math.abs(searchBox.y - createBox.y)).toBeLessThanOrEqual(2);
+  await expect(page.getByRole('table', { name: 'Projects' })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete Website refresh' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete project' }).click();
+  await expect(create).toBeFocused();
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+  const authHeading = page.getByRole('heading', { name: 'Sign in', exact: true });
+  await expect(authHeading).toBeVisible();
+  const authSection = page.locator('app-auth-form > section');
+  await expect(authSection).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px$/);
+  await page.getByRole('link', { name: 'Starter home' }).click();
+  await picker.selectOption('product');
+  await appearance.selectOption('expressive');
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await expect(authHeading).toBeVisible();
+  await expect(authSection).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/);
+});

@@ -139,7 +139,7 @@ test('Projects visibly applies Expressive size, shape, emphasis and reduced moti
   await page.evaluate(() => document.documentElement.removeAttribute('data-design'));
   await expect(hero).toHaveCSS('border-radius', '28px');
   await expect(heading).toHaveCSS('font-weight', '400');
-  await expect(primary).toHaveCSS('height', '40px');
+  await expect(primary).toHaveCSS('height', '48px');
   await expect(primary).toHaveCSS('border-radius', '9999px');
   await expect(page.getByRole('progressbar', { name: 'Project completion' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);

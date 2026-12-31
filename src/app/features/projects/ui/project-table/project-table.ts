@@ -30,7 +30,7 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
     MatRowDef,
   ],
   template: `
-    <div class="overflow-x-auto rounded-lg bg-surface-container">
+    <div class="overflow-x-auto rounded-lg border border-outline-variant bg-surface-container-low">
       <table mat-table [dataSource]="projects()" aria-label="Projects" class="w-full">
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>Project</th>
@@ -71,7 +71,11 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: columns"
+          class="hover:bg-surface-container-high focus-within:bg-surface-container-high"
+        ></tr>
       </table>
     </div>
   `,
