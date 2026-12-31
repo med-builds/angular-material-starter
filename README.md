@@ -9,7 +9,7 @@ default, Vitest and strict templates. No UI wrappers or app-specific infrastruct
 
 ## Start
 
-Create a repository using GitHub's **Use this template**. Install Node 24 and run:
+Create a repository using GitHub's **Use this template**. Install Node 24.15 or later in the 24.x line (see [Angular's compatibility table](https://angular.dev/reference/versions)) and run:
 
 ```sh
 npm ci
@@ -23,7 +23,7 @@ Replace the minimal Home page with your first feature. Change the name and gener
 your brand's palette using the official schematic:
 
 ```sh
-ng generate @angular/material:theme-color --primary-color="#3F51B5" --include-high-contrast=true --directory=src/ --force
+npx ng generate @angular/material:theme-color --primary-color="#3F51B5" --include-high-contrast=true --directory=src/ --force
 ```
 
 **Important:** a GitHub template copies files once; later fixes do not flow into
@@ -112,8 +112,12 @@ as guides and add layers when actually needed.
   A separate test-only entry exercises stock menus and dialogs with keyboard
   navigation in light/dark and high contrast. It does not ship in production.
 
-Combined baseline: Chrome/Edge 123+, Safari 17.5+, Firefox 128+ (Tailwind v4
-requires Firefox 128). No separate dark CSS bundle or legacy animations package.
+Combined minimum requirements: Chrome/Edge 123+, Safari 17.5+, Firefox 128+
+([Angular 22 Baseline](https://angular.dev/reference/versions),
+[Tailwind v4 browser support](https://tailwindcss.com/docs/compatibility),
+and Material’s light-dark() CSS tokens). No separate dark CSS bundle or legacy
+animations package. These are compatibility floors, not claims that every
+minimum-version browser was tested.
 
 The form-field provider (outlined, dynamic hints) is centralized in core.
 Register it in a lazy feature route that contains forms, as the test fixture
@@ -217,7 +221,19 @@ hosted build. Standard local and GitHub Actions use Playwright's bundled
 browser; the alternate executable is limited to the hosted fallback.
 Copied apps can omit the fallback and use their working Actions runner.
 
-Production bundle stats: `ng build --stats-json`. Angular's initial budget is
+To check all three browser engines locally without changing the normal CI
+budget, use Playwright's official browser switch:
+
+```sh
+npx playwright install --with-deps chromium firefox webkit
+npm run test:e2e -- --browser=all
+```
+
+WebKit on Linux is useful Safari-engine coverage, not a substitute for real
+Safari/iOS testing. Use physical devices for platform-specific input, layout,
+and accessibility checks before shipping features.
+
+Production bundle stats: `npm run build -- --stats-json`. Angular's initial budget is
 500 kB warning / 1 MB error; report both the initial bundle and lazy chunks
 used by the first page (do not hide startup costs by moving code to chunks).
 
@@ -241,6 +257,15 @@ curves in both presets, reduced motion, overlay inheritance and preset independe
 server for exact/nested paths, body/query preservation and error status
 propagation. This is not an end-to-end Spring Boot or container verification;
 Docker/nginx remain deployment-specific recipes.
+
+Additional adoption verification (Dec 31, 2026): a fresh default-branch
+checkout passed a lockfile install and the full static/unit/build gate.
+The same 16 browser cases passed on Chromium, Firefox 162.0.1 and Linux
+WebKit 27.2 (48 passing cases overall). A disposable copy was rebranded
+using the Material palette schematic, then the optional Expressive styles
+and root attribute were removed; the check/build still passed and the
+production CSS contained no Expressive or motion preset custom properties.
+No production feature code needed to change.
 
 ## Official documentation
 
