@@ -1,5 +1,5 @@
-# Generated Material palette: regenerate using the schematic instead of editing.
+# Generated files and third-party assets: preserve their original contents.
+package-lock.json
 src/_theme-colors.scss
-src/styles/palettes/essential/_theme-colors.scss
-src/styles/palettes/business/_theme-colors.scss
-src/styles/palettes/content/_theme-colors.scss
+src/styles/palettes/**/_theme-colors.scss
+public/licenses/

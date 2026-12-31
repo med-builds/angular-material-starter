@@ -148,21 +148,16 @@
           }
         },
         "test": {
-          "builder": "@angular/build:unit-test",
-          "options": {
-            "include": ["**/*.spec.ts", "../docs/recipes/**/*.spec.ts"]
-          }
+          "builder": "@angular/build:unit-test"
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
             "lintFilePatterns": [
-              "src/**/*.ts",
-              "src/**/*.html",
-              "tests/fixtures/material/**/*.ts",
-              "docs/recipes/**/*.ts",
-              "tests/fixtures/auth/**/*.ts",
-              "demo/auth/frontend/**/*.ts"
+              "src/**/*.{ts,html}",
+              "tests/**/*.{ts,html}",
+              "demo/**/*.{ts,html}",
+              "playwright.config.ts"
             ]
           }
         }

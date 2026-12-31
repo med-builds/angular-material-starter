@@ -73,19 +73,18 @@ const materialTokenNamespace =
   '/^--(?:mat-|mdc-|app-expressive-|app-motion-|app-energy-|app-symbol-)/';
 
 export default {
-  ignoreFiles: [
-    'src/_theme-colors.scss',
-    'src/styles/palettes/essential/_theme-colors.scss',
-    'src/styles/palettes/business/_theme-colors.scss',
-    'src/styles/palettes/content/_theme-colors.scss',
-    'src/styles/palettes/intelligence/_theme-colors.scss',
-  ],
+  ignoreFiles: ['src/_theme-colors.scss', 'src/styles/palettes/**/_theme-colors.scss'],
   plugins: [sassColors],
   overrides: [
     { files: ['**/*.scss'], customSyntax: 'postcss-scss' },
     {
       // Tailwind consumes design tokens; it never defines Material/app token values.
-      files: ['src/**/*.css', 'src/app/**/*.scss', 'tests/fixtures/**/*.css'],
+      files: [
+        'src/**/*.css',
+        'src/app/**/*.scss',
+        'tests/fixtures/**/*.{css,scss}',
+        'demo/**/*.{css,scss}',
+      ],
       rules: {
         'property-disallowed-list': [
           [materialTokenNamespace],
@@ -109,7 +108,7 @@ export default {
     },
     {
       // Feature-local CSS can solve layout, but must not declare a second theme.
-      files: ['src/app/**/*.{css,scss}', 'tests/fixtures/**/*.css'],
+      files: ['src/app/**/*.{css,scss}', 'tests/fixtures/**/*.{css,scss}', 'demo/**/*.{css,scss}'],
       rules: {
         'property-disallowed-list': [
           [

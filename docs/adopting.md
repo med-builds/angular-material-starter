@@ -77,9 +77,9 @@ Linux WebKit is useful engine coverage but does not replace testing real Safari 
 
 Keep the Material smoke fixture as a design-system canary during palette, token and dependency changes. It exercises forms, notches, dialogs, menu focus, selection, pagination, responsive behavior, dark/high contrast, all Expressive token roles and reduced motion. Serve it with `npm start -- --configuration material-smoke` (Playwright uses port 4201).
 
-When real feature tests provide equivalent coverage, remove `tests/fixtures/material/`, `tests/material.spec.ts`, `tsconfig.material-smoke.json`, the matching build and serve configurations and Playwright web server, plus its dedicated lint/format references if applicable.
+When real feature tests provide equivalent coverage, remove `tests/fixtures/material/`, `tests/material.spec.ts`, `tsconfig.material-smoke.json`, the matching build and serve configurations and Playwright web server.
 
-The auth fixture (`auth-smoke`, Playwright port 4202) exercises the server contract and guard independently. Apps without auth can remove its fixture, tests, entry configurations, `tsconfig.auth-smoke.json`, lint references and Playwright web server together. Remove mock-demo files and tests only when no longer needed. None of these test-only fixtures are imported by production entries.
+The auth fixture (`auth-smoke`, Playwright port 4202) exercises the server contract and guard independently. Apps without auth can remove its fixture, tests, entry configurations, `tsconfig.auth-smoke.json` and Playwright web server together. Remove mock-demo files and tests only when no longer needed. None of these test-only fixtures are imported by production entries.
 
 ### CI and deployment
 

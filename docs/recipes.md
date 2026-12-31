@@ -41,7 +41,7 @@ To remove the subset, remove the Sass import and `symbols.assets()` / `symbols.t
 
 ## Lazy native service injection
 
-Use [Angular's injectAsync()](https://angular.dev/guide/di/lazy-loading-services) for genuinely deferred auto-provided services such as dialog and snackbar. The [recipe test](recipes/lazy-injection.spec.ts) proves that a service loads only when requested and reuses the DI singleton. Do not defer services needed synchronously at startup.
+Use [Angular's injectAsync()](https://angular.dev/guide/di/lazy-loading-services) for genuinely deferred auto-provided services such as dialog and snackbar. The [recipe test](../src/app/core/storage/browser-storage-lazy.spec.ts) proves that a service loads only when requested and reuses the DI singleton. Do not defer services needed synchronously at startup.
 
 ## Containers and production gateway
 
