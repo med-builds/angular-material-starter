@@ -98,6 +98,9 @@
             },
             "product": {
               "browser": "src/presets/product/main.ts"
+            },
+            "content": {
+              "browser": "src/presets/content/main.ts"
             }
           },
           "defaultConfiguration": "production"
@@ -128,6 +131,9 @@
             },
             "product": {
               "buildTarget": "angular-material-starter:build:development,product"
+            },
+            "content": {
+              "buildTarget": "angular-material-starter:build:development,content"
             }
           },
           "defaultConfiguration": "development",

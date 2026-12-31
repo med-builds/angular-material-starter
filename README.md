@@ -19,8 +19,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The default starter homepage and public demo have three independent application presets (Essential, Business,
-Product), each with its own generated palette and Material token overrides,
+The default starter homepage and public demo have four independent application presets (Essential, Business,
+Product, Content), each with its own generated palette and Material token overrides,
 and appearance choices (Standard, Expressive, Compact). Compare them on
 the same working Projects feature. Adopters can build or serve a selected
 entry using Angular CLI configurations; see [presets](docs/presets.md).

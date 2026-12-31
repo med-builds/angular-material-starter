@@ -1,6 +1,13 @@
 import { InjectionToken, Type, WritableSignal, signal } from '@angular/core';
 
-export type StarterPreset = 'essential' | 'business' | 'product';
+export const starterPresets = [
+  { id: 'essential', label: 'Essential' },
+  { id: 'business', label: 'Business' },
+  { id: 'product', label: 'Product' },
+  { id: 'content', label: 'Content' },
+] as const;
+
+export type StarterPreset = (typeof starterPresets)[number]['id'];
 
 export function applyStarterPreset(document: Document, preset: StarterPreset): void {
   document.documentElement.dataset['preset'] = preset;

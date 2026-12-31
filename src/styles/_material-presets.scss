@@ -1,9 +1,10 @@
 @use '@angular/material' as mat;
 @use './palettes/essential/theme-colors' as essential;
 @use './palettes/business/theme-colors' as business;
+@use './palettes/content/theme-colors' as content;
 
-// Only the color portion of Material's theme is emitted for alternate palettes.
-// The root owns the baseline Product palette, type scale, density and focus.
+// Alternate palettes emit color-only themes; Content also defines editorial typography.
+// The root owns the baseline Product palette, density and focus.
 @mixin theme() {
   &[data-preset='essential'] {
     @include mat.theme(
@@ -123,5 +124,57 @@
         container-shape: var(--mat-sys-corner-extra-large),
       )
     );
+  }
+
+  &[data-preset='content'] {
+    @include mat.theme(
+      (
+        color: (
+          primary: content.$primary-palette,
+          tertiary: content.$tertiary-palette,
+        ),
+        typography: (
+          brand-family: 'Georgia, serif',
+          plain-family: 'Roboto Variable',
+          regular-weight: 400,
+          medium-weight: 500,
+          bold-weight: 700,
+        ),
+      )
+    );
+    @include mat.card-overrides(
+      (
+        elevated-container-shape: var(--mat-sys-corner-large),
+        filled-container-shape: var(--mat-sys-corner-extra-large),
+        filled-container-color: var(--mat-sys-surface-container-lowest),
+        outlined-container-shape: var(--mat-sys-corner-large),
+      )
+    );
+    @include mat.button-overrides(
+      (
+        filled-container-shape: var(--mat-sys-corner-large),
+        tonal-container-shape: var(--mat-sys-corner-large),
+        outlined-container-shape: var(--mat-sys-corner-large),
+      )
+    );
+    @include mat.form-field-overrides(
+      (
+        outlined-container-shape: var(--mat-sys-corner-medium),
+      )
+    );
+    @include mat.dialog-overrides(
+      (
+        container-shape: var(--mat-sys-corner-large),
+      )
+    );
+    @include mat.list-overrides(
+      (
+        list-item-selected-container-color: var(--mat-sys-secondary-container),
+        list-item-container-shape: var(--mat-sys-corner-medium),
+      )
+    );
+    @media (prefers-contrast: more) {
+      @include content.high-contrast-overrides(color-scheme);
+    }
   }
 }

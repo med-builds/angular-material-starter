@@ -27,7 +27,7 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
         class="mx-auto flex min-h-16 items-center justify-between gap-4 px-4 medium:px-6"
         [class.max-w-3xl]="!authPage() && preset() === 'essential'"
         [class.max-w-7xl]="business()"
-        [class.max-w-6xl]="authPage() || preset() === 'product'"
+        [class.max-w-6xl]="authPage() || preset() === 'product' || preset() === 'content'"
       >
         @if (authPage()) {
           <a
@@ -38,11 +38,11 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
           >
         } @else {
           <span
-            class="type-title-lg text-on-surface essential:type-title-md business:type-title-md product:type-title-lg-emphasized"
+            class="type-title-lg text-on-surface essential:type-title-md business:type-title-md product:type-title-lg-emphasized content:type-title-lg"
             >Starter</span
           >
         }
-        @if (accountLoader && preset() !== 'essential' && !authPage()) {
+        @if (accountLoader && (preset() === 'business' || preset() === 'product') && !authPage()) {
           @if (account(); as control) {
             <ng-container *ngComponentOutlet="control" />
           } @else if (accountLoadFailed()) {
@@ -58,7 +58,7 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
     <div
       class="mx-auto"
       [class.max-w-3xl]="!authPage() && preset() === 'essential'"
-      [class.max-w-6xl]="authPage() || preset() === 'product'"
+      [class.max-w-6xl]="authPage() || preset() === 'product' || preset() === 'content'"
       [class.max-w-7xl]="business()"
       [class.expanded:flex]="business()"
     >

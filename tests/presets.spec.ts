@@ -100,6 +100,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         ['essential', '12px', '16px', '8px'],
         ['business', '8px', '12px', '4px'],
         ['product', '9999px', '28px', '12px'],
+        ['content', '16px', '16px', '12px'],
       ]) {
         await picker.selectOption(preset);
         await expect(root).toHaveAttribute('data-preset', preset);
@@ -190,7 +191,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           .analyze();
         expect(axe.violations).toEqual([]);
       }
-      expect(colors.size).toBe(3);
+      expect(colors.size).toBe(4);
     });
   }
 }
@@ -281,4 +282,78 @@ test('preset identity changes the actual reading and work layouts, not only toke
   await page.getByRole('link', { name: 'Sign in', exact: true }).click();
   await expect(authHeading).toBeVisible();
   await expect(authSection).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/);
+});
+
+test('Content reader preserves selection through editing and filtering, and falls back safely on deletion', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto(demo);
+  await page.getByRole('combobox', { name: 'Application preset' }).selectOption('content');
+  await page.getByRole('combobox', { name: 'Appearance' }).selectOption('standard');
+  const index = page.getByRole('listbox', { name: 'Project index' });
+  const reader = page.getByRole('article', { name: 'Website refresh' });
+  await expect(index).toBeVisible();
+  await expect(reader).toBeVisible();
+  await expect(reader.getByRole('heading', { name: 'Website refresh' })).toHaveCSS(
+    'font-family',
+    /Georgia|serif/,
+  );
+  await expect(page.getByRole('combobox', { name: 'Project to read' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(0);
+
+  const option = index.getByRole('option', { name: /API integration/ });
+  await option.focus();
+  await page.keyboard.press('Space');
+  await expect(option).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('article', { name: 'API integration' })).toBeVisible();
+  await page.getByRole('button', { name: 'Edit API integration' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Edit project' });
+  await dialog.getByRole('textbox', { name: 'Project name' }).fill('API integration guide');
+  await dialog.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByRole('article', { name: 'API integration guide' })).toBeVisible();
+  await page.locator('mat-snack-bar-container').getByRole('button', { name: 'Dismiss' }).click();
+  await page.getByRole('searchbox', { name: 'Search projects' }).fill('API');
+  await expect(page.getByRole('article', { name: 'API integration guide' })).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search projects' }).fill('');
+  await expect(page.getByRole('article', { name: 'API integration guide' })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete API integration guide' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete project' }).click();
+  await expect(page.getByRole('article', { name: 'Website refresh' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New project' })).toBeFocused();
+  await page.locator('mat-snack-bar-container').getByRole('button', { name: 'Dismiss' }).click();
+  const axe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations).toEqual([]);
+});
+
+test('Content reader reflows at 320px with a native selection control and high contrast', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ colorScheme: 'dark', contrast: 'more', reducedMotion: 'reduce' });
+  await page.goto(demo);
+  await page.getByRole('combobox', { name: 'Application preset' }).selectOption('content');
+  await page.getByRole('combobox', { name: 'Appearance' }).selectOption('standard');
+  await expect(page.getByRole('listbox', { name: 'Project index' })).toHaveCount(0);
+  const mobile = page.getByRole('combobox', { name: 'Project to read' });
+  await expect(mobile).toHaveValue('1');
+  await mobile.selectOption('3');
+  await expect(page.getByRole('article', { name: 'Accessibility review' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const axe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations).toEqual([]);
+  await page.evaluate(async () => {
+    document.documentElement.style.fontSize = '200%';
+    await document.fonts.ready;
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await expect(page.getByRole('article', { name: 'Accessibility review' })).toBeVisible();
 });

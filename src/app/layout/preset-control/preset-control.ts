@@ -2,7 +2,11 @@ import { Component, DOCUMENT, inject, signal } from '@angular/core';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { Appearance, applyAppearance } from '../../core/design-system/appearance';
-import { STARTER_PRESET, applyStarterPreset } from '../../core/presets/starter-preset';
+import {
+  STARTER_PRESET,
+  applyStarterPreset,
+  starterPresets,
+} from '../../core/presets/starter-preset';
 
 @Component({
   selector: 'app-preset-control',
@@ -11,16 +15,18 @@ import { STARTER_PRESET, applyStarterPreset } from '../../core/presets/starter-p
     @defer (on immediate) {
       <section aria-label="Starter preview" class="grid gap-3 medium:grid-cols-2 design-density">
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
-          <mat-label>Application preset</mat-label>
+          <mat-label>Preset</mat-label>
           <select
             matNativeControl
             #appPreset
-            [value]="preset()"
+            aria-label="Application preset"
             (change)="setPreset(appPreset.value)"
           >
-            <option value="essential">Essential</option>
-            <option value="business">Business</option>
-            <option value="product">Product</option>
+            @for (option of presets; track option.id) {
+              <option [value]="option.id" [selected]="option.id === preset()">
+                {{ option.label }}
+              </option>
+            }
           </select>
         </mat-form-field>
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
@@ -44,6 +50,7 @@ import { STARTER_PRESET, applyStarterPreset } from '../../core/presets/starter-p
 })
 export class PresetControl {
   private readonly document = inject(DOCUMENT);
+  protected readonly presets = starterPresets;
   protected readonly preset = inject(STARTER_PRESET);
   protected readonly appearance = signal<Appearance>('expressive');
 
@@ -59,9 +66,10 @@ export class PresetControl {
   }
 
   protected setPreset(value: string): void {
-    if (value === 'essential' || value === 'business' || value === 'product') {
-      this.preset.set(value);
-      applyStarterPreset(this.document, value);
+    const preset = starterPresets.find((option) => option.id === value);
+    if (preset) {
+      this.preset.set(preset.id);
+      applyStarterPreset(this.document, preset.id);
     }
   }
 

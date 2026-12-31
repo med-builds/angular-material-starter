@@ -21,6 +21,7 @@ import type {
   ConfirmationDialog as ConfirmationDialogComponent,
 } from '../../../shared/ui/confirmation-dialog/confirmation-dialog';
 import { STARTER_PRESET } from '../../../core/presets/starter-preset';
+import { ProjectReader } from '../ui/project-reader/project-reader';
 import { ProjectTable } from '../ui/project-table/project-table';
 import { ProjectList } from '../ui/project-list/project-list';
 import { ProjectsStore } from '../data-access/projects-store';
@@ -38,6 +39,7 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
     MatProgressBar,
     ProjectList,
     ProjectTable,
+    ProjectReader,
     EmptyState,
   ],
   template: `
@@ -55,7 +57,7 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
       </ng-template>
 
       <header
-        class="space-y-4 essential:border-b essential:border-outline-variant essential:pb-5 business:border-b business:border-outline-variant business:pb-4 product:rounded-2xl product:bg-primary-container product:p-5 product:text-on-primary-container product:medium:p-8"
+        class="space-y-4 essential:border-b essential:border-outline-variant essential:pb-5 content:border-b content:border-outline-variant content:pb-5 business:border-b business:border-outline-variant business:pb-4 product:rounded-2xl product:bg-primary-container product:p-5 product:text-on-primary-container product:medium:p-8"
       >
         <div
           class="grid gap-4 medium:grid-cols-[minmax(0,1fr)_auto] medium:items-center product:medium:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)]"
@@ -63,12 +65,12 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
           <div class="min-w-0 space-y-3">
             <h1
               id="projects-heading"
-              class="type-headline-md essential:type-headline-lg product:type-headline-lg-emphasized product:medium:type-display-md-emphasized"
+              class="type-headline-md essential:type-headline-lg product:type-headline-lg-emphasized product:medium:type-display-md-emphasized content:type-headline-lg content:medium:type-display-sm"
             >
               Projects
             </h1>
             <p
-              class="type-body-sm essential:text-on-surface-variant business:text-on-surface-variant"
+              class="type-body-sm essential:text-on-surface-variant business:text-on-surface-variant content:text-on-surface-variant"
             >
               Local demo · changes reset on reload.
             </p>
@@ -93,7 +95,7 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
       <div
         class="grid gap-3 medium:grid-cols-2 business:expanded:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] business:expanded:items-center"
       >
-        <mat-form-field class="w-full">
+        <mat-form-field class="w-full" floatLabel="always">
           <mat-label>Search projects</mat-label>
           <input
             #search
@@ -134,12 +136,22 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
             }
           </div>
         }
-        <app-project-list
-          [class]="business() ? 'expanded:hidden' : ''"
-          [projects]="filteredProjects()"
-          (editProject)="openEditor($event)"
-          (deleteProject)="confirmDelete($event)"
-        />
+        @if (preset() === 'content') {
+          @defer (when preset() === 'content') {
+            <app-project-reader
+              [projects]="filteredProjects()"
+              (editProject)="openEditor($event)"
+              (deleteProject)="confirmDelete($event)"
+            />
+          }
+        } @else {
+          <app-project-list
+            [class]="business() ? 'expanded:hidden' : ''"
+            [projects]="filteredProjects()"
+            (editProject)="openEditor($event)"
+            (deleteProject)="confirmDelete($event)"
+          />
+        }
       } @else if (projects().length) {
         <app-empty-state
           title="No matching projects"
