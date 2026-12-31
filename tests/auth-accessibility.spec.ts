@@ -164,3 +164,21 @@ test('forced colors and keyboard focus remain usable, including after logout', a
   await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeFocused();
   expect(pageErrors).toEqual([]);
 });
+
+test('auth layout adapts to expanded windows and Expressive falls back to baseline tokens', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 839, height: 800 });
+  await authPage(page, 'sign-in');
+  const section = page.locator('app-auth-form > section');
+  await expect(section).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px$/);
+  await page.setViewportSize({ width: 840, height: 800 });
+  await expect(section).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/);
+  await expect(section).toHaveCSS('border-top-left-radius', '48px');
+  const primary = page.getByRole('button', { name: 'Sign in', exact: true });
+  await expect(primary).toHaveCSS('height', '56px');
+  await page.evaluate(() => document.documentElement.removeAttribute('data-design'));
+  await expect(section).toHaveCSS('border-top-left-radius', '28px');
+  await expect(primary).toHaveCSS('height', '48px');
+  await scan(page);
+});

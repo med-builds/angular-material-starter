@@ -6,43 +6,61 @@ import { AuthSession } from '../../../../core/auth/data-access/auth-session';
   selector: 'app-account',
   imports: [MatButton, RouterLink],
   template: `
-    <section class="design-touch-actions mx-auto max-w-sm medium:pt-8">
-      <h1 tabindex="-1" data-route-focus class="type-headline-md-emphasized">My account</h1>
-      @let state = auth.state();
-      @switch (state.kind) {
-        @case ('authenticated') {
-          <dl class="mt-6 space-y-4">
-            <div>
-              <dt class="type-label-md text-on-surface-variant">Name</dt>
-              <dd class="type-title-md break-words">{{ state.user.displayName }}</dd>
-            </div>
-            @if (state.user.email) {
+    <section
+      class="design-touch-actions mx-auto grid max-w-sm gap-5 medium:pt-8 expanded:mt-10 expanded:max-w-4xl expanded:grid-cols-2 expanded:gap-10 expanded:rounded-2xl expanded:bg-surface-container-low expanded:p-10"
+    >
+      <h1
+        tabindex="-1"
+        data-route-focus
+        class="type-headline-lg-emphasized expanded:type-display-md-emphasized"
+      >
+        My account
+      </h1>
+      <div class="min-w-0">
+        @let state = auth.state();
+        @switch (state.kind) {
+          @case ('authenticated') {
+            <dl class="space-y-4">
               <div>
-                <dt class="type-label-md text-on-surface-variant">Email</dt>
-                <dd class="type-body-lg break-all">{{ state.user.email }}</dd>
+                <dt class="type-label-md text-on-surface-variant">Name</dt>
+                <dd class="type-title-md break-words">{{ state.user.displayName }}</dd>
               </div>
-            }
-          </dl>
-          <div class="mt-6 flex flex-col gap-2">
-            <a
-              matButton="outlined"
-              routerLink="/auth/forgot-password"
-              [state]="{ email: state.user.email }"
-              >Reset password</a
-            >
-            <button #logout matButton="filled" type="button" (click)="signOut()">Sign out</button>
-          </div>
+              @if (state.user.email) {
+                <div>
+                  <dt class="type-label-md text-on-surface-variant">Email</dt>
+                  <dd class="type-body-lg break-all">{{ state.user.email }}</dd>
+                </div>
+              }
+            </dl>
+            <div class="mt-6 flex flex-col gap-2">
+              <a
+                matButton="outlined"
+                routerLink="/auth/forgot-password"
+                [state]="{ email: state.user.email }"
+                >Reset password</a
+              >
+              <button
+                #logout
+                matButton="filled"
+                class="design-primary-action"
+                type="button"
+                (click)="signOut()"
+              >
+                Sign out
+              </button>
+            </div>
+          }
+          @case ('loading') {
+            <p role="status" class="mt-4">Checking session…</p>
+          }
+          @default {
+            <a matButton routerLink="/auth/sign-in">Sign in again</a>
+          }
         }
-        @case ('loading') {
-          <p role="status" class="mt-4">Checking session…</p>
+        @if (auth.signOutFailed()) {
+          <p role="alert" class="mt-4 text-error">Sign-out could not be confirmed. Try again.</p>
         }
-        @default {
-          <a matButton routerLink="/auth/sign-in">Sign in again</a>
-        }
-      }
-      @if (auth.signOutFailed()) {
-        <p role="alert" class="mt-4 text-error">Sign-out could not be confirmed. Try again.</p>
-      }
+      </div>
     </section>
   `,
 })
