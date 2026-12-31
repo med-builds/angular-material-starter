@@ -181,16 +181,35 @@ Use `design-energy-meter` with `data-has-progress="true"` for actual measured
 progress and `design-energy-activity` with `aria-busy="true"` for a real
 operation in flight. Both work without the energy layer: Material progress,
 live status text, errors, focus and native controls remain authoritative.
-High contrast and forced colors remove the gradient; no new animation runs
-in reduced motion or otherwise. Never use an energy activity cue for idle or
-fake AI states.
+High contrast and forced colors remove the gradient and its arrival motion.
+When motion is allowed, an actual in-flight request introduces the full-width
+rail with one short color transition using the existing Material effects
+duration/easing. It is never a fabricated progress percentage or an idle
+loop. Reduced motion retains static feedback and the live status.
 
-To remove the layer, remove its Sass import and mixin from
-`src/material-theme.scss`; the optional attributes/classes become inert.
-For a fixed app that needs no preview selector, no additional service or SDK
-is required. Preserve the existing Roboto Variable foundation: Google Sans
-Flex's full multi-axis Latin WOFF2 is about 1 MB, and its standard multi-axis
-Latin file is about 665 KB, compared with about 47 KB for the current Latin
-Roboto variable font. Weight-only Google Sans Flex is about 51 KB but does
-not supply the full optical/shape flexibility. Evaluate typography separately
-for a specific app before adding a second font.
+### Optional Product display typography
+
+[Google Sans Flex research](https://design.google/library/google-sans-flex-font)
+describes using variable axes and optical sizing to communicate the right
+identity without sacrificing clarity. For Product with Energy enabled,
+Material's public typography-only `mat.theme()` configuration uses a
+self-hosted Google Sans Flex display instance for brand roles. Body and label
+roles keep Roboto Variable. Essential, Business and Content retain their
+existing type. Non-Latin or extended characters fall back to Roboto/system
+fonts; the Latin file includes everyday French accents.
+
+Measured Google Fonts API variants (Latin WOFF2, December 2026):
+weight 400–700 at default optical size 51,080 bytes; variable optical size
+plus weight 136,252 bytes; weight 400–700 fixed to optical size 36 **56,320
+bytes**. The last is used for display roles rather than shipping the full
+multi-axis font (over 1 MB). No external request, preload or dependency is
+added. The browser only requests it when Product Energy display text uses it.
+Source: [Google Fonts CSS API](https://developers.google.com/fonts/docs/css2),
+[exact font request](https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@36,400..700&display=swap),
+[OFL license](https://github.com/google/fonts/blob/main/ofl/googlesansflex/OFL.txt).
+The license is distributed in `public/licenses/google-sans-flex/OFL.txt`.
+
+To remove the energy layer, remove its Sass import and both mixins from
+`src/material-theme.scss`. The optional attributes/classes become inert;
+delete the bundled font and license if unused. Fixed apps need no preview
+selector, additional runtime service, AI SDK or spring animation engine.

@@ -33,6 +33,7 @@ test('presets switch the same working project feature and keep appearance indepe
   await expect(root).toHaveAttribute('data-density', 'compact');
   await expect(table.getByRole('row').first()).toHaveCSS('height', '48px');
   const edit = page.getByRole('button', { name: 'Edit Website refresh' });
+  await expect(edit).toBeVisible();
   expect((await edit.boundingBox())?.height).toBeGreaterThanOrEqual(48);
   await edit.click();
   const editor = page.getByRole('dialog', { name: 'Edit project' });
@@ -472,6 +473,49 @@ test('energy is opt-in, preset-aware, independently persistent and contrast-safe
   await other.close();
 });
 
+test('Product energy uses the licensed local display font only when needed', async ({ page }) => {
+  const fonts: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'font') fonts.push(request.url());
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(demo);
+  const energy = page.getByRole('combobox', { name: 'Energy' });
+  const preset = page.getByRole('combobox', { name: 'Application preset' });
+  const heading = page.getByRole('heading', { name: 'Projects', exact: true });
+  await expect(heading).toHaveCSS('font-family', /Roboto Variable/);
+  await page.evaluate(() => document.fonts.ready);
+  expect(fonts.some((url) => url.includes('google-sans-flex-display-latin'))).toBe(false);
+  await preset.selectOption('business');
+  await energy.selectOption('on');
+  await page.evaluate(() => document.fonts.ready);
+  await expect(heading).toHaveCSS('font-family', /Roboto Variable/);
+  expect(fonts.some((url) => url.includes('google-sans-flex-display-latin'))).toBe(false);
+  await preset.selectOption('product');
+  await expect(heading).toHaveCSS('font-family', /Google Sans Flex Display/);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Array.from(document.fonts).some(
+          (font) => font.family.includes('Google Sans Flex Display') && font.status === 'loaded',
+        ),
+      ),
+    )
+    .toBe(true);
+  expect(fonts.filter((url) => url.includes('google-sans-flex-display-latin'))).toHaveLength(1);
+  expect(fonts.every((url) => new URL(url).origin === new URL(page.url()).origin)).toBe(true);
+  await expect(page.getByText('Local demo · changes reset on reload.')).toHaveCSS(
+    'font-family',
+    /Roboto Variable/,
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await preset.selectOption('content');
+  await expect(heading).toHaveCSS('font-family', /Georgia/);
+  await preset.selectOption('product');
+  await energy.selectOption('off');
+  await expect(heading).toHaveCSS('font-family', /Roboto Variable/);
+});
+
 test('energy activity appears only during a real authentication request and clears on failure', async ({
   page,
 }) => {
@@ -494,10 +538,16 @@ test('energy activity appears only during a real authentication request and clea
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(form).toHaveAttribute('aria-busy', 'true');
     await expect(form).toHaveCSS('background-image', /linear-gradient/);
+    await expect(form).toHaveCSS('animation-name', 'none');
     await expect(page.getByText('Submitting.', { exact: true })).toBeVisible();
     await expect(form.getByRole('button', { name: 'Sign in', exact: true })).toBeDisabled();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(form).toHaveCSS('animation-name', 'starter-energy-arrival');
+    await expect(form).toHaveCSS('animation-iteration-count', '1');
+    await expect(form).toHaveCSS('animation-duration', '0.2s');
     await page.emulateMedia({ contrast: 'more' });
     await expect(form).toHaveCSS('background-image', 'none');
+    await expect(form).toHaveCSS('animation-name', 'none');
     await page.emulateMedia({ contrast: 'no-preference' });
     await expect(form).toHaveCSS('background-image', /linear-gradient/);
   } finally {
@@ -505,6 +555,7 @@ test('energy activity appears only during a real authentication request and clea
   }
   await expect(form).toHaveAttribute('aria-busy', 'false');
   await expect(form).toHaveCSS('background-image', 'none');
+  await expect(form).toHaveCSS('animation-name', 'none');
   await expect(page.getByText('Submitting.', { exact: true })).toHaveCount(0);
   await expect(form.getByRole('alert')).toBeVisible();
 });

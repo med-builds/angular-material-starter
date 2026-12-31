@@ -2,7 +2,7 @@
 import chromium from '@sparticuz/chromium';
 import { spawnSync } from 'node:child_process';
 
-const result = spawnSync('npm', ['run', 'test:e2e'], {
+const result = spawnSync('npm', ['run', 'test:e2e', '--', '--workers=1'], {
   stdio: 'inherit',
   env: {
     ...process.env,

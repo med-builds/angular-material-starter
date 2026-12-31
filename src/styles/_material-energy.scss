@@ -1,3 +1,33 @@
+@use '@angular/material' as mat;
+
+// This is the original Google Fonts v28 Latin WOFF2, with optical size fixed
+// at 36 and a continuous 400–700 weight axis. Other glyphs use the fallback.
+@mixin assets() {
+  @font-face {
+    font-family: 'Google Sans Flex Display';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('./fonts/google-sans-flex-display-latin.woff2') format('woff2');
+    unicode-range:
+      U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+      U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+
+  // Color breathes once as an actual operation starts. The rail is always
+  // full-width: its movement cannot be mistaken for percentage completion.
+  @keyframes starter-energy-arrival {
+    from {
+      background-size: 160% 0.1875rem;
+      background-position: left bottom;
+    }
+    to {
+      background-size: 100% 0.1875rem;
+      background-position: center bottom;
+    }
+  }
+}
+
 // Application-owned adaptations of Google's energy metaphor, not native M3 tokens.
 // Keep hue shifts anchored to each profile's generated Material roles.
 @mixin theme() {
@@ -8,6 +38,24 @@
       var(--mat-sys-primary) 70%,
       var(--mat-sys-tertiary)
     );
+
+    // Only the expressive consumer identity opts into the display typeface.
+    // Material owns every role; body/labels and all other presets keep their
+    // existing type families. No feature-level font override or extra fetch
+    // when Energy is off.
+    &[data-preset='product'] {
+      @include mat.theme(
+        (
+          typography: (
+            brand-family: "'Google Sans Flex Display', 'Roboto Variable', sans-serif",
+            plain-family: 'Roboto Variable',
+            regular-weight: 400,
+            medium-weight: 500,
+            bold-weight: 700,
+          ),
+        )
+      );
+    }
 
     &[data-preset='essential'] {
       --app-energy-end: color-mix(
@@ -50,12 +98,19 @@
 
     // A real in-flight operation is the only trigger for the activity rail.
     // The accessible native progress control and live message remain authoritative.
+    .design-energy-activity {
+      padding-bottom: 0.5rem;
+    }
+
     .design-energy-activity[aria-busy='true'] {
       background-image: linear-gradient(90deg, var(--app-energy-start), var(--app-energy-end));
       background-position: bottom;
       background-size: 100% 0.1875rem;
       background-repeat: no-repeat;
-      padding-bottom: 0.5rem;
+      @media (prefers-reduced-motion: no-preference) {
+        animation: starter-energy-arrival var(--app-motion-default-effects-duration)
+          var(--app-motion-default-effects-easing) both;
+      }
     }
 
     // No luminous accents where system contrast or forced colors take priority.
@@ -63,10 +118,11 @@
       .design-energy-meter[data-has-progress='true'],
       .design-energy-activity[aria-busy='true'] {
         background-image: none;
+        animation: none;
       }
     }
 
-    // Reduced motion retains the static rail and live status; the layer
-    // introduces no animation or infinite decorative motion.
+    // Reduced motion retains the static rail and live status. No looping
+    // animation, fake percentage, or runtime motion engine.
   }
 }
