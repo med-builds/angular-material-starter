@@ -20,7 +20,8 @@ npm run test:e2e
 ```
 
 The public demo has three independent application presets (Essential, Business,
-Product) and appearance choices (Standard, Expressive, Compact). Compare them on
+Product), each with its own generated palette and Material token overrides,
+and appearance choices (Standard, Expressive, Compact). Compare them on
 the same working Projects feature. Adopters can build or serve a selected
 entry using Angular CLI configurations; see [presets](docs/presets.md).
 
@@ -28,7 +29,7 @@ The single page in the default build is the removable Projects demo. Replace it 
 your brand's palette using the official schematic:
 
 ```sh
-npx ng generate @angular/material:theme-color --primary-color="#3F51B5" --include-high-contrast=true --directory=src/ --force
+npx ng generate @angular/material:theme-color --primary-color="#6846B5" --include-high-contrast=true --directory=src/ --force
 ```
 
 **Important:** a GitHub template copies files once; later fixes do not flow into

@@ -41,6 +41,35 @@ template's source files are intentionally still available to adopters; these
 are CLI entry-point presets, not a project generator. No user preference or
 browser toggle grants access to protected routes.
 
+## Visual identity
+
+Each application preset has a real, distinct M3 tonal palette, generated with
+Angular Material's official schematic, and central public Material overrides.
+
+| Preset    | Primary seed | Visual defaults (before optional Expressive additions)                                      |
+| --------- | ------------ | ------------------------------------------------------------------------------------------- |
+| Essential | `#56616D`    | Neutral slate, low tonal cards, 12px buttons/cards, 8px fields, 16px dialogs                |
+| Business  | `#006B60`    | Teal with blue tertiary, 8px buttons/cards, 4px fields, 12px dialogs, subtle table surfaces |
+| Product   | `#6846B5`    | Violet with warm orange tertiary, pill buttons, 16px cards, 12px fields, 28px dialogs       |
+
+All corners reference Material system corner tokens rather than hardcoded feature
+styles. Color roles and high-contrast variants are generated; do not hand-edit
+palette files. The root `data-preset` switches palettes and component override
+sets with no separate component tree. `src/styles/_material-presets.scss` owns
+the two alternate color-only themes and the three component override sets;
+`src/material-theme.scss` owns the base Product palette and common type/density
+values. Expressive's optional shape and motion additions apply after the preset
+defaults; turning it off restores that preset's own shapes, not a generic
+theme. Overlays inherit the same root context.
+
+Regenerate any palette with the official schematic (keep the trailing slash):
+
+```sh
+npx ng generate @angular/material:theme-color --primary-color="#56616D" --secondary-color="#64686B" --tertiary-color="#65736A" --neutral-color="#66696B" --include-high-contrast=true --directory=src/styles/palettes/essential/ --force
+npx ng generate @angular/material:theme-color --primary-color="#006B60" --secondary-color="#4A635E" --tertiary-color="#365D91" --include-high-contrast=true --directory=src/styles/palettes/business/ --force
+npx ng generate @angular/material:theme-color --primary-color="#6846B5" --tertiary-color="#C35D35" --include-high-contrast=true --directory=src/ --force
+```
+
 ## Appearance
 
 Appearance is independent of the application preset. Set the default in

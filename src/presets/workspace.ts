@@ -4,9 +4,14 @@ import { App } from '../app/app';
 import { appConfig } from '../app/app.config';
 import { provideSessionAuth } from '../app/core/auth/config/session-auth-config';
 import { Appearance, applyAppearance } from '../app/core/design-system/appearance';
-import { STARTER_PRESET, StarterPreset } from '../app/core/presets/starter-preset';
+import {
+  STARTER_PRESET,
+  StarterPreset,
+  applyStarterPreset,
+} from '../app/core/presets/starter-preset';
 
 export function bootstrapWorkspace(preset: 'business' | 'product', appearance: Appearance): void {
+  applyStarterPreset(document, preset);
   applyAppearance(document, appearance);
   bootstrapApplication(App, {
     providers: [

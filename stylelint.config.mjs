@@ -72,7 +72,11 @@ const sassColors = stylelint.createPlugin(sassRule, (enabled) => async (root, re
 const materialTokenNamespace = '/^--(?:mat-|mdc-|app-expressive-|app-motion-)/';
 
 export default {
-  ignoreFiles: ['src/_theme-colors.scss'],
+  ignoreFiles: [
+    'src/_theme-colors.scss',
+    'src/styles/palettes/essential/_theme-colors.scss',
+    'src/styles/palettes/business/_theme-colors.scss',
+  ],
   plugins: [sassColors],
   overrides: [
     { files: ['**/*.scss'], customSyntax: 'postcss-scss' },

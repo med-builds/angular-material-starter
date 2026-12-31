@@ -3,9 +3,14 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { App } from '../../app/app';
 import { configureApplication } from '../../app/core/config/application-config';
 import { applyAppearance } from '../../app/core/design-system/appearance';
-import { STARTER_PRESET, StarterPreset } from '../../app/core/presets/starter-preset';
+import {
+  STARTER_PRESET,
+  StarterPreset,
+  applyStarterPreset,
+} from '../../app/core/presets/starter-preset';
 import { Shell } from '../../app/layout/shell/shell';
 
+applyStarterPreset(document, 'essential');
 applyAppearance(document, 'standard');
 const config = configureApplication([
   {

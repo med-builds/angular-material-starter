@@ -81,3 +81,116 @@ test('business preset adapts to mobile, touch, dark and high contrast without ov
     .analyze();
   expect(desktop.violations).toEqual([]);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  for (const contrast of ['no-preference', 'more'] as const) {
+    test(`distinct generated palettes and Material overrides in ${colorScheme}, ${contrast}`, async ({
+      page,
+    }) => {
+      test.setTimeout(60_000);
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.emulateMedia({ colorScheme, contrast, reducedMotion: 'reduce' });
+      await page.goto(demo);
+      await page.getByRole('combobox', { name: 'Appearance' }).selectOption('standard');
+      const picker = page.getByRole('combobox', { name: 'Application preset' });
+      const root = page.locator('html');
+      const button = page.getByRole('button', { name: 'New project' });
+      const colors = new Set<string>();
+      for (const [preset, buttonRadius, dialogRadius, fieldRadius] of [
+        ['essential', '12px', '16px', '8px'],
+        ['business', '8px', '12px', '4px'],
+        ['product', '9999px', '28px', '12px'],
+      ]) {
+        await picker.selectOption(preset);
+        await expect(root).toHaveAttribute('data-preset', preset);
+        await expect(button).toHaveCSS('border-radius', buttonRadius);
+        const color = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+        colors.add(color);
+        const primary = await page.evaluate(() => {
+          const sample = document.createElement('span');
+          sample.style.backgroundColor = 'var(--mat-sys-primary)';
+          document.body.append(sample);
+          const value = getComputedStyle(sample).backgroundColor;
+          sample.remove();
+          return value;
+        });
+        expect(color).toBe(primary);
+        const field = page
+          .locator('mat-form-field')
+          .filter({ has: page.getByRole('searchbox', { name: 'Search projects' }) });
+        await expect
+          .poll(() =>
+            field.evaluate((el) =>
+              getComputedStyle(el)
+                .getPropertyValue('--mat-form-field-outlined-container-shape')
+                .trim(),
+            ),
+          )
+          .toBe(fieldRadius);
+        await page.getByRole('searchbox', { name: 'Search projects' }).focus();
+        const notch = await field.locator('label').evaluate((el) => {
+          const style = getComputedStyle(el.parentElement!);
+          const paints = (width: string, color: string, borderStyle: string) =>
+            parseFloat(width) > 0 && color !== 'rgba(0, 0, 0, 0)' && borderStyle !== 'none';
+          return [
+            paints(
+              style.borderInlineStartWidth,
+              style.borderInlineStartColor,
+              style.borderInlineStartStyle,
+            ),
+            paints(
+              style.borderInlineEndWidth,
+              style.borderInlineEndColor,
+              style.borderInlineEndStyle,
+            ),
+          ];
+        });
+        expect(notch).toEqual([false, false]);
+        await button.click();
+        const editor = page.getByRole('dialog', { name: 'New project' });
+        await expect(editor).toBeVisible();
+        const surface = await page
+          .locator('body')
+          .evaluate((el) => getComputedStyle(el).backgroundColor);
+        await expect
+          .poll(() =>
+            editor.evaluate(
+              (el, expected) =>
+                [el, ...el.querySelectorAll('*')].some(
+                  (child) =>
+                    getComputedStyle(child).backgroundColor === expected.surface &&
+                    getComputedStyle(child).borderRadius === expected.dialogRadius,
+                ),
+              { surface, dialogRadius },
+            ),
+          )
+          .toBe(true);
+        await editor.getByRole('button', { name: 'Cancel' }).click();
+        await expect(editor).toHaveCount(0);
+        await page.getByRole('combobox', { name: 'Appearance' }).selectOption('expressive');
+        await expect(button).toHaveCSS('height', '56px');
+        await expect(button).toHaveCSS('border-radius', '28px');
+        await expect(button).toHaveCSS('background-color', color);
+        await page.getByRole('combobox', { name: 'Appearance' }).selectOption('standard');
+        await expect(button).toHaveCSS('border-radius', buttonRadius);
+        await page.evaluate(async () => {
+          await document.fonts.ready;
+          await Promise.allSettled(
+            document
+              .getAnimations()
+              .filter(
+                (a) =>
+                  a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity,
+              )
+              .map((a) => a.finished),
+          );
+        });
+        const axe = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(axe.violations).toEqual([]);
+      }
+      expect(colors.size).toBe(3);
+    });
+  }
+}

@@ -1,6 +1,7 @@
 @use '@angular/material' as mat;
 @use './theme-colors' as brand;
 @use './styles/material-expressive' as expressive;
+@use './styles/material-presets' as presets;
 
 @layer theme, base, material, components, utilities;
 
@@ -21,11 +22,13 @@
 
     @include mat.strong-focus-indicators();
 
-    @include expressive.theme();
-
     @media (prefers-contrast: more) {
       @include brand.high-contrast-overrides(color-scheme);
     }
+
+    @include presets.theme();
+    // Optional Expressive shape/motion additions sit above the profile defaults.
+    @include expressive.theme();
   }
 
   // Compact is a separate appearance choice; only desktop pointer workflows

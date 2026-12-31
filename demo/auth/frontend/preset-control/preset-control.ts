@@ -2,7 +2,10 @@ import { Component, DOCUMENT, inject, signal } from '@angular/core';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { Appearance, applyAppearance } from '../../../../src/app/core/design-system/appearance';
-import { STARTER_PRESET } from '../../../../src/app/core/presets/starter-preset';
+import {
+  STARTER_PRESET,
+  applyStarterPreset,
+} from '../../../../src/app/core/presets/starter-preset';
 
 @Component({
   selector: 'app-preset-control',
@@ -61,6 +64,7 @@ export class PresetControl {
   protected setPreset(value: string): void {
     if (value === 'essential' || value === 'business' || value === 'product') {
       this.preset.set(value);
+      applyStarterPreset(this.document, value);
     }
   }
 

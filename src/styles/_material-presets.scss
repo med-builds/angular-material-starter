@@ -1,0 +1,119 @@
+@use '@angular/material' as mat;
+@use './palettes/essential/theme-colors' as essential;
+@use './palettes/business/theme-colors' as business;
+
+// Only the color portion of Material's theme is emitted for alternate palettes.
+// The root owns the baseline Product palette, type scale, density and focus.
+@mixin theme() {
+  &[data-preset='essential'] {
+    @include mat.theme(
+      (
+        color: (
+          primary: essential.$primary-palette,
+          tertiary: essential.$tertiary-palette,
+        ),
+      )
+    );
+    @include mat.card-overrides(
+      (
+        elevated-container-shape: var(--mat-sys-corner-medium),
+        filled-container-shape: var(--mat-sys-corner-medium),
+        filled-container-color: var(--mat-sys-surface-container-low),
+        outlined-container-shape: var(--mat-sys-corner-medium),
+      )
+    );
+    @include mat.button-overrides(
+      (
+        filled-container-shape: var(--mat-sys-corner-medium),
+        tonal-container-shape: var(--mat-sys-corner-medium),
+        outlined-container-shape: var(--mat-sys-corner-medium),
+      )
+    );
+    @include mat.form-field-overrides(
+      (
+        outlined-container-shape: var(--mat-sys-corner-small),
+      )
+    );
+    @include mat.dialog-overrides(
+      (
+        container-shape: var(--mat-sys-corner-large),
+      )
+    );
+    @media (prefers-contrast: more) {
+      @include essential.high-contrast-overrides(color-scheme);
+    }
+  }
+
+  &[data-preset='business'] {
+    @include mat.theme(
+      (
+        color: (
+          primary: business.$primary-palette,
+          tertiary: business.$tertiary-palette,
+        ),
+      )
+    );
+    @include mat.card-overrides(
+      (
+        elevated-container-shape: var(--mat-sys-corner-small),
+        filled-container-shape: var(--mat-sys-corner-small),
+        filled-container-color: var(--mat-sys-surface-container),
+        outlined-container-shape: var(--mat-sys-corner-small),
+      )
+    );
+    @include mat.button-overrides(
+      (
+        filled-container-shape: var(--mat-sys-corner-small),
+        tonal-container-shape: var(--mat-sys-corner-small),
+        outlined-container-shape: var(--mat-sys-corner-small),
+      )
+    );
+    @include mat.form-field-overrides(
+      (
+        outlined-container-shape: var(--mat-sys-corner-extra-small),
+      )
+    );
+    @include mat.dialog-overrides(
+      (
+        container-shape: var(--mat-sys-corner-medium),
+      )
+    );
+    @include mat.table-overrides(
+      (
+        background-color: var(--mat-sys-surface-container-low),
+        row-item-outline-color: var(--mat-sys-outline-variant),
+      )
+    );
+    @media (prefers-contrast: more) {
+      @include business.high-contrast-overrides(color-scheme);
+    }
+  }
+
+  &[data-preset='product'] {
+    @include mat.card-overrides(
+      (
+        elevated-container-shape: var(--mat-sys-corner-large),
+        filled-container-shape: var(--mat-sys-corner-large),
+        filled-container-color: var(--mat-sys-surface-container-high),
+        outlined-container-shape: var(--mat-sys-corner-large),
+      )
+    );
+    @include mat.button-overrides(
+      (
+        filled-container-shape: var(--mat-sys-corner-full),
+        tonal-container-shape: var(--mat-sys-corner-full),
+        outlined-container-shape: var(--mat-sys-corner-full),
+      )
+    );
+    @include mat.form-field-overrides(
+      (
+        outlined-container-shape: var(--mat-sys-corner-medium),
+      )
+    );
+    @include mat.dialog-overrides(
+      (
+        container-shape: var(--mat-sys-corner-extra-large),
+      )
+    );
+  }
+}
