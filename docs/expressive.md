@@ -80,8 +80,16 @@ validated against the installed 22.3.6 Sass tokens. Its choice of 20px cards,
 32px dialogs and 16px menus uses the official corner vocabulary; these
 are deliberate application adaptations, not a new native suite or a claim
 that every Expressive component shape/state is present. The existing system
-colors, high contrast and strong focus indicators remain untouched. Stock
-pill-shaped buttons and FAB behavior remain native. No `mat.theme-overrides()`
+colors, high contrast and strong focus indicators remain untouched. Stock FABs and ordinary buttons remain unchanged. The opt-in
+`design-primary-action` class uses public `mat.button-overrides()` for a medium
+filled button (56px, title-medium label, rounded-to-medium pressed corner)
+based on the [official button guidelines](https://m3.material.io/components/buttons/overview)
+and [Google's medium button reference tokens](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ButtonMediumTokens.kt).
+The transition uses the central fast spatial tokens and respects reduced
+motion. Only the public host transition is unlayered to match Material’s
+component cascade; no private selectors or important declarations are needed.
+The class is inert with the preset off. This is a token-based
+adaptation of a stock control, not a native Expressive button suite. No `mat.theme-overrides()`
 call is needed because no baseline system token is changed.
 
 Not shipped: the 35-shape morphing library, connected button groups, split
@@ -90,6 +98,16 @@ missing Expressive components. When a real feature needs one, prefer a
 stock Material/native alternative; if insufficient, use stable Angular Aria
 or CDK accessibility primitives in that feature with keyboard/focus tests.
 Do not build a wrapper/component suite speculatively.
+
+## Applying Expressive to features
+
+[Google's Expressive research](https://design.google/library/expressive-material-design-google-research)
+explains why color, size, shape, motion and grouping must work together to
+guide attention. The Projects demo uses a single tonal progress overview,
+a prominent primary action with press feedback, responsive emphasized
+type, and a compact group of contained cards. Text and status labels remain
+explicit. The standard preset preserves the same workflow and semantic color
+roles. Avoid making every element large or adding decorative animation.
 
 ## Removal and adoption
 

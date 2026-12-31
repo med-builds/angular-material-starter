@@ -206,7 +206,7 @@ app. See the optional deployment notes.
 The app includes a working, lazy-loaded reference feature at `/projects`
 ([live demo](https://angular-material-starter.vercel.app/projects)). It supplies
 three clearly labeled local examples, searchable and filterable by status, with
-create/edit/delete, validation, confirmation dialogs and an empty state.
+create/edit/delete, validation, confirmation dialogs, completion progress and an empty state.
 Changes persist while navigating within the running app but reset on reload;
 there is no backend, storage service, fake HTTP call or external API.
 
@@ -221,11 +221,12 @@ features/projects/
 
 All styling uses Material tokens through existing Tailwind utilities. The page
 imports Material primitives directly; no wrapped controls, local theme or new
-dependency. Dialogs preserve keyboard focus, and the list announces changes.
+dependency. The overview uses tonal containment, emphasized type and a medium
+primary action with shape feedback in Expressive mode. Dialogs preserve keyboard focus, and the list announces changes.
 
 To remove the demo, delete the `projects` route in `app.routes.ts`, the Projects
 navigation link and route-active signal in `layout/shell.ts`, the Home demo
-section (and its RouterLink import), the entire `features/projects/` folder,
+section (and its RouterLink and MatButton imports), the entire `features/projects/` folder,
 and `tests/projects.spec.ts`. No design-system or app configuration changes
 are necessary. The isolated design-system preview is independent of the demo.
 
@@ -300,7 +301,7 @@ JavaScript and the 46,612-byte Latin Roboto WOFF2 are unchanged.
 That minimal Home additionally requested 469 bytes of lazy JS.
 The separate not-found route loads its Material button only when visited.
 The fixture and optional theme preference are absent from the app bundle.
-With the demo the initial JS/CSS is 294.23 kB (77.42 kB estimated compressed);
+With the demo the initial JS/CSS is approximately 298 kB (78 kB estimated compressed);
 Projects route and editor code are lazy-loaded. The initial bundle contains
 shared Angular framework/router code and the root shell, not Projects services
 or components. The Latin font payload is unchanged.

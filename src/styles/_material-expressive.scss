@@ -78,6 +78,35 @@
   --app-motion-slow-spatial-easing: cubic-bezier(0.39, 1.29, 0.35, 0.98);
   --app-motion-slow-spatial-duration: 650ms;
 
+  // Opt-in filled action: medium-size round button based on Google's M3
+  // ButtonMediumTokens. 28px is visually equivalent to full rounding at 56px
+  // and allows interpolation to the medium pressed corner.
+  .design-primary-action {
+    @include mat.button-overrides(
+      (
+        filled-container-height: 3.5rem,
+        filled-touch-target-size: 3.5rem,
+        filled-container-shape: var(--mat-sys-corner-extra-large),
+        filled-label-text-size: var(--mat-sys-title-medium-size),
+        filled-label-text-weight: var(--mat-sys-title-medium-weight),
+        filled-label-text-tracking: var(--mat-sys-title-medium-tracking),
+      )
+    );
+    // Match Material's unlayered host transition without private selectors.
+    @at-root (without: layer) {
+      transition: border-radius var(--app-motion-fast-spatial-duration)
+        var(--app-motion-fast-spatial-easing);
+    }
+
+    &:active:not(:disabled) {
+      @include mat.button-overrides(
+        (
+          filled-container-shape: var(--mat-sys-corner-medium),
+        )
+      );
+    }
+  }
+
   // Token-only application adaptations; not new Expressive components.
   @include mat.card-overrides(
     (

@@ -19,6 +19,7 @@ import {
 } from '@angular/material/dialog';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { firstValueFrom } from 'rxjs';
 import { ProjectsStore } from '../data-access/projects-store';
 import { Project, ProjectDraft, ProjectStatus, projectStatuses } from '../models/project';
@@ -32,6 +33,7 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
     MatFormField,
     MatLabel,
     MatInput,
+    MatProgressBar,
     MatDialogTitle,
     MatDialogContent,
     MatDialogActions,
@@ -39,12 +41,34 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
   ],
   template: `
     <section class="space-y-6" aria-labelledby="projects-heading">
-      <header class="flex flex-wrap items-start justify-between gap-4">
-        <div class="space-y-1">
-          <h1 id="projects-heading" class="type-headline-md-emphasized">Projects</h1>
-          <p class="type-body-md text-on-surface-variant">Local demo · changes reset on reload.</p>
+      <header
+        class="space-y-4 rounded-2xl bg-primary-container p-5 text-on-primary-container medium:p-8"
+      >
+        <div class="flex flex-col gap-5 medium:flex-row medium:items-center medium:justify-between">
+          <div class="space-y-2">
+            <h1
+              id="projects-heading"
+              class="type-headline-lg-emphasized medium:type-display-sm-emphasized"
+            >
+              Projects
+            </h1>
+            <p class="type-body-md">Local demo · changes reset on reload.</p>
+          </div>
+          <div class="space-y-2 medium:w-56">
+            <p class="type-display-sm-emphasized">
+              {{ completedProjects() }}<span class="type-title-lg"> / {{ projects().length }}</span>
+            </p>
+            <p class="type-label-lg">Projects completed</p>
+            <mat-progress-bar aria-label="Project completion" [value]="completionPercentage()" />
+          </div>
         </div>
-        <button #newProject matButton="filled" type="button" (click)="openEditor()">
+        <button
+          #newProject
+          matButton="filled"
+          class="design-primary-action w-full medium:w-auto"
+          type="button"
+          (click)="openEditor()"
+        >
           New project
         </button>
       </header>
@@ -79,44 +103,48 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
       </div>
 
       @if (filteredProjects().length) {
-        <div class="grid gap-3 medium:grid-cols-2">
+        <div class="grid gap-2">
           @for (project of filteredProjects(); track project.id) {
-            <mat-card appearance="outlined" class="gap-3 p-4">
-              <div class="flex flex-wrap items-start justify-between gap-2">
-                <h2 class="type-title-lg wrap-anywhere">{{ project.name }}</h2>
-                <span
-                  class="type-label-md rounded-full px-3 py-1"
-                  [class]="statusClasses[project.status]"
-                >
-                  {{ statusLabels[project.status] }}
-                </span>
-              </div>
-              <p class="type-body-md wrap-anywhere text-on-surface-variant">
-                {{ project.description || 'No description' }}
-              </p>
-              <div class="mt-auto flex flex-wrap items-center gap-2">
-                <button
-                  matButton="outlined"
-                  type="button"
-                  [attr.aria-label]="'Edit ' + project.name"
-                  (click)="openEditor(project)"
-                >
-                  Edit
-                </button>
-                <button
-                  matButton
-                  type="button"
-                  [attr.aria-label]="'Delete ' + project.name"
-                  (click)="confirmDelete(project)"
-                >
-                  Delete
-                </button>
+            <mat-card appearance="filled" class="gap-3 p-5">
+              <div class="flex flex-col gap-3 medium:flex-row medium:items-center">
+                <div class="min-w-0 flex-1 space-y-2">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <h2 class="type-title-lg-emphasized wrap-anywhere">{{ project.name }}</h2>
+                    <span
+                      class="type-label-md rounded-full px-3 py-1"
+                      [class]="statusClasses[project.status]"
+                    >
+                      {{ statusLabels[project.status] }}
+                    </span>
+                  </div>
+                  <p class="type-body-md wrap-anywhere text-on-surface-variant">
+                    {{ project.description || 'No description' }}
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button
+                    matButton="tonal"
+                    type="button"
+                    [attr.aria-label]="'Edit ' + project.name"
+                    (click)="openEditor(project)"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    matButton
+                    type="button"
+                    [attr.aria-label]="'Delete ' + project.name"
+                    (click)="confirmDelete(project)"
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
             </mat-card>
           }
         </div>
       } @else {
-        <section class="space-y-3 rounded-xl bg-surface-container-low p-6 text-center">
+        <section class="space-y-3 rounded-xl-increased bg-surface-container-low p-6 text-center">
           <h2 class="type-title-lg">
             {{ projects().length ? 'No matching projects' : 'No projects yet' }}
           </h2>
@@ -156,6 +184,12 @@ export class ProjectsPage {
 
   protected readonly statuses = projectStatuses;
   protected readonly projects = this.store.projects;
+  protected readonly completedProjects = computed(
+    () => this.projects().filter((project) => project.status === 'done').length,
+  );
+  protected readonly completionPercentage = computed(() =>
+    this.projects().length ? (this.completedProjects() / this.projects().length) * 100 : 0,
+  );
   protected readonly query = signal('');
   protected readonly filter = signal<ProjectStatus | 'all'>('all');
   protected readonly announcement = signal('');

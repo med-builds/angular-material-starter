@@ -26,7 +26,7 @@ import { isActive, Router, RouterLink, RouterOutlet } from '@angular/router';
             [class.bg-primary-container]="projectsActive()"
             [class.text-on-primary-container]="projectsActive()"
             [class.text-on-surface]="!projectsActive()"
-            class="type-label-lg flex min-h-12 items-center rounded-full px-4 focus-visible:outline-2 focus-visible:outline-primary"
+            class="type-label-lg flex min-h-12 items-center rounded-full px-4 transition-colors motion-fast-effects focus-visible:outline-2 focus-visible:outline-primary"
             >Projects</a
           >
         </nav>

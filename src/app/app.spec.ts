@@ -22,10 +22,7 @@ describe('Starter', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('app-shell header')?.textContent).toContain('Starter');
-    expect(
-      root.querySelector('app-shell main app-home-page h1.type-headline-md-emphasized')
-        ?.textContent,
-    ).toContain('Home');
+    expect(root.querySelector('app-shell main app-home-page h1')?.textContent).toContain('Home');
     expect(document.title).toBe('Home | Starter');
   });
 

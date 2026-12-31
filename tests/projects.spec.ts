@@ -34,6 +34,10 @@ test('projects demo creates, edits, filters and confirms deletion', async ({ pag
   await expect(page.getByRole('heading', { name: 'Demo launch' })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Project created.');
   await expect(page.getByText('4 of 4 projects')).toBeVisible();
+  await expect(page.getByRole('progressbar', { name: 'Project completion' })).toHaveAttribute(
+    'aria-valuenow',
+    '25',
+  );
 
   await page.getByRole('searchbox', { name: 'Search projects' }).fill('launch');
   await expect(page.getByText('1 of 4 projects')).toBeVisible();
@@ -50,6 +54,10 @@ test('projects demo creates, edits, filters and confirms deletion', async ({ pag
   await edit.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByRole('heading', { name: 'Launch complete' })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Project updated.');
+  await expect(page.getByRole('progressbar', { name: 'Project completion' })).toHaveAttribute(
+    'aria-valuenow',
+    '50',
+  );
 
   await page.getByRole('button', { name: 'Delete Launch complete' }).click();
   const deletion = page.getByRole('dialog', { name: 'Delete project?' });
@@ -89,4 +97,42 @@ test('projects direct links, mobile dark mode and session semantics', async ({ p
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Mobile example' })).toHaveCount(0);
   await expect(page.getByText('3 of 3 projects')).toBeVisible();
+});
+
+test('Projects visibly applies Expressive size, shape, emphasis and reduced motion', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'light' });
+  await page.goto('/projects');
+  const heading = page.getByRole('heading', { name: 'Projects', exact: true });
+  const primary = page.getByRole('button', { name: 'New project' });
+  const hero = page.locator('header').filter({ has: heading });
+  await expect(hero).toHaveCSS('border-radius', '48px');
+  await expect(heading).toHaveCSS('font-weight', '500');
+  await expect(primary).toHaveCSS('height', '56px');
+  await expect(primary).toHaveCSS('border-radius', '28px');
+  await expect(primary).toHaveCSS('transition-duration', '0.35s');
+  await expect(primary).toHaveCSS(
+    'transition-timing-function',
+    'cubic-bezier(0.42, 1.67, 0.21, 0.9)',
+  );
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(primary).toHaveCSS('transition-duration', '0s');
+  await primary.hover();
+  await page.mouse.down();
+  await expect(primary).toHaveCSS('border-radius', '12px');
+  await page.mouse.up();
+  await page
+    .getByRole('dialog', { name: 'New project' })
+    .getByRole('button', { name: 'Cancel' })
+    .click();
+
+  await page.evaluate(() => document.documentElement.removeAttribute('data-design'));
+  await expect(hero).toHaveCSS('border-radius', '28px');
+  await expect(heading).toHaveCSS('font-weight', '400');
+  await expect(primary).toHaveCSS('height', '40px');
+  await expect(primary).toHaveCSS('border-radius', '9999px');
+  await expect(page.getByRole('progressbar', { name: 'Project completion' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
