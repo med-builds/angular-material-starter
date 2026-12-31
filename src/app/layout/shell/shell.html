@@ -7,11 +7,7 @@
 <header>
   <div
     class="mx-auto flex min-h-16 items-center justify-between gap-4 px-4 medium:px-6"
-    [class.max-w-3xl]="!authPage() && preset() === 'essential'"
-    [class.max-w-7xl]="business()"
-    [class.max-w-6xl]="
-      authPage() || preset() === 'product' || preset() === 'content' || preset() === 'intelligence'
-    "
+    [class]="containerWidth()"
   >
     <ng-template #brand>
       @if (identity.logoUrl; as logo) {
@@ -34,30 +30,18 @@
         <ng-container *ngTemplateOutlet="brand" />
       </span>
     }
-    @if (
-      accountLoader &&
-      (preset() === 'business' || preset() === 'product' || preset() === 'intelligence') &&
-      !authPage()
-    ) {
-      @if (account(); as control) {
-        <ng-container *ngComponentOutlet="control" />
-      } @else if (accountLoadFailed()) {
+    @if (showAccount()) {
+      @if (account.error()) {
         <p role="alert" class="type-body-sm text-error">Account UI unavailable. Reload to retry.</p>
+      } @else if (account.value(); as control) {
+        <ng-container *ngComponentOutlet="control" />
       } @else {
         <p role="status" class="type-body-sm text-on-surface-variant">Loading account…</p>
       }
     }
   </div>
 </header>
-<div
-  class="mx-auto"
-  [class.max-w-3xl]="!authPage() && preset() === 'essential'"
-  [class.max-w-6xl]="
-    authPage() || preset() === 'product' || preset() === 'content' || preset() === 'intelligence'
-  "
-  [class.max-w-7xl]="business()"
-  [class.expanded:flex]="business()"
->
+<div class="mx-auto" [class]="containerWidth()" [class.expanded:flex]="business()">
   @if (business()) {
     <nav
       aria-label="Project navigation"

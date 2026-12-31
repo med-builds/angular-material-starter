@@ -1,5 +1,5 @@
 import { Service, signal } from '@angular/core';
-import { Project, ProjectDraft } from '../models/project';
+import type { Project, ProjectDraft } from '../models/project';
 
 const initialProjects: readonly Project[] = [
   {
@@ -25,7 +25,7 @@ const initialProjects: readonly Project[] = [
 @Service()
 export class ProjectsStore {
   private readonly state = signal<readonly Project[]>(initialProjects);
-  private nextId = 4;
+  private nextId = initialProjects.reduce((max, project) => Math.max(max, project.id), 0) + 1;
 
   readonly projects = this.state.asReadonly();
 

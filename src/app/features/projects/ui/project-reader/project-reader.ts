@@ -10,7 +10,7 @@ import {
   MatListOption,
   MatSelectionList,
 } from '@angular/material/list';
-import { Project, projectStatusDetails } from '../../models/project';
+import { type Project, projectStatusDetails } from '../../models/project';
 
 @Component({
   selector: 'app-project-reader',

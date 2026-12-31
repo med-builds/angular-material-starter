@@ -1,5 +1,3 @@
-export type AuthMode =
-  'sign-in' | 'register' | 'verify-email' | 'forgot-password' | 'reset-password';
 export interface AuthInput {
   email: string;
   password: string;
@@ -12,4 +10,6 @@ export const authCopy = {
   'verify-email': { title: 'Verify email', action: 'Verify email' },
   'forgot-password': { title: 'Forgot password?', action: 'Send code' },
   'reset-password': { title: 'Reset password', action: 'Reset password' },
-} satisfies Record<AuthMode, { title: string; action: string }>;
+} as const satisfies Record<string, { title: string; action: string }>;
+
+export type AuthMode = keyof typeof authCopy;

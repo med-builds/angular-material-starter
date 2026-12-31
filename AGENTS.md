@@ -26,7 +26,7 @@ For focused work, use `npm test -- --watch=false`, `npm run lint`, `npm run lint
 
 ## Angular 22 and TypeScript 6
 
-- Use strict TypeScript, inferred types when clear, and `unknown` rather than `any` at untyped boundaries. Keep models explicit and transformations pure.
+- Use strict TypeScript, inferred types when clear, and `unknown` rather than `any` at untyped boundaries. Keep models explicit and transformations pure. Use explicit type-only imports as required by `verbatimModuleSyntax`.
 - Use standalone components, zoneless change detection and the default OnPush strategy. Do not re-declare `standalone: true`, OnPush or zoneless providers. Use concise 2025 file names with no redundant `.component` suffix.
 - Prefer `@Service()` and `inject()` for new singleton services, `DOCUMENT` from Angular core, and `injectAsync()` only for genuinely lazy services such as dialog/snackbar dependencies.
 - Use `signal()`, `computed()` and `linkedSignal()` where appropriate. Avoid duplicating derived state, using effects to synchronize state, and manually subscribing where built-in reactive APIs suffice. Use RxJS for genuine stream interop, with the async pipe or `takeUntilDestroyed()` where appropriate.

@@ -27,7 +27,12 @@ import { ProjectReader } from '../ui/project-reader/project-reader';
 import { ProjectTable } from '../ui/project-table/project-table';
 import { ProjectList } from '../ui/project-list/project-list';
 import { ProjectsStore } from '../data-access/projects-store';
-import { Project, ProjectDraft, ProjectStatus, projectStatuses } from '../models/project';
+import {
+  type Project,
+  type ProjectDraft,
+  type ProjectStatus,
+  projectStatuses,
+} from '../models/project';
 import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-editor/project-editor';
 
 @Component({

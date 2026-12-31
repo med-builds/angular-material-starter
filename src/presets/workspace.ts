@@ -3,10 +3,10 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { App } from '../app/app';
 import { appConfig } from '../app/app.config';
 import { provideSessionAuth } from '../app/core/auth/config/session-auth-config';
-import { Appearance, applyAppearance } from '../app/core/design-system/appearance';
+import { type Appearance, applyAppearance } from '../app/core/design-system/appearance';
 import {
   STARTER_PRESET,
-  StarterPreset,
+  type StarterPreset,
   applyStarterPreset,
 } from '../app/core/presets/starter-preset';
 

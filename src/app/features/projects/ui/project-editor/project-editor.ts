@@ -11,7 +11,7 @@ import {
 } from '@angular/material/dialog';
 import { MatError, MatFormField, MatLabel, MatHint } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { Project, ProjectDraft, projectStatuses } from '../../models/project';
+import { type Project, type ProjectDraft, projectStatuses } from '../../models/project';
 
 @Component({
   selector: 'app-project-editor',

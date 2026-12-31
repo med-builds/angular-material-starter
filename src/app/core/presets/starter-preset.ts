@@ -1,4 +1,4 @@
-import { InjectionToken, Type, WritableSignal, signal } from '@angular/core';
+import { InjectionToken, Type, type WritableSignal, signal } from '@angular/core';
 import { appIdentity } from '../config/app-identity';
 
 export const starterPresets = [

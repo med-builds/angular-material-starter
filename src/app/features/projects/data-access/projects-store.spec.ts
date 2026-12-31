@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ProjectsStore } from './projects-store';
-import { ProjectDraft } from '../models/project';
+import type { ProjectDraft } from '../models/project';
 
 describe('ProjectsStore', () => {
   let store: ProjectsStore;

@@ -1,13 +1,13 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AuthInput, AuthMode } from '../models/auth';
+import type { AuthInput, AuthMode } from '../models/auth';
 
 @Service()
 export class AuthApi {
   private readonly http = inject(HttpClient);
 
-  async submit(mode: AuthMode, { email, password, code }: AuthInput): Promise<void> {
+  submit(mode: AuthMode, { email, password, code }: AuthInput): Promise<void> {
     const body =
       mode === 'sign-in' || mode === 'register'
         ? { email, password }
@@ -16,16 +16,18 @@ export class AuthApi {
           : mode === 'forgot-password'
             ? { email }
             : { email, code, password };
-    await this.post(mode === 'sign-in' ? 'login' : mode, body);
+    return this.post(mode === 'sign-in' ? 'login' : mode, body);
   }
 
-  async resend(mode: AuthMode, email: string): Promise<void> {
-    await this.post(mode === 'verify-email' ? 'resend-verification' : 'forgot-password', { email });
+  resend(mode: AuthMode, email: string): Promise<void> {
+    return this.post(mode === 'verify-email' ? 'resend-verification' : 'forgot-password', {
+      email,
+    });
   }
 
-  private async post(action: string, body: object): Promise<void> {
-    await firstValueFrom(
-      this.http.post('/api/auth/' + action, body, {
+  private post(action: string, body: object): Promise<void> {
+    return firstValueFrom(
+      this.http.post<void>('/api/auth/' + action, body, {
         timeout: 10_000,
         cache: 'no-store',
         credentials: 'same-origin',

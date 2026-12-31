@@ -1,9 +1,9 @@
 import type { MatDialogConfig } from '@angular/material/dialog';
 import type { MatSnackBarConfig } from '@angular/material/snack-bar';
-import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
+import { type EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
 import {
   MAT_FORM_FIELD_DEFAULT_OPTIONS,
-  MatFormFieldDefaultOptions,
+  type MatFormFieldDefaultOptions,
 } from '@angular/material/form-field';
 
 export function provideDesignSystem(): EnvironmentProviders {

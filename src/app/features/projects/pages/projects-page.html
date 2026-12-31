@@ -99,7 +99,7 @@
         }
       </div>
       @if (intelligence()) {
-        @defer (when intelligence()) {
+        @defer (on immediate) {
           <mat-chip-listbox
             aria-label="Filter by status"
             [value]="filter() === 'all' ? null : filter()"
@@ -124,7 +124,7 @@
       @if (filteredProjects().length) {
         @if (business()) {
           <div class="hidden expanded:block">
-            @defer (when business()) {
+            @defer (on immediate) {
               <app-project-table
                 [projects]="filteredProjects()"
                 (editProject)="openEditor($event)"
@@ -134,7 +134,7 @@
           </div>
         }
         @if (preset() === 'content') {
-          @defer (when preset() === 'content') {
+          @defer (on immediate) {
             <app-project-reader
               [projects]="filteredProjects()"
               (editProject)="openEditor($event)"

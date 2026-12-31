@@ -3,11 +3,11 @@ import { Component, provideBrowserGlobalErrorListeners, signal } from '@angular/
 import { applyAppearance } from '../../../src/app/core/design-system/appearance';
 import {
   STARTER_PRESET,
-  StarterPreset,
+  type StarterPreset,
   applyStarterPreset,
 } from '../../../src/app/core/presets/starter-preset';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter, RouterLink, Routes } from '@angular/router';
+import { provideRouter, RouterLink, type Routes } from '@angular/router';
 import { App } from '../../../src/app/app';
 import { provideSessionAuth } from '../../../src/app/core/auth/config/session-auth-config';
 import { requireSession } from '../../../src/app/core/auth/guards/require-session';

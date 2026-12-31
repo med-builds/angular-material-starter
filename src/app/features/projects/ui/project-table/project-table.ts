@@ -13,7 +13,7 @@ import {
   MatRowDef,
   MatTable,
 } from '@angular/material/table';
-import { Project, ProjectStatus, projectStatusDetails } from '../../models/project';
+import { type Project, type ProjectStatus, projectStatusDetails } from '../../models/project';
 
 @Component({
   selector: 'app-project-table',

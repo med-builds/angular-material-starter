@@ -1,12 +1,12 @@
 import {
-  ApplicationConfig,
+  type ApplicationConfig,
   DOCUMENT,
   inject,
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import {
-  Routes,
+  type Routes,
   provideRouter,
   withComponentInputBinding,
   withInMemoryScrolling,

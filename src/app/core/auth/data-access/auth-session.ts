@@ -3,7 +3,7 @@ import { Service, computed, inject, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { filter, firstValueFrom, map, take } from 'rxjs';
 import { SESSION_AUTH_CONFIG, sessionAuthEndpoints } from '../config/session-auth-config';
-import { AuthState, parseSession } from '../models/session';
+import { type AuthState, parseSession } from '../models/session';
 
 const REQUEST_TIMEOUT = 10_000;
 

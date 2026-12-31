@@ -2,7 +2,7 @@ import { Component, input, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatCard } from '@angular/material/card';
-import { Project, ProjectStatus, projectStatusDetails } from '../../models/project';
+import { type Project, type ProjectStatus, projectStatusDetails } from '../../models/project';
 
 @Component({
   selector: 'app-project-list',

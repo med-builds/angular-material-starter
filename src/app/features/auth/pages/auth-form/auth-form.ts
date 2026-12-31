@@ -20,7 +20,7 @@ import { Router, RouterLink } from '@angular/router';
 import { SESSION_AUTH_CONFIG } from '../../../../core/auth/config/session-auth-config';
 import { AuthSession } from '../../../../core/auth/data-access/auth-session';
 import { AuthApi, authError } from '../../data-access/auth-api';
-import { AuthMode, AuthInput, authCopy } from '../../models/auth';
+import { type AuthMode, type AuthInput, authCopy } from '../../models/auth';
 
 @Component({
   selector: 'app-auth-form',
@@ -55,11 +55,11 @@ export class AuthForm {
   protected readonly needsCode = computed(
     () => this.mode() === 'verify-email' || this.mode() === 'reset-password',
   );
-  protected readonly needsPassword = computed(() =>
-    ['sign-in', 'register', 'reset-password'].includes(this.mode()),
-  );
   protected readonly needsConfirmation = computed(
     () => this.mode() === 'register' || this.mode() === 'reset-password',
+  );
+  protected readonly needsPassword = computed(
+    () => this.mode() === 'sign-in' || this.needsConfirmation(),
   );
   protected readonly showPassword = linkedSignal(() => {
     this.mode();
@@ -124,7 +124,7 @@ export class AuthForm {
     },
     {
       submission: {
-        action: async (field) => this.submit(field().value()),
+        action: (field) => this.submit(field().value()),
         onInvalid: (field) => {
           if (field.email().invalid()) field.email().focusBoundControl();
           else if (this.needsCode() && field.code().invalid()) field.code().focusBoundControl();
@@ -170,6 +170,10 @@ export class AuthForm {
     if (this.resending() || !this.sessionReady()) return;
     this.errorMessage.set('');
     const mode = this.mode();
+    const navigation = {
+      state: { email: value.email },
+      queryParams: this.sampleAccount ? { email: value.email } : {},
+    };
     try {
       await this.api.submit(mode, value);
       switch (mode) {
@@ -186,24 +190,18 @@ export class AuthForm {
           break;
         case 'register':
           this.auth.refresh();
-          await this.router.navigate(['/auth/verify-email'], {
-            state: { email: value.email },
-            queryParams: this.sampleAccount ? { email: value.email } : {},
-          });
+          await this.router.navigate(['/auth/verify-email'], navigation);
           break;
         case 'forgot-password':
-          await this.router.navigate(['/auth/reset-password'], {
-            state: { email: value.email },
-            queryParams: this.sampleAccount ? { email: value.email } : {},
-          });
+          await this.router.navigate(['/auth/reset-password'], navigation);
           break;
         case 'verify-email':
         case 'reset-password':
           this.auth.refresh();
           await this.router.navigate(['/auth/sign-in'], {
-            state: { email: value.email },
+            ...navigation,
             queryParams: {
-              ...(this.sampleAccount ? { email: value.email } : {}),
+              ...navigation.queryParams,
               completed: mode === 'verify-email' ? 'verified' : 'reset',
             },
           });
@@ -211,10 +209,7 @@ export class AuthForm {
       }
     } catch (error) {
       if (mode === 'sign-in' && error instanceof HttpErrorResponse && error.status === 409) {
-        await this.router.navigate(['/auth/verify-email'], {
-          state: { email: value.email },
-          queryParams: this.sampleAccount ? { email: value.email } : {},
-        });
+        await this.router.navigate(['/auth/verify-email'], navigation);
       } else {
         this.errorMessage.set(authError(error));
         if (error instanceof HttpErrorResponse && error.status === 401 && this.needsPassword())

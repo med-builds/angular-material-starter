@@ -6,7 +6,7 @@ import { pageTitle } from '../../app/core/config/app-identity';
 import { applyAppearance } from '../../app/core/design-system/appearance';
 import {
   STARTER_PRESET,
-  StarterPreset,
+  type StarterPreset,
   applyStarterPreset,
 } from '../../app/core/presets/starter-preset';
 import { Shell } from '../../app/layout/shell/shell';

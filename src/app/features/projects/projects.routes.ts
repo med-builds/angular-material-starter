@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import type { Routes } from '@angular/router';
 import { pageTitle } from '../../core/config/app-identity';
 import { provideDesignSystem } from '../../core/design-system/material-defaults';
 

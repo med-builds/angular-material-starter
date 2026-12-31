@@ -5,7 +5,7 @@ import { appConfig } from '../../app/app.config';
 import { applyAppearance } from '../../app/core/design-system/appearance';
 import {
   STARTER_PRESET,
-  StarterPreset,
+  type StarterPreset,
   applyStarterPreset,
 } from '../../app/core/presets/starter-preset';
 

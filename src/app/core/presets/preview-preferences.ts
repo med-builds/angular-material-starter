@@ -2,28 +2,12 @@ import { DOCUMENT, Service, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BrowserStorage } from '../storage/browser-storage';
 import { appIdentity, previewPreferencesKey } from '../config/app-identity';
-import {
-  Appearance,
-  ColorScheme,
-  applyAppearance,
-  applyColorScheme,
-  applyEnergy,
-} from '../design-system/appearance';
-import {
-  STARTER_PRESET,
-  StarterPreset,
-  applyStarterPreset,
-  starterPresets,
-} from './starter-preset';
+import { applyAppearance, applyColorScheme, applyEnergy } from '../design-system/appearance';
+import { STARTER_PRESET, applyStarterPreset, starterPresets } from './starter-preset';
 
 export const PREVIEW_PREFERENCES_KEY = previewPreferencesKey;
 
-interface Preferences {
-  preset: StarterPreset;
-  appearance: Appearance;
-  theme: ColorScheme;
-  energy: boolean;
-}
+type Preferences = typeof appIdentity.previewDefaults;
 
 const defaults: Preferences = appIdentity.previewDefaults;
 
@@ -57,8 +41,8 @@ export class PreviewPreferences {
   private readonly document = inject(DOCUMENT);
   private readonly storage = inject(BrowserStorage);
   private readonly selectedPreset = inject(STARTER_PRESET);
-  private readonly selectedAppearance = signal<Appearance>(defaults.appearance);
-  private readonly selectedTheme = signal<ColorScheme>(defaults.theme);
+  private readonly selectedAppearance = signal(defaults.appearance);
+  private readonly selectedTheme = signal(defaults.theme);
 
   private readonly selectedEnergy = signal(defaults.energy);
 

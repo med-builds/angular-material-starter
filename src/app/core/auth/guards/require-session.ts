@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
+import { type CanActivateFn, Router } from '@angular/router';
 import { filter, map, take } from 'rxjs';
 import { SESSION_AUTH_CONFIG } from '../config/session-auth-config';
 import { AuthSession } from '../data-access/auth-session';
