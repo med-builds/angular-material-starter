@@ -213,3 +213,21 @@ To remove the energy layer, remove its Sass import and both mixins from
 `src/material-theme.scss`. The optional attributes/classes become inert;
 delete the bundled font and license if unused. Fixed apps need no preview
 selector, additional runtime service, AI SDK or spring animation engine.
+
+## Icon vocabulary and identity
+
+[Google's AI-era identity research](https://design.google/library/google-ai-era-visual-identity)
+emphasizes distinct silhouettes and recognizes the role of context rather than
+repeating one decorative symbol. [Google's sparkle research](https://design.google/library/ai-sparkle-icon-research-pozos-schmidt)
+also warns that AI iconography alone does not explain an action. We keep stock
+Material Symbols Outlined and visible words on all project actions and statuses.
+The Content reader leaves secondary Edit/Delete controls text-only to keep the
+reading pane quiet; its primary and status cues use the same vocabulary.
+
+The shared `_material-symbols.scss` owns the stroke/filled state tokens: Essential
+and Content use lighter strokes, Business and baseline Product use 400 weight,
+and Expressive Product uses 500. Higher contrast increases the weight to 500.
+Only a completed project has the filled check-circle; planned and active have
+distinct outlined symbols. Energy enables a small fill/weight transition on
+real state changes; reduced motion uses the same static states. See the
+[subset and removal recipe](recipes.md#material-components-and-icons).

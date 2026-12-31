@@ -1,12 +1,13 @@
 import { Component, input, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { MatCard } from '@angular/material/card';
-import { Project, ProjectStatus, projectStatuses } from '../../models/project';
+import { Project, ProjectStatus, projectStatusDetails } from '../../models/project';
 
 @Component({
   selector: 'app-project-list',
   host: { class: 'block' },
-  imports: [MatButton, MatCard],
+  imports: [MatButton, MatIcon, MatCard],
   template: `
     <div
       role="list"
@@ -28,10 +29,17 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
                     {{ project.name }}
                   </h2>
                   <span
-                    class="type-label-md rounded-full px-3 py-1 essential:rounded-sm business:rounded-sm"
+                    class="inline-flex items-center gap-1 type-label-md rounded-full px-3 py-1 essential:rounded-sm business:rounded-sm"
                     [class]="statusClasses[project.status]"
                   >
-                    {{ statusLabels[project.status] }}
+                    <mat-icon
+                      fontSet="material-symbols-outlined"
+                      aria-hidden="true"
+                      inline
+                      [class.design-symbol-complete]="project.status === 'done'"
+                      >{{ statuses[project.status].symbol }}</mat-icon
+                    >
+                    {{ statuses[project.status].label }}
                   </span>
                 </div>
                 <p class="type-body-md wrap-anywhere text-on-surface-variant">
@@ -45,6 +53,7 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
                   [attr.aria-label]="'Edit ' + project.name"
                   (click)="editProject.emit(project)"
                 >
+                  <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">edit</mat-icon>
                   Edit
                 </button>
                 <button
@@ -53,6 +62,7 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
                   [attr.aria-label]="'Delete ' + project.name"
                   (click)="deleteProject.emit(project)"
                 >
+                  <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">delete</mat-icon>
                   Delete
                 </button>
               </div>
@@ -68,9 +78,7 @@ export class ProjectList {
   readonly editProject = output<Project>();
   readonly deleteProject = output<Project>();
 
-  protected readonly statusLabels = Object.fromEntries(
-    projectStatuses.map(({ value, label }) => [value, label]),
-  ) as Record<ProjectStatus, string>;
+  protected readonly statuses = projectStatusDetails;
   protected readonly statusClasses: Record<ProjectStatus, string> = {
     planned: 'bg-surface-container-high text-on-surface-variant',
     active: 'bg-primary-container text-on-primary-container',

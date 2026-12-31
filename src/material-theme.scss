@@ -3,11 +3,13 @@
 @use './styles/material-expressive' as expressive;
 @use './styles/material-presets' as presets;
 @use './styles/material-energy' as energy;
+@use './styles/material-symbols' as symbols;
 
 @layer theme, base, material, components, utilities;
 
 @layer material {
   @include energy.assets();
+  @include symbols.assets();
 
   html {
     color-scheme: light dark;
@@ -41,6 +43,7 @@
     // Optional Expressive shape/motion additions sit above the profile defaults.
     @include expressive.theme();
     @include energy.theme();
+    @include symbols.theme();
   }
 
   // Compact is a separate appearance choice; only desktop pointer workflows

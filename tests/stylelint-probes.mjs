@@ -57,6 +57,12 @@ const samples = [
     true,
     featureCss,
   ],
+  [
+    'feature cannot redefine symbol token',
+    '.feature { --app-symbol-weight: 500; }',
+    true,
+    featureCss,
+  ],
   ['feature cannot redefine Tailwind token', '.feature { --radius-md: 5rem; }', true, featureCss],
   [
     'Tailwind aliases cannot hardcode visual values',

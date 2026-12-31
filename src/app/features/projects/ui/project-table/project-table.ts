@@ -1,5 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import {
   MatCell,
   MatCellDef,
@@ -12,12 +13,13 @@ import {
   MatRowDef,
   MatTable,
 } from '@angular/material/table';
-import { Project, ProjectStatus, projectStatuses } from '../../models/project';
+import { Project, ProjectStatus, projectStatusDetails } from '../../models/project';
 
 @Component({
   selector: 'app-project-table',
   imports: [
     MatButton,
+    MatIcon,
     MatTable,
     MatColumnDef,
     MatHeaderCell,
@@ -44,7 +46,16 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
         <ng-container matColumnDef="status">
           <th mat-header-cell *matHeaderCellDef>Status</th>
           <td mat-cell *matCellDef="let project">
-            <span class="type-label-md">{{ statusLabel(project.status) }}</span>
+            <span class="inline-flex items-center gap-1 type-label-md">
+              <mat-icon
+                fontSet="material-symbols-outlined"
+                aria-hidden="true"
+                inline
+                [class.design-symbol-complete]="project.status === 'done'"
+                >{{ statusDetails(project.status).symbol }}</mat-icon
+              >
+              {{ statusDetails(project.status).label }}
+            </span>
           </td>
         </ng-container>
         <ng-container matColumnDef="actions">
@@ -57,6 +68,7 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
                 [attr.aria-label]="'Edit ' + project.name"
                 (click)="editProject.emit(project)"
               >
+                <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">edit</mat-icon>
                 Edit
               </button>
               <button
@@ -65,6 +77,7 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
                 [attr.aria-label]="'Delete ' + project.name"
                 (click)="deleteProject.emit(project)"
               >
+                <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">delete</mat-icon>
                 Delete
               </button>
             </div>
@@ -85,11 +98,7 @@ export class ProjectTable {
   readonly editProject = output<Project>();
   readonly deleteProject = output<Project>();
   protected readonly columns = ['name', 'status', 'actions'];
-  private readonly statusLabels = Object.fromEntries(
-    projectStatuses.map(({ value, label }) => [value, label]),
-  ) as Record<ProjectStatus, string>;
-
-  protected statusLabel(status: ProjectStatus): string {
-    return this.statusLabels[status];
+  protected statusDetails(status: ProjectStatus) {
+    return projectStatusDetails[status];
   }
 }

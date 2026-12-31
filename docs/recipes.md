@@ -28,18 +28,34 @@ state is required.
 Import public standalone controls as needed. The tested [Signal Forms example](../tests/fixtures/material/signal-form.ts) demonstrates the default form-field provider, local validation, focus, and submission. Add the provider from core in your lazy form route. See [common component configurations](components.md) for the ready-to-use dialog and snackbar options and shared compositions. For additional DI options configure only the scope that uses them; a dialog default-options provider must merge with `new MatDialogConfig()` because the provider replaces rather than merges defaults. A date feature can use
 `provideNativeDateAdapter()`. Use stock Material controls, not wrappers.
 
-For Material Symbols Outlined, install a self-hosted font only when needed:
+The starter provides a **six-icon Material Symbols Outlined subset** for the
+working Projects example: add, check_circle, delete, edit, pending, schedule.
+Use stock `MatIcon` with an explicit font set, no registry initializer or
+custom wrapper:
 
-```sh
-npm install @fontsource/material-symbols-outlined
+```html
+<button matButton="filled" type="button">
+  <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+  New project
+</button>
 ```
 
-Add its weight-400 CSS as a global stylesheet in the Angular build configuration, just like the Roboto stylesheet. Use the stylesheet's exact family name
-and the [Fontsource Material Symbols guidance](https://fontsource.org/docs/getting-started/material-symbols).
-For locally loaded icon fonts, set the default font set with
-`MatIconRegistry.setDefaultFontSetClass('material-symbols-outlined', 'mat-ligature-font')`
-using an app initializer, and define the corresponding font-family class in
-global CSS. Never include a second remote font stylesheet.
+All symbols are self-hosted at `src/styles/fonts/` and styled by
+`src/styles/_material-symbols.scss`. The 3,228-byte variable WOFF2 has
+only the weight 300–500 and fill 0–1 axes; it is fetched only by views
+using those symbols, with a retained [Apache 2.0 license](https://github.com/google/material-design-icons/blob/master/LICENSE).
+To extend the subset, regenerate it with the [official Material Symbols
+CSS API](https://developers.google.com/fonts/docs/material_symbols):
+[the exact six-icon query](https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300..500,0..1&icon_names=add,check_circle,delete,edit,pending,schedule&display=block).
+Keep names sorted, use the returned WOFF2, update the documented list, and
+test glyph rendering. Do not load a duplicate or full remote/inlined icon
+font. The current CSS API rejected the newer ROND requests during evaluation;
+use only the verified axes. Strip this optional layer by removing its
+two mixins/import and unused MatIcon instances.
+
+Keep labels on meaningful actions; a filled completion symbol supplements
+the actual state label, it never replaces it. Normal motion is optional
+and reduced motion immediately updates the symbol.
 
 The Expressive-inspired shape/type preset is scoped to the root
 `data-design="expressive"` attribute. Remove that attribute for stock Material 3.

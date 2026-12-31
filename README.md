@@ -145,12 +145,13 @@ components, lazy features and CDK overlays inherit the same values.
   and prevents Tailwind mappings from declaring Material or Expressive token
   values or hardcoding their visual aliases. ESLint rejects inline component styles and literal template styling
   while allowing genuinely dynamic bindings (such as a calculated column width).
-  27 positive/negative governance probes run in the gate. Feature stylesheets, when necessary,
+  29 positive/negative governance probes run in the gate. Feature stylesheets, when necessary,
   use `styleUrl` so Stylelint can check them. Arbitrary utility values inside
   templates still require code review: do not hardcode design values there.
 - Roboto is bundled from the versioned Fontsource package as a global style entry. The production build
-  and runtime do not contact Google Fonts. Icon fonts are optional, self-hosted,
-  and added by the feature that uses them (see recipes).
+  and runtime do not contact Google Fonts. The Projects demo uses a 3.2 KB locally hosted, six-glyph Material Symbols subset;
+  no full icon package or registry initializer. Product Energy typography is also self-hosted
+  and only requested when used (see recipes).
 - Keep Tailwind Preflight unless an actual browser shows a conflict; the browser
   suite protects the outlined field, colors, responsive layout and token resets.
   A separate test-only entry exercises stock menus and dialogs with keyboard

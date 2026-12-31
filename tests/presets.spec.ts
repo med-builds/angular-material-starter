@@ -559,3 +559,68 @@ test('energy activity appears only during a real authentication request and clea
   await expect(page.getByText('Submitting.', { exact: true })).toHaveCount(0);
   await expect(form.getByRole('alert')).toBeVisible();
 });
+
+test('local Material Symbols retain action labels, real completion fill and preset weight', async ({
+  page,
+}) => {
+  const fonts: string[] = [];
+  page.on('request', (request) => {
+    if (request.resourceType() === 'font') fonts.push(request.url());
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto(demo);
+  const preset = page.getByRole('combobox', { name: 'Application preset' });
+  await expect(page.getByRole('button', { name: 'New project', exact: true })).toBeVisible();
+  const add = page.getByRole('button', { name: 'New project', exact: true }).locator('mat-icon');
+  await expect(add).toHaveAttribute('aria-hidden', 'true');
+  await expect(add).toHaveCSS('font-family', /Material Symbols Outlined/);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Array.from(document.fonts).some(
+          (font) => font.family.includes('Material Symbols Outlined') && font.status === 'loaded',
+        ),
+      ),
+    )
+    .toBe(true);
+  expect(fonts.filter((url) => url.includes('material-symbols-outlined-actions'))).toHaveLength(1);
+  expect(fonts.every((url) => new URL(url).origin === new URL(page.url()).origin)).toBe(true);
+  await expect(add).toHaveCSS('font-variation-settings', /"wght" 500/);
+  const completed = page
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('heading', { name: 'Accessibility review' }) });
+  const planned = page
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('heading', { name: 'API integration' }) });
+  await expect(completed.locator('.design-symbol-complete')).toHaveCSS(
+    'font-variation-settings',
+    /"FILL" 1/,
+  );
+  await expect(planned.locator('mat-icon').filter({ hasText: 'schedule' })).toHaveCSS(
+    'font-variation-settings',
+    /"FILL" 0/,
+  );
+  await page.getByRole('button', { name: 'Edit API integration' }).click();
+  const editor = page.getByRole('dialog', { name: 'Edit project' });
+  await editor.getByRole('combobox', { name: 'Status' }).selectOption('done');
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await expect(planned.locator('.design-symbol-complete')).toHaveCSS(
+    'font-variation-settings',
+    /"FILL" 1/,
+  );
+  await expect(planned.getByText('Completed')).toBeVisible();
+  await page.locator('mat-snack-bar-container').getByRole('button', { name: 'Dismiss' }).click();
+  await preset.selectOption('essential');
+  await expect(add).toHaveCSS('font-variation-settings', /"wght" 350/);
+  await preset.selectOption('business');
+  await expect(add).toHaveCSS('font-variation-settings', /"wght" 400/);
+  await page.emulateMedia({ contrast: 'more' });
+  await expect(add).toHaveCSS('font-variation-settings', /"wght" 500/);
+  await page.getByRole('combobox', { name: 'Energy' }).selectOption('on');
+  await expect(add).toHaveCSS('transition-duration', '0s');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.setViewportSize({ width: 840, height: 900 });
+  await expect(page.getByRole('table', { name: 'Projects' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(840);
+});

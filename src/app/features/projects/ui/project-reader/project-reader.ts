@@ -1,5 +1,6 @@
 import { Component, computed, input, linkedSignal, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { MatCard } from '@angular/material/card';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -9,13 +10,14 @@ import {
   MatListOption,
   MatSelectionList,
 } from '@angular/material/list';
-import { Project, ProjectStatus, projectStatuses } from '../../models/project';
+import { Project, projectStatusDetails } from '../../models/project';
 
 @Component({
   selector: 'app-project-reader',
   host: { class: 'block' },
   imports: [
     MatButton,
+    MatIcon,
     MatCard,
     MatFormField,
     MatLabel,
@@ -63,7 +65,7 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
               [lines]="2"
             >
               <span matListItemTitle>{{ project.name }}</span>
-              <span matListItemLine>{{ statusLabel(project.status) }}</span>
+              <span matListItemLine>{{ statuses[project.status].label }}</span>
             </mat-list-option>
           }
         </mat-selection-list>
@@ -71,8 +73,18 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
       @if (selected(); as project) {
         <mat-card appearance="filled" class="min-w-0 max-w-full p-4 medium:p-8">
           <article id="project-reading-pane" aria-labelledby="reader-heading" class="space-y-5">
-            <p class="type-label-lg text-on-surface-variant" aria-live="polite">
-              {{ statusLabel(project.status) }}
+            <p
+              class="flex items-center gap-1 type-label-lg text-on-surface-variant"
+              aria-live="polite"
+            >
+              <mat-icon
+                fontSet="material-symbols-outlined"
+                aria-hidden="true"
+                inline
+                [class.design-symbol-complete]="project.status === 'done'"
+                >{{ statuses[project.status].symbol }}</mat-icon
+              >
+              {{ statuses[project.status].label }}
             </p>
             <h2 id="reader-heading" class="type-headline-md wrap-anywhere medium:type-display-sm">
               {{ project.name }}
@@ -132,7 +144,5 @@ export class ProjectReader {
       this.selectedId.set(projectId);
     }
   }
-  protected statusLabel(status: ProjectStatus): string {
-    return projectStatuses.find((option) => option.value === status)?.label ?? status;
-  }
+  protected readonly statuses = projectStatusDetails;
 }

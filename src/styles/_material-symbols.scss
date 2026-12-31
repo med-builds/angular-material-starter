@@ -1,0 +1,64 @@
+// The official six-symbol subset, pinned to the weight/fill axes actually used.
+// No font registry initializer, remote stylesheet, or full icon pack.
+@mixin assets() {
+  @font-face {
+    font-family: 'Material Symbols Outlined';
+    font-style: normal;
+    font-weight: 300 500;
+    font-display: block;
+    src: url('./fonts/material-symbols-outlined-actions.woff2') format('woff2');
+  }
+}
+
+@mixin theme() {
+  --app-symbol-weight: 400;
+
+  &[data-preset='essential'] {
+    --app-symbol-weight: 350;
+  }
+
+  &[data-preset='content'] {
+    --app-symbol-weight: 350;
+  }
+
+  &[data-preset='product'][data-design='expressive'] {
+    --app-symbol-weight: 500;
+  }
+
+  @media (prefers-contrast: more) {
+    &,
+    &[data-preset='essential'],
+    &[data-preset='content'],
+    &[data-preset='product'][data-design='expressive'] {
+      --app-symbol-weight: 500;
+    }
+  }
+
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-style: normal;
+    font-weight: var(--app-symbol-weight);
+    font-variation-settings:
+      'FILL' var(--app-symbol-fill, 0),
+      'wght' var(--app-symbol-weight);
+    font-feature-settings: 'liga';
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  // Fill indicates actual completion, not a feature's importance.
+  .design-symbol-complete {
+    --app-symbol-fill: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-energy='on'] .material-symbols-outlined {
+      transition: font-variation-settings var(--app-motion-fast-effects-duration)
+        var(--app-motion-fast-effects-easing);
+    }
+  }
+}

@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatButton } from '@angular/material/button';
+import { MatIcon } from '@angular/material/icon';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
@@ -33,6 +34,7 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
   imports: [
     NgTemplateOutlet,
     MatButton,
+    MatIcon,
     MatFormField,
     MatLabel,
     MatInput,
@@ -52,6 +54,7 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
           type="button"
           (click)="openEditor()"
         >
+          <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
           New project
         </button>
       </ng-template>
@@ -162,7 +165,10 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
         </app-empty-state>
       } @else {
         <app-empty-state title="No projects yet" description="Create a project to get started.">
-          <button matButton="filled" type="button" (click)="openEditor()">Create project</button>
+          <button matButton="filled" type="button" (click)="openEditor()">
+            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon> Create
+            project
+          </button>
         </app-empty-state>
       }
     </section>

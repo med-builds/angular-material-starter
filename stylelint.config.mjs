@@ -69,7 +69,8 @@ const sassColors = stylelint.createPlugin(sassRule, (enabled) => async (root, re
   }
 });
 
-const materialTokenNamespace = '/^--(?:mat-|mdc-|app-expressive-|app-motion-|app-energy-)/';
+const materialTokenNamespace =
+  '/^--(?:mat-|mdc-|app-expressive-|app-motion-|app-energy-|app-symbol-)/';
 
 export default {
   ignoreFiles: [
@@ -98,7 +99,7 @@ export default {
           {
             '/^--(?:color-|radius-|shadow-|text-|ease-|duration-|font-|tracking-|leading-)/': [
               'initial',
-              '/^var\\(\\s*--(?:mat-sys-|app-expressive-|app-motion-|app-energy-)/',
+              '/^var\\(\\s*--(?:mat-sys-|app-expressive-|app-motion-|app-energy-|app-symbol-)/',
             ],
           },
           { message: 'Visual Tailwind tokens must reference the central Material theme.' },
