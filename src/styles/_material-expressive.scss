@@ -1,0 +1,68 @@
+@use '@angular/material' as mat;
+
+// Application-owned Expressive tokens; the base 7 corners and 15 type roles
+// still come from mat.theme. See docs/expressive.md for sources.
+@mixin theme() {
+  --app-expressive-corner-large-increased: 1.25rem;
+  --app-expressive-corner-extra-large-increased: 2rem;
+  --app-expressive-corner-extra-extra-large: 3rem;
+
+  --app-expressive-display-large-weight: 500;
+  --app-expressive-display-large-tracking: -0.015625rem;
+  --app-expressive-display-medium-weight: 500;
+  --app-expressive-display-medium-tracking: 0;
+  --app-expressive-display-small-weight: 500;
+  --app-expressive-display-small-tracking: 0;
+  --app-expressive-headline-large-weight: 500;
+  --app-expressive-headline-large-tracking: 0;
+  --app-expressive-headline-medium-weight: 500;
+  --app-expressive-headline-medium-tracking: 0;
+  --app-expressive-headline-small-weight: 500;
+  --app-expressive-headline-small-tracking: 0;
+  --app-expressive-title-large-weight: 500;
+  --app-expressive-title-large-tracking: 0;
+  --app-expressive-title-medium-weight: 700;
+  --app-expressive-title-medium-tracking: 0.009375rem;
+  --app-expressive-title-small-weight: 700;
+  --app-expressive-title-small-tracking: 0.00625rem;
+  --app-expressive-body-large-weight: 500;
+  --app-expressive-body-large-tracking: 0.03125rem;
+  --app-expressive-body-medium-weight: 500;
+  --app-expressive-body-medium-tracking: 0.015625rem;
+  --app-expressive-body-small-weight: 500;
+  --app-expressive-body-small-tracking: 0.025rem;
+  --app-expressive-label-large-weight: 700;
+  --app-expressive-label-large-tracking: 0.00625rem;
+  --app-expressive-label-medium-weight: 700;
+  --app-expressive-label-medium-tracking: 0.03125rem;
+  --app-expressive-label-small-weight: 700;
+  --app-expressive-label-small-tracking: 0.03125rem;
+
+  // CSS spring-to-curve approximation, not a physics runtime.
+  --app-motion-fast-spatial-easing: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --app-motion-default-spatial-easing: cubic-bezier(0.38, 1.21, 0.22, 1);
+  --app-motion-slow-spatial-easing: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+  --app-motion-slow-spatial-duration: 650ms;
+
+  // Token-only application adaptations; not new Expressive components.
+  @include mat.card-overrides(
+    (
+      elevated-container-shape: var(--app-expressive-corner-large-increased),
+      filled-container-shape: var(--app-expressive-corner-large-increased),
+      outlined-container-shape: var(--app-expressive-corner-large-increased),
+    )
+  );
+
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--app-expressive-corner-extra-large-increased),
+      subhead-weight: var(--app-expressive-headline-small-weight),
+    )
+  );
+
+  @include mat.menu-overrides(
+    (
+      container-shape: var(--mat-sys-corner-large),
+    )
+  );
+}

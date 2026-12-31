@@ -1,0 +1,4 @@
+/* Extend the real application style entry only for the browser fixture. */
+@import '../../../src/styles.css';
+@source './';
+@source '../../material.spec.ts';

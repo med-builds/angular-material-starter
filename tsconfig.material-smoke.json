@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.app.json",
+  "include": ["tests/fixtures/material/**/*.ts"],
+  "exclude": ["**/*.spec.ts"]
+}

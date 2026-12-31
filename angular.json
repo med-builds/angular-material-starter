@@ -1,0 +1,129 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "npm",
+    "schematicCollections": ["angular-eslint"]
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "angular-material-starter": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "none"
+        }
+      },
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.app.json",
+            "inlineStyleLanguage": "css",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "public"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@fontsource-variable/roboto",
+                "output": "licenses/roboto"
+              }
+            ],
+            "styles": [
+              "src/material-theme.scss",
+              "src/styles.css",
+              "node_modules/@fontsource-variable/roboto/index.css"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "500kB",
+                  "maximumError": "1MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            },
+            "material-smoke": {
+              "browser": "tests/fixtures/material/main.ts",
+              "tsConfig": "tsconfig.material-smoke.json",
+              "optimization": false,
+              "sourceMap": true,
+              "extractLicenses": false,
+              "styles": [
+                "src/material-theme.scss",
+                "tests/fixtures/material/styles.css",
+                "node_modules/@fontsource-variable/roboto/index.css"
+              ]
+            },
+            "material-preview": {
+              "baseHref": "/design-system/",
+              "outputPath": {
+                "base": "dist/angular-material-starter/browser/design-system",
+                "browser": ""
+              },
+              "optimization": true,
+              "extractLicenses": true,
+              "sourceMap": false,
+              "outputHashing": "all"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "angular-material-starter:build:production"
+            },
+            "development": {
+              "buildTarget": "angular-material-starter:build:development"
+            },
+            "material-smoke": {
+              "buildTarget": "angular-material-starter:build:material-smoke"
+            }
+          },
+          "defaultConfiguration": "development",
+          "options": {
+            "proxyConfig": "src/proxy.conf.json"
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "include": ["**/*.spec.ts", "../docs/recipes/**/*.spec.ts"]
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html",
+              "tests/fixtures/material/**/*.ts",
+              "docs/recipes/**/*.ts"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,186 @@
+/* Optional token aliases: identical feature templates work in both presets. */
+@theme inline {
+  --radius-lg-increased: var(--app-expressive-corner-large-increased, var(--mat-sys-corner-large));
+  --radius-xl-increased: var(
+    --app-expressive-corner-extra-large-increased,
+    var(--mat-sys-corner-extra-large)
+  );
+  --radius-2xl: var(--app-expressive-corner-extra-extra-large, var(--mat-sys-corner-extra-large));
+  --ease-fast-spatial: var(--app-motion-fast-spatial-easing);
+  --ease-default-spatial: var(--app-motion-default-spatial-easing);
+  --ease-slow-spatial: var(--app-motion-slow-spatial-easing);
+  --ease-fast-effects: var(--app-motion-fast-effects-easing);
+  --ease-default-effects: var(--app-motion-default-effects-easing);
+  --ease-slow-effects: var(--app-motion-slow-effects-easing);
+}
+
+/* Standard spring approximation. Expressive overrides only changed tokens. */
+@layer theme {
+  html {
+    --app-motion-fast-spatial-easing: cubic-bezier(0.27, 1.06, 0.18, 1);
+    --app-motion-fast-spatial-duration: 350ms;
+    --app-motion-default-spatial-easing: cubic-bezier(0.27, 1.06, 0.18, 1);
+    --app-motion-default-spatial-duration: 500ms;
+    --app-motion-slow-spatial-easing: cubic-bezier(0.27, 1.06, 0.18, 1);
+    --app-motion-slow-spatial-duration: 750ms;
+    --app-motion-fast-effects-easing: cubic-bezier(0.31, 0.94, 0.34, 1);
+    --app-motion-fast-effects-duration: 150ms;
+    --app-motion-default-effects-easing: cubic-bezier(0.34, 0.8, 0.34, 1);
+    --app-motion-default-effects-duration: 200ms;
+    --app-motion-slow-effects-easing: cubic-bezier(0.34, 0.88, 0.34, 1);
+    --app-motion-slow-effects-duration: 300ms;
+  }
+}
+
+/* Accessibility wins over either design preset (no spatial movement). */
+@layer utilities {
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      --app-motion-fast-spatial-duration: 0ms;
+      --app-motion-default-spatial-duration: 0ms;
+      --app-motion-slow-spatial-duration: 0ms;
+      --app-motion-fast-effects-duration: 0ms;
+      --app-motion-default-effects-duration: 0ms;
+      --app-motion-slow-effects-duration: 0ms;
+    }
+  }
+}
+
+@utility type-display-lg-emphasized {
+  font: var(--mat-sys-display-large);
+  font-weight: var(--app-expressive-display-large-weight, var(--mat-sys-display-large-weight));
+  letter-spacing: var(
+    --app-expressive-display-large-tracking,
+    var(--mat-sys-display-large-tracking)
+  );
+}
+
+@utility type-display-md-emphasized {
+  font: var(--mat-sys-display-medium);
+  font-weight: var(--app-expressive-display-medium-weight, var(--mat-sys-display-medium-weight));
+  letter-spacing: var(
+    --app-expressive-display-medium-tracking,
+    var(--mat-sys-display-medium-tracking)
+  );
+}
+
+@utility type-display-sm-emphasized {
+  font: var(--mat-sys-display-small);
+  font-weight: var(--app-expressive-display-small-weight, var(--mat-sys-display-small-weight));
+  letter-spacing: var(
+    --app-expressive-display-small-tracking,
+    var(--mat-sys-display-small-tracking)
+  );
+}
+
+@utility type-headline-lg-emphasized {
+  font: var(--mat-sys-headline-large);
+  font-weight: var(--app-expressive-headline-large-weight, var(--mat-sys-headline-large-weight));
+  letter-spacing: var(
+    --app-expressive-headline-large-tracking,
+    var(--mat-sys-headline-large-tracking)
+  );
+}
+
+@utility type-headline-md-emphasized {
+  font: var(--mat-sys-headline-medium);
+  font-weight: var(--app-expressive-headline-medium-weight, var(--mat-sys-headline-medium-weight));
+  letter-spacing: var(
+    --app-expressive-headline-medium-tracking,
+    var(--mat-sys-headline-medium-tracking)
+  );
+}
+
+@utility type-headline-sm-emphasized {
+  font: var(--mat-sys-headline-small);
+  font-weight: var(--app-expressive-headline-small-weight, var(--mat-sys-headline-small-weight));
+  letter-spacing: var(
+    --app-expressive-headline-small-tracking,
+    var(--mat-sys-headline-small-tracking)
+  );
+}
+
+@utility type-title-lg-emphasized {
+  font: var(--mat-sys-title-large);
+  font-weight: var(--app-expressive-title-large-weight, var(--mat-sys-title-large-weight));
+  letter-spacing: var(--app-expressive-title-large-tracking, var(--mat-sys-title-large-tracking));
+}
+
+@utility type-title-md-emphasized {
+  font: var(--mat-sys-title-medium);
+  font-weight: var(--app-expressive-title-medium-weight, var(--mat-sys-title-medium-weight));
+  letter-spacing: var(--app-expressive-title-medium-tracking, var(--mat-sys-title-medium-tracking));
+}
+
+@utility type-title-sm-emphasized {
+  font: var(--mat-sys-title-small);
+  font-weight: var(--app-expressive-title-small-weight, var(--mat-sys-title-small-weight));
+  letter-spacing: var(--app-expressive-title-small-tracking, var(--mat-sys-title-small-tracking));
+}
+
+@utility type-body-lg-emphasized {
+  font: var(--mat-sys-body-large);
+  font-weight: var(--app-expressive-body-large-weight, var(--mat-sys-body-large-weight));
+  letter-spacing: var(--app-expressive-body-large-tracking, var(--mat-sys-body-large-tracking));
+}
+
+@utility type-body-md-emphasized {
+  font: var(--mat-sys-body-medium);
+  font-weight: var(--app-expressive-body-medium-weight, var(--mat-sys-body-medium-weight));
+  letter-spacing: var(--app-expressive-body-medium-tracking, var(--mat-sys-body-medium-tracking));
+}
+
+@utility type-body-sm-emphasized {
+  font: var(--mat-sys-body-small);
+  font-weight: var(--app-expressive-body-small-weight, var(--mat-sys-body-small-weight));
+  letter-spacing: var(--app-expressive-body-small-tracking, var(--mat-sys-body-small-tracking));
+}
+
+@utility type-label-lg-emphasized {
+  font: var(--mat-sys-label-large);
+  font-weight: var(--app-expressive-label-large-weight, var(--mat-sys-label-large-weight));
+  letter-spacing: var(--app-expressive-label-large-tracking, var(--mat-sys-label-large-tracking));
+}
+
+@utility type-label-md-emphasized {
+  font: var(--mat-sys-label-medium);
+  font-weight: var(--app-expressive-label-medium-weight, var(--mat-sys-label-medium-weight));
+  letter-spacing: var(--app-expressive-label-medium-tracking, var(--mat-sys-label-medium-tracking));
+}
+
+@utility type-label-sm-emphasized {
+  font: var(--mat-sys-label-small);
+  font-weight: var(--app-expressive-label-small-weight, var(--mat-sys-label-small-weight));
+  letter-spacing: var(--app-expressive-label-small-tracking, var(--mat-sys-label-small-tracking));
+}
+
+/* Explicit semantic timing utilities; choose the transition property separately. */
+@utility motion-fast-spatial {
+  transition-duration: var(--app-motion-fast-spatial-duration);
+  transition-timing-function: var(--app-motion-fast-spatial-easing);
+}
+
+@utility motion-default-spatial {
+  transition-duration: var(--app-motion-default-spatial-duration);
+  transition-timing-function: var(--app-motion-default-spatial-easing);
+}
+
+@utility motion-slow-spatial {
+  transition-duration: var(--app-motion-slow-spatial-duration);
+  transition-timing-function: var(--app-motion-slow-spatial-easing);
+}
+
+@utility motion-fast-effects {
+  transition-duration: var(--app-motion-fast-effects-duration);
+  transition-timing-function: var(--app-motion-fast-effects-easing);
+}
+
+@utility motion-default-effects {
+  transition-duration: var(--app-motion-default-effects-duration);
+  transition-timing-function: var(--app-motion-default-effects-easing);
+}
+
+@utility motion-slow-effects {
+  transition-duration: var(--app-motion-slow-effects-duration);
+  transition-timing-function: var(--app-motion-slow-effects-easing);
+}
