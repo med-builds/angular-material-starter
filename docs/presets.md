@@ -24,7 +24,7 @@ npm run build -- --configuration production,intelligence
 
 Replace `intelligence` with `essential`, `business`, `product` or `content`. The entries live in `src/presets/<name>/main.ts`; the build configurations are in `angular.json`.
 
-Fixed builds omit the preview preferences provider and selectors. Business, Product and Intelligence enable a real backend session contract, not mock authentication. Connect a backend following [auth.md](auth.md), or remove the provider in `src/presets/workspace.ts`. The others do not enable auth. See [adopting the starter](adopting.md) for removing the reference feature.
+Fixed builds omit the preview preferences provider and selectors. Business, Product and Intelligence enable a real backend session contract, not mock authentication. Connect a backend following [auth.md](auth.md), or remove the provider in `src/presets/workspace.ts`. The others do not enable auth. In the interactive demo, authentication remains enabled across all visual selections because it belongs to the entry, not the palette. See [adopting the starter](adopting.md) for removing the reference feature.
 
 ## Customize the palettes
 

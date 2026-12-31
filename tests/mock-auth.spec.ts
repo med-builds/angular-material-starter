@@ -61,3 +61,19 @@ test('registration, email verification, password recovery and repeat login', asy
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
 });
+
+test('visual presets never hide the configured account or prevent sign-out', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto(origin + '/auth/sign-in');
+  await page.getByRole('button', { name: 'Use demo account' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Sign out' })).toBeVisible();
+  const preset = page.getByRole('combobox', { name: 'Application preset' });
+  await preset.selectOption('essential');
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Sign out' })).toBeVisible();
+  await preset.selectOption('content');
+  await expect(page.getByRole('link', { name: /My account/ })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+});

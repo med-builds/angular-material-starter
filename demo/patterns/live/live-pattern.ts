@@ -26,11 +26,13 @@ interface Update {
           <p role="status" class="type-label-lg">
             {{ connected() ? 'Local channel connected' : 'Local channel disconnected' }}
           </p>
-          @if (connected()) {
-            <button type="button" matButton="outlined" (click)="disconnect()">Disconnect</button>
-          } @else {
-            <button type="button" matButton="tonal" (click)="connect()">Connect</button>
-          }
+          <button
+            type="button"
+            [matButton]="connected() ? 'outlined' : 'tonal'"
+            (click)="connected() ? disconnect() : connect()"
+          >
+            {{ connected() ? 'Disconnect' : 'Connect' }}
+          </button>
         </div>
         <div
           role="log"

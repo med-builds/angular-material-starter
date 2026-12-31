@@ -2,7 +2,7 @@
 
 Visual presets are independent of application architecture. Choose these capabilities according to actual product needs, not the selected palette. They are recipes, not installed packages or production providers.
 
-See the [interactive showcase](https://angular-material-starter.vercel.app/patterns) for local layout, state, live-update, streaming, analytics and reading examples. Local fixtures are not a real server or AI model.
+See the [interactive showcase](https://angular-material-starter.vercel.app/patterns) for local layout, state, live-update, streaming, analytics and reading examples. The pattern navigation adapts to a compact selector or desktop links, and the URL retains the selected pattern. Leaving a pattern tears down its active work. Local fixtures are not a real server or AI model.
 
 ## Public pages: prerendering and SSR
 

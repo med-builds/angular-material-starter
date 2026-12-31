@@ -25,7 +25,7 @@ export const appConfig = {
 };
 ```
 
-The account control loads only when enabled. The workspace entries already register this provider in `src/presets/workspace.ts`. If you need no auth, omit the provider; the implementation and session requests are then absent from the disabled runtime.
+The account control loads only when enabled by the application, regardless of the visual preset. Styling changes never hide an authenticated user’s sign-out action. The workspace entries already register this provider in `src/presets/workspace.ts`. If you need no auth, omit the provider; the implementation and session requests are then absent from the disabled runtime.
 
 By default, the Sign in action opens the backend's OIDC login route. To use the optional local forms, set `formRoutes: true` in the provider and implement the additional endpoints below. Do not set `sampleAccount: true` for real users.
 

@@ -5,6 +5,24 @@ import { settleVisualState } from './support/settle-visual-state';
 
 const demo = 'http://127.0.0.1:4203';
 
+const cases = [
+  { id: 'layouts', label: 'Layouts', heading: 'Responsive layout' },
+  { id: 'states', label: 'States', heading: 'Request and connection states' },
+  { id: 'live', label: 'Live updates', heading: 'Live updates' },
+  { id: 'ai', label: 'AI workspace', heading: 'AI interaction pattern' },
+  { id: 'analytics', label: 'Analytics', heading: 'Analytics' },
+  { id: 'reading', label: 'Reading', heading: 'Reading and learning' },
+] as const;
+
+async function selectPattern(page: Page, id: (typeof cases)[number]['id']) {
+  const pattern = cases.find((item) => item.id === id);
+  if (!pattern) throw new Error(`Unknown pattern: ${id}`);
+  const picker = page.getByRole('combobox', { name: 'Application pattern', exact: true });
+  if (await picker.isVisible()) await picker.selectOption(id);
+  else await page.getByRole('link', { name: pattern.label, exact: true }).click();
+  await expect(page.getByRole('heading', { name: pattern.heading, exact: true })).toBeVisible();
+}
+
 async function openPatterns(page: Page) {
   await useProductPreview(page);
   await page.goto(demo + '/patterns');
@@ -22,7 +40,9 @@ test('showcase stays outside the regular starter and has one reachable demo rout
   await page.getByRole('link', { name: 'App patterns' }).click();
   await expect(page).toHaveURL(demo + '/patterns');
   await expect(page.getByRole('heading', { name: 'App patterns' })).toBeFocused();
-  await expect(page.getByRole('tab')).toHaveCount(6);
+  await expect(
+    page.getByRole('navigation', { name: 'Application patterns' }).getByRole('link'),
+  ).toHaveCount(6);
   await page.getByRole('link', { name: 'Projects', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
 });
@@ -79,7 +99,7 @@ test('native resource loading, empty, failed, retry and connection previews have
   page,
 }) => {
   await openPatterns(page);
-  await page.getByRole('tab', { name: 'States' }).click();
+  await selectPattern(page, 'states');
   await page.getByRole('button', { name: 'Empty result' }).click();
   await expect(page.getByRole('progressbar', { name: 'Loading sample…' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'No results' })).toBeVisible();
@@ -104,7 +124,7 @@ test('local live updates travel between real tabs, disconnect and reconnect', as
   try {
     await other.goto(demo + '/patterns');
     for (const tab of [page, other]) {
-      await tab.getByRole('tab', { name: 'Live updates' }).click();
+      await selectPattern(tab, 'live');
       await expect(
         tab.getByRole('status').filter({ hasText: 'Local channel connected' }),
       ).toBeVisible();
@@ -113,10 +133,12 @@ test('local live updates travel between real tabs, disconnect and reconnect', as
     await page.getByRole('button', { name: 'Send update' }).click();
     await expect(other.getByRole('log')).toContainText('Hello from the first tab');
     await other.getByRole('button', { name: 'Disconnect' }).click();
+    await expect(other.getByRole('button', { name: 'Connect', exact: true })).toBeFocused();
     await page.getByRole('textbox', { name: 'Update' }).fill('Missed update');
     await page.getByRole('button', { name: 'Send update' }).click();
     await expect(other.getByRole('log')).not.toContainText('Missed update');
     await other.getByRole('button', { name: 'Connect', exact: true }).click();
+    await expect(other.getByRole('button', { name: 'Disconnect' })).toBeFocused();
     await page.getByRole('textbox', { name: 'Update' }).fill('After reconnect');
     await page.getByRole('button', { name: 'Send update' }).click();
     await expect(other.getByRole('log')).toContainText('After reconnect');
@@ -130,7 +152,7 @@ test('local AI-shaped stream stops, retries, cites its source and requires expli
   page,
 }) => {
   await openPatterns(page);
-  await page.getByRole('tab', { name: 'AI workspace' }).click();
+  await selectPattern(page, 'ai');
   await expect(
     page.getByText('Local text stream from a fixed sample. No AI model or external requests.'),
   ).toBeVisible();
@@ -149,19 +171,22 @@ test('local AI-shaped stream stops, retries, cites its source and requires expli
   await expect(
     page.getByRole('link', { name: 'Angular: Async reactivity with resources' }),
   ).toHaveAttribute('href', 'https://angular.dev/guide/signals/resource');
-  await page.getByRole('button', { name: 'Review add to notes' }).click();
+  await page.getByRole('button', { name: 'Review note' }).click();
+  await expect(page.getByRole('heading', { name: 'Review and control' })).toBeFocused();
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Review note' })).toBeFocused();
   await expect(page.getByText('Note added', { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Review add to notes' }).click();
+  await page.getByRole('button', { name: 'Review note' }).click();
   await page.getByRole('button', { name: 'Add to notes', exact: true }).click();
   await expect(page.getByText('Note added', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Review note' })).toBeFocused();
 });
 
 test('analytics drills into sample data and reading supports search, bookmark and progress', async ({
   page,
 }) => {
   await openPatterns(page);
-  await page.getByRole('tab', { name: 'Analytics' }).click();
+  await selectPattern(page, 'analytics');
   await expect(page.getByRole('button', { name: /Fri 148/ })).toBeVisible();
   await page.getByRole('button', { name: /Fri 148/ }).click();
   await expect(page.getByRole('complementary')).toContainText('Fri');
@@ -169,7 +194,7 @@ test('analytics drills into sample data and reading supports search, bookmark an
   await expect(page.getByRole('button', { name: /Week 1 481/ })).toBeVisible();
   await expect(page.getByRole('complementary')).toContainText('Week 1');
 
-  await page.getByRole('tab', { name: 'Reading' }).click();
+  await selectPattern(page, 'reading');
   await page.getByRole('button', { name: 'Bookmark', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Remove bookmark' })).toBeVisible();
   await page.getByRole('button', { name: 'Mark read' }).click();
@@ -177,9 +202,17 @@ test('analytics drills into sample data and reading supports search, bookmark an
     'aria-valuenow',
     /33/,
   );
+  await page.getByRole('button', { name: 'Mark unread' }).click();
+  await expect(page.getByRole('progressbar', { name: 'Reading progress' })).toHaveAttribute(
+    'aria-valuenow',
+    '0',
+  );
+  await expect(page.getByRole('status').filter({ hasText: '0 of 3 read' })).toBeVisible();
+  await page.getByRole('button', { name: 'Mark read' }).click();
   await page.getByRole('searchbox', { name: 'Find an article' }).fill('nothing matches');
   await expect(page.getByRole('heading', { name: 'No articles found' })).toBeVisible();
   await page.getByRole('button', { name: 'Clear search' }).click();
+  await expect(page.getByRole('searchbox', { name: 'Find an article' })).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Start with signals' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Remove bookmark' })).toBeVisible();
 });
@@ -188,19 +221,12 @@ test('all showcase experiences reflow at 320px with dark high contrast', async (
   await openPatterns(page);
   await page.emulateMedia({ colorScheme: 'dark', contrast: 'more', reducedMotion: 'reduce' });
   await page.getByRole('combobox', { name: 'Theme', exact: true }).selectOption('system');
-  for (const name of [
-    'Layouts',
-    'States',
-    'Live updates',
-    'AI workspace',
-    'Analytics',
-    'Reading',
-  ]) {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.getByRole('tab', { name, exact: true }).click();
-    await page.setViewportSize({ width: 320, height: 900 });
-    const panel = page.getByRole('tabpanel', { name, exact: true });
-    await expect(panel).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 900 });
+  const picker = page.getByRole('combobox', { name: 'Application pattern', exact: true });
+  await expect(picker).toBeVisible();
+  for (const pattern of cases) {
+    await selectPattern(page, pattern.id);
+    await expect(picker).toHaveValue(pattern.id);
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
       .toBe(true);
@@ -215,4 +241,48 @@ test('all showcase experiences reflow at 320px with dark high contrast', async (
       })),
     ).toEqual([]);
   }
+});
+
+test('pattern links restore the selected experience on deep links, reload and browser history', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await useProductPreview(page);
+  await page.goto(demo + '/patterns?pattern=analytics');
+  await expect(page.getByRole('heading', { name: 'Analytics', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Analytics', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await selectPattern(page, 'reading');
+  await expect(page).toHaveURL(demo + '/patterns?pattern=reading');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Reading and learning' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Analytics', exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const picker = page.getByRole('combobox', { name: 'Application pattern', exact: true });
+  await expect(picker).toHaveValue('analytics');
+  await selectPattern(page, 'live');
+  await expect(page).toHaveURL(demo + '/patterns?pattern=live');
+  await page.goBack();
+  await expect(picker).toHaveValue('analytics');
+  await page.goto(demo + '/patterns?pattern=unknown');
+  await expect(picker).toHaveValue('layouts');
+  await expect(page.getByRole('heading', { name: 'Responsive layout' })).toBeVisible();
+});
+
+test('leaving a pattern cancels its stream and returns to a fresh sample', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await openPatterns(page);
+  await selectPattern(page, 'ai');
+  await page.getByRole('button', { name: 'Start sample' }).click();
+  await expect(page.getByRole('progressbar', { name: 'Receiving local stream' })).toBeVisible();
+  await selectPattern(page, 'reading');
+  await expect(page.getByRole('progressbar', { name: 'Receiving local stream' })).toHaveCount(0);
+  await page.goBack();
+  await expect(page.getByRole('button', { name: 'Start sample' })).toBeEnabled();
+  await expect(page.getByText('Ready to start', { exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
 });

@@ -66,15 +66,9 @@ export class Shell {
   );
   protected readonly containerWidth = computed(() => layoutWidths[this.activeLayout()]);
   private readonly accountLoader = inject(SESSION_AUTH_CONFIG)?.loadAccount;
-  protected readonly showAccount = computed(() => {
-    const preset = this.preset();
-    return (
-      !!this.accountLoader &&
-      !this.authPage() &&
-      (preset === 'business' || preset === 'product' || preset === 'intelligence')
-    );
-  });
-  // Load account UI only when a configured preset actually displays it.
+  // Authentication is a capability of the application, not its visual identity.
+  protected readonly showAccount = computed(() => !!this.accountLoader && !this.authPage());
+  // Load account UI only when the configured capability is visible.
   protected readonly account = resource({
     params: () => (this.showAccount() ? this.accountLoader : undefined),
     loader: ({ params: load }) => load(),

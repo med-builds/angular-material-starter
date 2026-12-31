@@ -1,4 +1,14 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { sampleDelay } from '../sample-delay';
@@ -74,23 +84,31 @@ function sampleStream(signal: AbortSignal): ReadableStream<string> {
                 source.title
               }}</a>
             </p>
-            <button type="button" matButton="tonal" (click)="reviewing.set(true)">
-              Review add to notes
+            <button
+              #reviewAction
+              type="button"
+              matButton="tonal"
+              [attr.aria-expanded]="reviewing()"
+              aria-controls="review-panel"
+              (click)="openReview()"
+            >
+              Review note
             </button>
           }
         </div>
       </div>
-      <aside class="min-w-0 space-y-4 rounded-lg bg-surface-container-low p-4 expanded:self-start">
-        <h3 class="type-title-md">Review and control</h3>
+      <aside
+        id="review-panel"
+        class="min-w-0 space-y-4 rounded-lg bg-surface-container-low p-4 expanded:self-start"
+      >
+        <h3 #reviewHeading tabindex="-1" class="type-title-md">Review and control</h3>
         @if (reviewing()) {
           <p class="type-body-md">Add this exact sample response to your local notes?</p>
           <blockquote class="rounded-md bg-surface p-3 type-body-sm wrap-anywhere">
             {{ response() }}
           </blockquote>
           <div class="flex flex-wrap gap-2">
-            <button type="button" matButton="outlined" (click)="reviewing.set(false)">
-              Cancel
-            </button>
+            <button type="button" matButton="outlined" (click)="closeReview()">Cancel</button>
             <button type="button" matButton="filled" (click)="approve()">Add to notes</button>
           </div>
         } @else {
@@ -102,7 +120,7 @@ function sampleStream(signal: AbortSignal): ReadableStream<string> {
           <div class="space-y-2 rounded-md bg-surface p-3">
             <p role="status" class="type-label-lg">Note added</p>
             <p class="type-body-sm wrap-anywhere">{{ saved }}</p>
-            <button type="button" matButton (click)="note.set('')">Clear note</button>
+            <button type="button" matButton (click)="clearNote()">Clear note</button>
           </div>
         }
       </aside>
@@ -111,6 +129,14 @@ function sampleStream(signal: AbortSignal): ReadableStream<string> {
 })
 export class AssistantPattern {
   private controller?: AbortController;
+  private readonly injector = inject(Injector);
+  private readonly reviewAction = viewChild<unknown, ElementRef<HTMLButtonElement>>(
+    'reviewAction',
+    {
+      read: ElementRef,
+    },
+  );
+  private readonly reviewHeading = viewChild.required<ElementRef<HTMLElement>>('reviewHeading');
   protected readonly source = source;
   protected readonly status = signal<StreamStatus>('idle');
   protected readonly running = computed(() => this.status() === 'streaming');
@@ -160,9 +186,33 @@ export class AssistantPattern {
     this.controller?.abort();
   }
 
+  protected openReview(): void {
+    this.reviewing.set(true);
+    afterNextRender(() => this.reviewHeading().nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected closeReview(): void {
+    this.reviewing.set(false);
+    this.focusReviewAction();
+  }
+
+  protected clearNote(): void {
+    this.note.set('');
+    this.focusReviewAction();
+  }
+
+  private focusReviewAction(): void {
+    afterNextRender(
+      () => {
+        (this.reviewAction()?.nativeElement ?? this.reviewHeading().nativeElement).focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
   protected approve(): void {
     if (this.status() !== 'complete' || !this.reviewing()) return;
     this.note.set(this.response());
-    this.reviewing.set(false);
+    this.closeReview();
   }
 }

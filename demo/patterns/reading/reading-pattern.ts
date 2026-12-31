@@ -29,6 +29,10 @@ const articles = [
   },
 ];
 
+function toggleMembership(items: readonly string[], id: string): readonly string[] {
+  return items.includes(id) ? items.filter((item) => item !== id) : [...items, id];
+}
+
 @Component({
   selector: 'app-reading-pattern',
   imports: [MatButton, MatFormField, MatLabel, MatInput, MatProgressBar, InteractionState],
@@ -52,7 +56,9 @@ const articles = [
               (input)="query.set(search.value)"
             />
           </mat-form-field>
-          <p class="type-label-lg">{{ completed().length }} of {{ articles.length }} read</p>
+          <p role="status" class="type-label-lg">
+            {{ completed().length }} of {{ articles.length }} read
+          </p>
           <mat-progress-bar
             aria-label="Reading progress"
             [value]="(completed().length / articles.length) * 100"
@@ -86,27 +92,19 @@ const articles = [
                 >Read the official Angular guide</a
               >
               <div class="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  matButton="tonal"
-                  [attr.aria-pressed]="bookmarks().includes(article.id)"
-                  (click)="toggleBookmark(article.id)"
-                >
+                <button type="button" matButton="tonal" (click)="toggleBookmark(article.id)">
                   {{ bookmarks().includes(article.id) ? 'Remove bookmark' : 'Bookmark' }}
                 </button>
-                <button
-                  type="button"
-                  matButton="filled"
-                  [disabled]="completed().includes(article.id)"
-                  (click)="markRead(article.id)"
-                >
-                  {{ completed().includes(article.id) ? 'Read' : 'Mark read' }}
+                <button type="button" matButton="filled" (click)="toggleRead(article.id)">
+                  {{ completed().includes(article.id) ? 'Mark unread' : 'Mark read' }}
                 </button>
               </div>
             </article>
           } @else {
             <app-interaction-state title="No articles found" description="Try another search.">
-              <button type="button" matButton="tonal" (click)="query.set('')">Clear search</button>
+              <button type="button" matButton="tonal" (click)="clearSearch(search)">
+                Clear search
+              </button>
             </app-interaction-state>
           }
         </div>
@@ -133,12 +131,15 @@ export class ReadingPattern {
   protected readonly completed = signal<readonly string[]>([]);
 
   protected toggleBookmark(id: string): void {
-    this.bookmarks.update((items) =>
-      items.includes(id) ? items.filter((item) => item !== id) : [...items, id],
-    );
+    this.bookmarks.update((items) => toggleMembership(items, id));
   }
 
-  protected markRead(id: string): void {
-    this.completed.update((items) => (items.includes(id) ? items : [...items, id]));
+  protected toggleRead(id: string): void {
+    this.completed.update((items) => toggleMembership(items, id));
+  }
+
+  protected clearSearch(search: HTMLInputElement): void {
+    this.query.set('');
+    search.focus();
   }
 }

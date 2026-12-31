@@ -9,7 +9,7 @@ import { Shell } from './shell';
 class TestAccount {}
 
 describe('Shell account UI', () => {
-  it('only loads the configured account control for a preset that displays it', async () => {
+  it('keeps the configured account control available across visual presets', async () => {
     const preset = signal<StarterPreset>('essential');
     const loadAccount = vi.fn(async () => TestAccount);
     TestBed.configureTestingModule({
@@ -21,7 +21,8 @@ describe('Shell account UI', () => {
     });
     const fixture = TestBed.createComponent(Shell);
     await fixture.whenStable();
-    expect(loadAccount).not.toHaveBeenCalled();
+    expect(loadAccount).toHaveBeenCalledTimes(1);
+    expect(fixture.nativeElement.textContent).toContain('Account example');
 
     preset.set('product');
     await fixture.whenStable();
@@ -30,7 +31,7 @@ describe('Shell account UI', () => {
 
     preset.set('content');
     await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).not.toContain('Account example');
+    expect(fixture.nativeElement.textContent).toContain('Account example');
     expect(loadAccount).toHaveBeenCalledTimes(1);
   });
 

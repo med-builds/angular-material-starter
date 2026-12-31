@@ -50,7 +50,7 @@ test('presets switch the same working project feature and keep appearance indepe
   await expect(table).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Updated project' })).toBeVisible();
   await expect(root).toHaveAttribute('data-density', 'compact');
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
   await expect(page.locator('mat-card').first()).toHaveCSS('padding-top', '12px');
   await appearance.selectOption('expressive');
   await expect(root).toHaveAttribute('data-design', 'expressive');
@@ -310,7 +310,7 @@ test('Content reader preserves selection through editing and filtering, and fall
     /Georgia|serif/,
   );
   await expect(page.getByRole('combobox', { name: 'Project to read' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
 
   const option = index.getByRole('option', { name: /API integration/ });
   await option.focus();

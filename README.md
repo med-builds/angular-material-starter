@@ -52,7 +52,7 @@ Replace `intelligence` with `essential`, `business`, `product` or `content`. Fix
 
 ## Application patterns
 
-The starter is not tied to CRUD. Reuse responsive compact, workspace, reading and two-pane layouts plus the shared loading, empty, error, offline and reconnecting states. The [single interactive showcase](https://angular-material-starter.vercel.app/patterns) covers layouts, request states, real cross-tab updates, local text streaming with explicit approval, analytics and reading. It is included only by the optional demo entry; regular and fixed builds exclude showcase code. The AI and analytics samples use fixed local data, not live model or analytics integrations.
+The starter is not tied to CRUD. Reuse responsive compact, workspace, reading and two-pane layouts plus the shared loading, empty, error, offline and reconnecting states. The [single interactive showcase](https://angular-material-starter.vercel.app/patterns) has shareable pattern links (for example [Analytics](https://angular-material-starter.vercel.app/patterns?pattern=analytics)) and covers layouts, request states, real cross-tab updates, local text streaming with explicit approval, analytics and reading. It is included only by the optional demo entry; regular and fixed builds exclude showcase code. The AI and analytics samples use fixed local data, not live model or analytics integrations.
 
 [Layout and interaction components](docs/components.md) · [Optional capabilities: SSR, PWA, realtime and AI](docs/capabilities.md)
 
