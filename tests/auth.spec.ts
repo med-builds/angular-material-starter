@@ -126,7 +126,7 @@ test('same-origin login navigation and account control work on mobile with eithe
   await page.goto(fixture);
   await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
   await page.evaluate(() => document.documentElement.removeAttribute('data-design'));
-  await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCSS('height', '40px');
+  await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCSS('height', '48px');
   await page.getByRole('link', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(fixture + '/api/auth/login');
   expect(loginRequests).toBe(1);

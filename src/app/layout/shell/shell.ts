@@ -1,6 +1,6 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, Type, inject, signal } from '@angular/core';
-import { Router, RouterOutlet } from '@angular/router';
+import { Component, Type, Injector, afterNextRender, inject, signal } from '@angular/core';
+import { Router, RouterOutlet, isActive } from '@angular/router';
 import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config';
 
 @Component({
@@ -16,7 +16,7 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
     <header>
       <div class="mx-auto flex min-h-16 max-w-4xl items-center justify-between gap-4 px-6">
         <span class="type-title-lg text-on-surface">Starter</span>
-        @if (accountLoader) {
+        @if (accountLoader && !authPage()) {
           @if (account(); as control) {
             <ng-container *ngComponentOutlet="control" />
           } @else if (accountLoadFailed()) {
@@ -41,6 +41,13 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
 })
 export class Shell {
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  protected readonly authPage = isActive('/auth', this.router, {
+    paths: 'subset',
+    queryParams: 'ignored',
+    fragment: 'ignored',
+    matrixParams: 'ignored',
+  });
   protected readonly accountLoader = inject(SESSION_AUTH_CONFIG)?.loadAccount;
   protected readonly account = signal<Type<unknown> | null>(null);
   protected readonly accountLoadFailed = signal(false);
@@ -56,7 +63,14 @@ export class Shell {
 
   protected focusPage(main: HTMLElement): void {
     if (this.router.currentNavigation()?.previousNavigation) {
-      main.focus({ preventScroll: true });
+      afterNextRender(
+        () => {
+          (main.querySelector<HTMLElement>('[data-route-focus]') ?? main).focus({
+            preventScroll: true,
+          });
+        },
+        { injector: this.injector },
+      );
     }
   }
 }

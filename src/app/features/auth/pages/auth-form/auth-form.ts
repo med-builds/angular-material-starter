@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import {
@@ -12,7 +13,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
-import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { SESSION_AUTH_CONFIG } from '../../../../core/auth/config/session-auth-config';
@@ -22,12 +23,26 @@ import { AuthMode, AuthInput, authCopy } from '../../models/auth';
 
 @Component({
   selector: 'app-auth-form',
-  imports: [MatButton, MatError, MatFormField, MatLabel, MatInput, FormField, FormRoot, RouterLink],
+  imports: [
+    MatButton,
+    MatError,
+    MatFormField,
+    MatHint,
+    MatLabel,
+    MatInput,
+    FormField,
+    FormRoot,
+    RouterLink,
+  ],
   template: `
-    <div class="mx-auto max-w-md">
-      <section class="rounded-xl bg-surface-container-low p-6 medium:p-8">
-        <h1 class="type-headline-md-emphasized">{{ copy().title }}</h1>
-        <p class="mt-2 type-body-md text-on-surface-variant">{{ copy().description }}</p>
+    <div class="design-touch-actions mx-auto max-w-md">
+      <section class="rounded-xl bg-surface-container-low p-4 medium:p-8">
+        <h1 id="auth-heading" tabindex="-1" data-route-focus class="type-headline-md-emphasized">
+          {{ copy().title }}
+        </h1>
+        <p id="auth-description" class="mt-2 type-body-md text-on-surface-variant">
+          {{ copy().description }}
+        </p>
         @if (sampleAccount) {
           <p
             class="mt-4 rounded-lg bg-secondary-container p-3 type-body-sm text-on-secondary-container"
@@ -42,6 +57,9 @@ import { AuthMode, AuthInput, authCopy } from '../../models/auth';
           }
           @if (needsCode()) {
             <p class="mt-3 type-body-md">Sample code: <strong>123456</strong></p>
+            <button matButton type="button" class="mt-1" (click)="fillSampleCode()">
+              Use sample code
+            </button>
           }
         }
         @if (completed() === 'verified') {
@@ -63,58 +81,112 @@ import { AuthMode, AuthInput, authCopy } from '../../models/auth';
           <p role="alert" class="mt-4 text-error">Authentication is unavailable.</p>
           <button matButton type="button" (click)="auth.refresh()">Retry</button>
         }
-        <form [formRoot]="authForm" class="mt-6 flex flex-col gap-4">
-          <mat-form-field class="w-full">
+        <p role="status" aria-atomic="true" class="sr-only">
+          {{
+            authForm().submitting()
+              ? 'Submitting. Please wait.'
+              : resending()
+                ? 'Requesting a new code.'
+                : auth.state().kind === 'loading'
+                  ? 'Checking session.'
+                  : sampleFilled()
+                    ? 'Sample details filled.'
+                    : ''
+          }}
+        </p>
+        <form
+          [formRoot]="authForm"
+          [attr.id]="'auth-' + mode()"
+          aria-labelledby="auth-heading"
+          aria-describedby="auth-description"
+          [attr.aria-busy]="authForm().submitting() || resending()"
+          class="mt-6 flex flex-col gap-4"
+        >
+          <mat-form-field class="w-full" subscriptSizing="dynamic">
             <mat-label>Email address</mat-label>
             <input
               matInput
               type="email"
-              [autocomplete]="sampleAccount ? 'off' : 'email'"
+              [id]="'auth-' + mode() + '-email'"
+              autocapitalize="none"
+              spellcheck="false"
+              inputmode="email"
+              [attr.enterkeyhint]="needsPassword() || needsCode() ? 'next' : 'go'"
+              [autocomplete]="sampleAccount ? 'off' : 'username'"
               [formField]="authForm.email"
+              [attr.aria-invalid]="
+                authForm.email().touched() && authForm.email().invalid() ? 'true' : null
+              "
             />
-            @for (error of authForm.email().errors(); track error.kind) {
+            @if (authForm.email().errors()[0]; as error) {
               <mat-error>{{ error.message }}</mat-error>
             }
           </mat-form-field>
           @if (needsCode()) {
-            <mat-form-field class="w-full">
+            <mat-form-field class="w-full" subscriptSizing="dynamic">
               <mat-label>Verification code</mat-label>
               <input
                 matInput
+                [id]="'auth-' + mode() + '-code'"
+                type="text"
                 inputmode="numeric"
+                [attr.enterkeyhint]="needsPassword() ? 'next' : 'go'"
                 autocomplete="one-time-code"
                 [formField]="authForm.code"
+                [attr.aria-invalid]="
+                  authForm.code().touched() && authForm.code().invalid() ? 'true' : null
+                "
               />
-              @for (error of authForm.code().errors(); track error.kind) {
+              <mat-hint>6-digit code. You can paste it.</mat-hint>
+              @if (authForm.code().errors()[0]; as error) {
                 <mat-error>{{ error.message }}</mat-error>
               }
             </mat-form-field>
           }
           @if (needsPassword()) {
-            <mat-form-field class="w-full">
+            <mat-form-field class="w-full" subscriptSizing="dynamic">
               <mat-label>{{ mode() === 'reset-password' ? 'New password' : 'Password' }}</mat-label>
               <input
                 matInput
+                [id]="'auth-' + mode() + '-password'"
                 [type]="showPassword() ? 'text' : 'password'"
+                autocapitalize="none"
+                spellcheck="false"
+                [attr.enterkeyhint]="needsConfirmation() ? 'next' : 'go'"
                 [autocomplete]="
                   sampleAccount ? 'off' : mode() === 'sign-in' ? 'current-password' : 'new-password'
                 "
                 [formField]="authForm.password"
+                [attr.aria-invalid]="
+                  authForm.password().touched() && authForm.password().invalid() ? 'true' : null
+                "
               />
-              @for (error of authForm.password().errors(); track error.kind) {
+              @if (needsConfirmation()) {
+                <mat-hint>At least 8 characters.</mat-hint>
+              }
+              @if (authForm.password().errors()[0]; as error) {
                 <mat-error>{{ error.message }}</mat-error>
               }
             </mat-form-field>
             @if (needsConfirmation()) {
-              <mat-form-field class="w-full">
+              <mat-form-field class="w-full" subscriptSizing="dynamic">
                 <mat-label>Confirm password</mat-label>
                 <input
                   matInput
+                  [id]="'auth-' + mode() + '-confirm-password'"
                   [type]="showPassword() ? 'text' : 'password'"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="go"
                   [autocomplete]="sampleAccount ? 'off' : 'new-password'"
                   [formField]="authForm.confirmPassword"
+                  [attr.aria-invalid]="
+                    authForm.confirmPassword().touched() && authForm.confirmPassword().invalid()
+                      ? 'true'
+                      : null
+                  "
                 />
-                @for (error of authForm.confirmPassword().errors(); track error.kind) {
+                @if (authForm.confirmPassword().errors()[0]; as error) {
                   <mat-error>{{ error.message }}</mat-error>
                 }
               </mat-form-field>
@@ -123,22 +195,36 @@ import { AuthMode, AuthInput, authCopy } from '../../models/auth';
               matButton
               type="button"
               class="self-start"
-              [attr.aria-pressed]="showPassword()"
+              [attr.aria-controls]="
+                'auth-' +
+                mode() +
+                '-password' +
+                (needsConfirmation() ? ' auth-' + mode() + '-confirm-password' : '')
+              "
               (click)="showPassword.update((v) => !v)"
             >
               {{ showPassword() ? 'Hide password' : 'Show password' }}
             </button>
           }
-          @if (errorMessage()) {
-            <p
-              role="alert"
-              class="rounded-md bg-error-container p-3 type-body-md text-on-error-container"
-            >
-              {{ errorMessage() }}
-            </p>
-          }
+          <p
+            role="alert"
+            aria-atomic="true"
+            [class.sr-only]="!errorMessage()"
+            [class.rounded-md]="!!errorMessage()"
+            [class.bg-error-container]="!!errorMessage()"
+            [class.p-3]="!!errorMessage()"
+            class="type-body-md text-on-error-container"
+          >
+            {{ errorMessage() }}
+          </p>
           @if (mode() === 'sign-in') {
-            <a matButton routerLink="/auth/forgot-password" class="self-end">Forgot password?</a>
+            <a
+              matButton
+              routerLink="/auth/forgot-password"
+              [state]="{ email: authForm.email().value() }"
+              class="self-end"
+              >Forgot password?</a
+            >
           }
           @if (needsCode()) {
             <button
@@ -152,6 +238,7 @@ import { AuthMode, AuthInput, authCopy } from '../../models/auth';
                 auth.state().kind === 'loading' ||
                 auth.state().kind === 'unavailable'
               "
+              [disabledInteractive]="true"
               (click)="resend()"
             >
               Resend code
@@ -170,6 +257,7 @@ import { AuthMode, AuthInput, authCopy } from '../../models/auth';
             matButton="filled"
             class="design-primary-action w-full"
             type="submit"
+            [disabledInteractive]="true"
             [disabled]="
               resending() ||
               authForm().submitting() ||
@@ -177,15 +265,19 @@ import { AuthMode, AuthInput, authCopy } from '../../models/auth';
               auth.state().kind === 'unavailable'
             "
           >
-            {{ authForm().submitting() ? 'Please wait…' : copy().action }}
+            {{ copy().action }}
           </button>
         </form>
         <div class="mt-4 flex flex-wrap items-center justify-center gap-1">
           @if (mode() === 'sign-in') {
             <span class="type-body-sm text-on-surface-variant">New here?</span
-            ><a matButton routerLink="/auth/register">Create account</a>
+            ><a matButton routerLink="/auth/register" [state]="{ email: authForm.email().value() }"
+              >Create account</a
+            >
           } @else {
-            <a matButton routerLink="/auth/sign-in">Back to sign in</a>
+            <a matButton routerLink="/auth/sign-in" [state]="{ email: authForm.email().value() }"
+              >Back to sign in</a
+            >
           }
         </div>
       </section>
@@ -201,6 +293,9 @@ export class AuthForm {
   protected readonly sampleAccount = inject(SESSION_AUTH_CONFIG)?.sampleAccount === true;
   private readonly router = inject(Router);
   private readonly api = inject(AuthApi);
+  private readonly carriedEmail =
+    this.router.currentNavigation()?.extras.state?.['email'] ??
+    (inject(Location).getState() as { email?: unknown } | null)?.email;
   protected readonly auth = inject(AuthSession);
   protected readonly copy = computed(() => authCopy[this.mode()]);
   protected readonly needsCode = computed(
@@ -217,6 +312,10 @@ export class AuthForm {
     return false;
   });
   protected readonly resending = signal(false);
+  protected readonly sampleFilled = linkedSignal(() => {
+    this.mode();
+    return false;
+  });
   protected readonly resent = linkedSignal(() => {
     this.mode();
     return false;
@@ -227,7 +326,12 @@ export class AuthForm {
   });
   private readonly model = linkedSignal<AuthInput>(() => {
     this.mode();
-    return { email: this.email() ?? '', password: '', confirmPassword: '', code: '' };
+    return {
+      email: this.email() || (typeof this.carriedEmail === 'string' ? this.carriedEmail : ''),
+      password: '',
+      confirmPassword: '',
+      code: '',
+    };
   });
   protected readonly authForm = form(
     this.model,
@@ -255,12 +359,25 @@ export class AuthForm {
           : null,
       );
       required(schema.code, { when: () => this.needsCode(), message: 'Enter the code.' });
+      maxLength(schema.code, 6, { message: 'Enter the 6-digit code.' });
       pattern(schema.code, /^\d{6}$/, {
         when: () => this.needsCode(),
         message: 'Enter the 6-digit code.',
       });
     },
-    { submission: { action: async (field) => this.submit(field().value()) } },
+    {
+      submission: {
+        action: async (field) => this.submit(field().value()),
+        onInvalid: (field) => {
+          if (field.email().invalid()) field.email().focusBoundControl();
+          else if (this.needsCode() && field.code().invalid()) field.code().focusBoundControl();
+          else if (this.needsPassword() && field.password().invalid())
+            field.password().focusBoundControl();
+          else if (this.needsConfirmation() && field.confirmPassword().invalid())
+            field.confirmPassword().focusBoundControl();
+        },
+      },
+    },
   );
   protected fillSample(): void {
     this.model.set({
@@ -269,8 +386,21 @@ export class AuthForm {
       confirmPassword: '',
       code: '',
     });
+    this.sampleFilled.set(true);
+    this.authForm.email().focusBoundControl();
+  }
+  protected fillSampleCode(): void {
+    this.model.update((value) => ({ ...value, code: '123456' }));
+    this.authForm.code().focusBoundControl();
   }
   protected async resend(): Promise<void> {
+    if (
+      this.resending() ||
+      this.authForm().submitting() ||
+      this.authForm.email().invalid() ||
+      ['loading', 'unavailable'].includes(this.auth.state().kind)
+    )
+      return;
     this.resending.set(true);
     this.resent.set(false);
     this.errorMessage.set('');
@@ -284,6 +414,7 @@ export class AuthForm {
     }
   }
   private async submit(value: AuthInput): Promise<void> {
+    if (this.resending() || ['loading', 'unavailable'].includes(this.auth.state().kind)) return;
     this.errorMessage.set('');
     const mode = this.mode();
     try {
@@ -303,11 +434,13 @@ export class AuthForm {
         case 'register':
           this.auth.refresh();
           await this.router.navigate(['/auth/verify-email'], {
+            state: { email: value.email },
             queryParams: this.sampleAccount ? { email: value.email } : {},
           });
           break;
         case 'forgot-password':
           await this.router.navigate(['/auth/reset-password'], {
+            state: { email: value.email },
             queryParams: this.sampleAccount ? { email: value.email } : {},
           });
           break;
@@ -315,6 +448,7 @@ export class AuthForm {
         case 'reset-password':
           this.auth.refresh();
           await this.router.navigate(['/auth/sign-in'], {
+            state: { email: value.email },
             queryParams: {
               ...(this.sampleAccount ? { email: value.email } : {}),
               completed: mode === 'verify-email' ? 'verified' : 'reset',
@@ -325,9 +459,16 @@ export class AuthForm {
     } catch (error) {
       if (mode === 'sign-in' && error instanceof HttpErrorResponse && error.status === 409) {
         await this.router.navigate(['/auth/verify-email'], {
+          state: { email: value.email },
           queryParams: this.sampleAccount ? { email: value.email } : {},
         });
-      } else this.errorMessage.set(authError(error));
+      } else {
+        this.errorMessage.set(authError(error));
+        if (error instanceof HttpErrorResponse && error.status === 401 && this.needsPassword())
+          this.authForm.password().focusBoundControl();
+        else if (error instanceof HttpErrorResponse && error.status === 422 && this.needsCode())
+          this.authForm.code().focusBoundControl();
+      }
     }
   }
 }

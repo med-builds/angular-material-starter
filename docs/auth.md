@@ -183,3 +183,32 @@ only a disposable test server, not a real identity provider. The backend
 contract and identity provider login/callback are **not**
 a deployed identity system; verify end to end with the actual Spring Boot
 application and configured OIDC provider before shipping authenticated data.
+
+## Accessibility
+
+Auth screens use native Material form controls, not custom inputs. The form
+has an accessible name and description, contextual input types/hints, visible
+48dp action heights (56dp for Expressive primary actions), and allows pasting
+and browser autofill for real-account integrations. Email values already entered
+are carried into subsequent auth screens using router navigation state, avoiding
+retyping or putting real addresses into URLs. Demo credentials and
+verification codes can be filled with one action; demo autofill is intentionally
+disabled to avoid storing real credentials against a public mock.
+
+Route changes focus the page heading without opening the mobile keyboard.
+Signal Forms focuses the first invalid input after submission; Material labels,
+hints and errors supply the native accessible associations. Errors expand rather
+than overlap their next field, server feedback is announced, and password display
+uses a named keyboard-operable action. Session changes restore useful focus
+instead of leaving focus on a removed button. The auth pages avoid duplicate
+header sign-in/sign-out controls.
+
+The test-only `@axe-core/playwright` suite checks WCAG 2.2 A/AA rule tags,
+320px reflow, light/dark and increased contrast on mobile and desktop, visible
+touch target dimensions, enlarged text, keyboard order, focus and error
+associations. Automated checks supplement, not replace, physical-device
+VoiceOver/TalkBack and other assistive-technology testing. References:
+[WCAG 2.2](https://www.w3.org/TR/WCAG22/),
+[accessible authentication](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum),
+[Angular Signal Forms focus management](https://angular.dev/guide/forms/signals/field-state-management),
+and [web.dev sign-in forms](https://web.dev/articles/sign-in-form-best-practices).

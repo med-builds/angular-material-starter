@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, Injector, afterNextRender, inject, viewChild } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -12,7 +12,7 @@ import { AuthSession } from '../../core/auth/data-access/auth-session';
   imports: [MatButton, RouterLink],
   host: { class: 'block min-w-0' },
   template: `
-    <section aria-label="Account" class="space-y-1">
+    <section aria-label="Account" class="design-touch-actions space-y-1">
       @let state = auth.state();
       @switch (state.kind) {
         @case ('loading') {
@@ -22,11 +22,13 @@ import { AuthSession } from '../../core/auth/data-access/auth-session';
         }
         @case ('anonymous') {
           @if (formRoutes) {
-            <a matButton="filled" routerLink="/auth/sign-in" class="design-primary-action"
+            <a #signIn matButton="filled" routerLink="/auth/sign-in" class="design-primary-action"
               >Sign in</a
             >
           } @else {
-            <a matButton="filled" [href]="loginUrl" class="design-primary-action">Sign in</a>
+            <a #signIn matButton="filled" [href]="loginUrl" class="design-primary-action"
+              >Sign in</a
+            >
           }
         }
         @case ('authenticated') {
@@ -35,8 +37,8 @@ import { AuthSession } from '../../core/auth/data-access/auth-session';
               <a
                 matButton
                 routerLink="/auth/account"
-                aria-label="My account"
-                class="max-w-40 truncate"
+                [attr.aria-label]="'My account: ' + state.user.displayName"
+                class="max-w-full break-words"
                 >{{ state.user.displayName }}</a
               >
             } @else {
@@ -44,7 +46,7 @@ import { AuthSession } from '../../core/auth/data-access/auth-session';
                 state.user.displayName
               }}</span>
             }
-            <button matButton="tonal" type="button" (click)="signOut()">Sign out</button>
+            <button #logout matButton="tonal" type="button" (click)="signOut()">Sign out</button>
           </div>
         }
         @case ('unavailable') {
@@ -65,10 +67,17 @@ import { AuthSession } from '../../core/auth/data-access/auth-session';
 export class AccountControl {
   protected readonly auth = inject(AuthSession);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly signInLink = viewChild<MatButton>('signIn');
+  private readonly logoutButton = viewChild<MatButton>('logout');
   protected readonly formRoutes = inject(SESSION_AUTH_CONFIG)?.formRoutes;
   protected readonly loginUrl = sessionAuthEndpoints.login;
 
   protected async signOut(): Promise<void> {
-    if (await this.auth.signOut()) await this.router.navigateByUrl('/', { replaceUrl: true });
+    const signedOut = await this.auth.signOut();
+    if (signedOut && (await this.router.navigateByUrl('/', { replaceUrl: true }))) return;
+    afterNextRender(() => (signedOut ? this.signInLink() : this.logoutButton())?.focus(), {
+      injector: this.injector,
+    });
   }
 }

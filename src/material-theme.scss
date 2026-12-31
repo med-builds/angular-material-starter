@@ -28,6 +28,23 @@
     }
   }
 
+  // Visible controls in touch-oriented forms meet the 48dp target, not only
+  // Material's invisible hit area. Expressive primary actions remain 56dp.
+  .design-touch-actions {
+    @include mat.button-overrides(
+      (
+        text-container-height: 3rem,
+        outlined-container-height: 3rem,
+        tonal-container-height: 3rem,
+        filled-container-height: 3rem,
+        text-touch-target-size: 3rem,
+        outlined-touch-target-size: 3rem,
+        tonal-touch-target-size: 3rem,
+        filled-touch-target-size: 3rem,
+      )
+    );
+  }
+
   // Semantic actions apply to both Material 3 presets.
   .design-destructive-action {
     @include mat.button-overrides(
