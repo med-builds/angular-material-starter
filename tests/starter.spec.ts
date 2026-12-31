@@ -1,20 +1,21 @@
 import { expect, test } from '@playwright/test';
 
-test('keyboard skip link, unmatched route, page title and route focus', async ({ page }) => {
+test('single page, keyboard skip link and old URLs redirect', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
-  await expect(page).toHaveTitle('Home | Starter');
+  await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
+  await expect(page).toHaveTitle('Projects | Starter');
+  await expect(page.getByRole('navigation')).toHaveCount(0);
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to main content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
 
-  await page.goto('/missing/deep-link');
-  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
-  await expect(page).toHaveTitle('Page not found | Starter');
-  await page.getByRole('link', { name: 'Back to home' }).click();
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible();
-  await expect(page.getByRole('main')).toBeFocused();
+  for (const previousPage of ['/projects', '/design-system/', '/missing/deep-link']) {
+    await page.goto(previousPage);
+    await expect(page).toHaveURL(new URL('/', page.url()).href);
+    await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
+    await expect(page).toHaveTitle('Projects | Starter');
+  }
 });
 
 test('stock Material follows OS light/dark and high contrast; fonts are local', async ({

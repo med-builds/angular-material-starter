@@ -5,7 +5,7 @@ backends. Stock Material 3 controls with an optional Material 3 Expressive
 foundation preset, Tailwind CSS v4, standalone, zoneless, OnPush by
 default, Vitest and strict templates. No UI wrappers or app-specific infrastructure.
 
-[Live starter](https://angular-material-starter.vercel.app/) · [Interactive component preview](https://angular-material-starter.vercel.app/design-system/) · [Optional recipes](docs/recipes.md)
+[Live starter](https://angular-material-starter.vercel.app/) · [Optional recipes](docs/recipes.md)
 
 ## Start
 
@@ -19,7 +19,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Home links to the removable Projects demo. Replace it with your first feature when adopting the starter. Change the name and generate
+The single page is the removable Projects demo. Replace it with your first feature when adopting the starter. Change the name and generate
 your brand's palette using the official schematic:
 
 ```sh
@@ -51,11 +51,11 @@ deliberately. See [GitHub template behavior](https://docs.github.com/en/reposito
 src/app/
 ├── app.ts / app.config.ts / app.routes.ts
 ├── core/                   # app-wide services and Material defaults
-├── layout/                 # minimal shell and not found
+├── layout/                 # minimal shell
 ├── shared/ui/              # reusable feature-independent presentation
 └── features/
-    └── home/
-        ├── home.routes.ts
+    └── projects/
+        ├── projects.routes.ts
         ├── data-access/
         ├── models/
         ├── pages/
@@ -147,7 +147,7 @@ minimum-version browser was tested.
 
 The form-field provider (outlined, dynamic hints) is centralized in core.
 Register it in a lazy feature route that contains forms, as the test fixture
-demonstrates. No form controls or provider are loaded by the empty Home route.
+demonstrates. The single Projects demo registers the defaults only at its lazy route.
 For apps requiring defaults everywhere, register the same provider at a common
 route or application level. No speculative dialog, tooltip or paginator presets
 are installed.
@@ -203,11 +203,11 @@ app. See the optional deployment notes.
 
 ## Projects demo (removable)
 
-The app includes a working, lazy-loaded reference feature at `/projects`
-([live demo](https://angular-material-starter.vercel.app/projects)). It supplies
+The app includes a working, lazy-loaded reference feature at `/`
+([live demo](https://angular-material-starter.vercel.app/)). It supplies
 three clearly labeled local examples, searchable and filterable by status, with
 create/edit/delete, validation, confirmation dialogs, completion progress and an empty state.
-Changes persist while navigating within the running app but reset on reload;
+Changes persist during the running app session but reset on reload;
 there is no backend, storage service, fake HTTP call or external API.
 
 ```
@@ -222,34 +222,31 @@ features/projects/
 All styling uses Material tokens through existing Tailwind utilities. The page
 imports Material primitives directly; no wrapped controls, local theme or new
 dependency. The overview uses tonal containment, emphasized type and a medium
-primary action with shape feedback in Expressive mode. Dialogs preserve keyboard focus, and the list announces changes.
+primary action with shape feedback in Expressive mode. Dialogs preserve keyboard focus, and the list announces changes. Delete confirmation names the project, uses the central Material error color variant, describes the consequence and focuses Cancel first.
 
-To remove the demo, delete the `projects` route in `app.routes.ts`, the Projects
-navigation link and route-active signal in `layout/shell.ts`, the Home demo
-section (and its RouterLink and MatButton imports), the entire `features/projects/` folder,
-and `tests/projects.spec.ts`. No design-system or app configuration changes
-are necessary. The isolated design-system preview is independent of the demo.
+Replace the root lazy feature in `app.routes.ts`, remove the entire
+`features/projects/` directory and adapt `tests/projects.spec.ts` and the
+root-route tests when adopting the starter. The wildcard redirects old paths
+to the single page; replace it with a not-found view when your app has
+multiple navigable pages. API paths still return 404 on the backend-less
+Vercel deployment.
 
-## Optional public preview
+## Internal design-system fixture
 
-The development browser fixture can also be hosted separately at
-`/design-system/`: run the normal quality/build check, then
-`npm run build:preview`. It builds an optimized, source-map-free fixture
-into its own directory without changing the starter bundle. Only the
-public demo project sets the non-secret production build variable
-`STARTER_SHOWCASE=true`; copied apps do not include the preview by default.
-The optional preview demonstrates Material controls, Signal Forms and a
-preview-only light/dark/system and stock/Expressive foundation selectors.
-It does not add runtime code to the core application.
+The component fixture is only served for development and browser tests via
+`ng serve --configuration material-smoke` (the Playwright config runs it on
+port 4201). It demonstrates controls, Signal Forms, theme presets and
+accessibility independently; none of its files ship in the production app.
+The Vercel demo retains the existing `STARTER_SHOWCASE=true` setting solely
+to run hosted browser checks, not to publish any separate showcase.
 
 **Adopter lifecycle:** keep the fixture and its tests as a design-system
 canary while changing palette, theme tokens or Material/Tailwind versions.
 Once feature-level browser tests exercise the same form, menu, dialog,
 focus, contrast, token and responsive behavior, you may remove
 `tests/fixtures/material/`, `tests/material.spec.ts`,
-`tsconfig.material-smoke.json`, the `material-smoke`/`material-preview`
-build and serve configurations, the second Playwright web server, the
-`build:preview` script, and the demo-only route/conditional build command.
+`tsconfig.material-smoke.json`, the `material-smoke`
+build and serve configurations and the second Playwright web server.
 Remove the separate browser-fixture lint and formatting paths as well.
 Remove the optional recipe source/tests (and their test/lint include globs)
 only if your project will not use them. The regular app never imports any
@@ -269,7 +266,7 @@ again once the account is unlocked.
 
 The existing free Vercel demo requires `npm run check` (format, boundary and
 stylesheet lint, lint probes, unit tests, build) followed by the Chromium
-suite before publishing the optional preview. `npm run test:e2e:hosted`
+suite before publishing the single page. `npm run test:e2e:hosted`
 runs the same suite using a pinned Linux headless Chromium dev-only binary,
 avoiding browser CDN downloads and system package installation on the
 hosted build. Standard local and GitHub Actions use Playwright's bundled
@@ -298,13 +295,14 @@ down from 253.12 kB before centralizing the motion values and locking out
 independent typography scales. Compared to the 250.15 kB build before the
 complete Expressive foundations, the total increase is 2,570 bytes of CSS;
 JavaScript and the 46,612-byte Latin Roboto WOFF2 are unchanged.
-That minimal Home additionally requested 469 bytes of lazy JS.
-The separate not-found route loads its Material button only when visited.
+That earlier minimal startup measurement did not include the current single-page Projects feature.
 The fixture and optional theme preference are absent from the app bundle.
-With the demo the initial JS/CSS is approximately 298 kB (78 kB estimated compressed);
-Projects route and editor code are lazy-loaded. The initial bundle contains
-shared Angular framework/router code and the root shell, not Projects services
-or components. The Latin font payload is unchanged.
+The single-page build has 285.99 kB initial JS/CSS (74.94 kB estimated compressed).
+Because Projects is now the landing route, its two lazy chunks are also requested
+on startup: 295.85 kB raw (59.29 kB estimated compressed). The combined first-page
+JS/CSS is about 581.84 kB raw (134.23 kB estimated compressed), excluding the
+46.61 kB Latin Roboto font. The 3.03 kB editor chunk is requested only on demand.
+The test-only component fixture is not published.
 
 Local release verification: fresh cached `npm ci --offline`, formatting,
 lint (including positive and forbidden cross-feature/core/UI import probes),

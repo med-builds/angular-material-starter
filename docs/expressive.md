@@ -127,4 +127,4 @@ roles. Avoid making every element large or adding decorative animation.
 
 Keep the independent smoke fixture while changing the theme or upgrading
 Material/Tailwind. When equivalent feature tests exist, follow the
-[adopter lifecycle in the README](../README.md#optional-public-preview).
+[adopter lifecycle in the README](../README.md#internal-design-system-fixture).

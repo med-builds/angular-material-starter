@@ -28,6 +28,22 @@
     }
   }
 
+  // Semantic actions apply to both Material 3 presets.
+  .design-destructive-action {
+    @include mat.button-overrides(
+      (
+        filled-container-color: var(--mat-sys-error),
+        filled-label-text-color: var(--mat-sys-on-error),
+        filled-state-layer-color: var(--mat-sys-on-error),
+        filled-ripple-color: color-mix(
+            in srgb,
+            var(--mat-sys-on-error) calc(var(--mat-sys-pressed-state-layer-opacity) * 100%),
+            transparent
+          ),
+      )
+    );
+  }
+
   body {
     margin: 0;
     background-color: var(--mat-sys-surface);

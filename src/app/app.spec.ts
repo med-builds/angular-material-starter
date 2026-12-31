@@ -14,7 +14,7 @@ describe('Starter', () => {
     }).compileComponents();
   });
 
-  it('renders the shell and lazy Home page', async () => {
+  it('renders the shell and lazy Projects page', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     expect(await TestBed.inject(Router).navigateByUrl('/')).toBe(true);
@@ -22,17 +22,20 @@ describe('Starter', () => {
 
     const root = fixture.nativeElement as HTMLElement;
     expect(root.querySelector('app-shell header')?.textContent).toContain('Starter');
-    expect(root.querySelector('app-shell main app-home-page h1')?.textContent).toContain('Home');
-    expect(document.title).toBe('Home | Starter');
+    expect(root.querySelector('app-shell main app-projects-page h1')?.textContent).toContain(
+      'Projects',
+    );
+    expect(document.title).toBe('Projects | Starter');
   });
 
-  it('renders unmatched URLs with a page title', async () => {
+  it('redirects unmatched URLs to the single page', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     await TestBed.inject(Router).navigateByUrl('/unknown/deep-link');
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelector('main h1').textContent).toContain('Page not found');
-    expect(document.title).toBe('Page not found | Starter');
+    expect(fixture.nativeElement.querySelector('main h1').textContent).toContain('Projects');
+    expect(TestBed.inject(Router).url).toBe('/');
+    expect(document.title).toBe('Projects | Starter');
   });
 
   it('enables Angular router input binding', () => {

@@ -161,13 +161,20 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
       }
     </section>
     <ng-template #deleteDialog let-project>
-      <h2 mat-dialog-title>Delete project?</h2>
-      <mat-dialog-content>
-        Delete "{{ project.name }}" from this demo? This cannot be undone.
+      <h2 mat-dialog-title class="wrap-anywhere">Delete {{ project.name }}?</h2>
+      <mat-dialog-content id="delete-project-description">
+        This removes the project from this session. You can't undo this action.
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button matButton mat-dialog-close>Cancel</button>
-        <button matButton="filled" [mat-dialog-close]="true">Delete</button>
+        <button matButton mat-dialog-close type="button">Cancel</button>
+        <button
+          matButton="filled"
+          class="design-destructive-action"
+          type="button"
+          [mat-dialog-close]="true"
+        >
+          Delete project
+        </button>
       </mat-dialog-actions>
     </ng-template>
   `,
@@ -248,11 +255,18 @@ export class ProjectsPage {
   }
 
   protected async confirmDelete(project: Project): Promise<void> {
+    if (this.dialog.openDialogs.length) return;
     const confirmed = await firstValueFrom(
       this.dialog
         .open<unknown, Project, boolean>(this.deleteDialog(), {
           data: project,
           viewContainerRef: this.viewContainerRef,
+          role: 'alertdialog',
+          ariaModal: true,
+          ariaDescribedBy: 'delete-project-description',
+          autoFocus: 'first-tabbable',
+          width: '28rem',
+          maxWidth: 'calc(100vw - 2rem)',
         })
         .afterClosed(),
     );

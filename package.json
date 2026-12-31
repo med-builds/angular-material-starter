@@ -12,7 +12,6 @@
     "check": "npm run format:check && npm run lint && npm run lint:styles && npm test -- --watch=false && npm run build",
     "test:e2e": "playwright test",
     "lint": "ng lint",
-    "build:preview": "ng build --configuration material-smoke,material-preview",
     "lint:styles": "stylelint 'src/**/*.{css,scss}' 'tests/fixtures/**/*.css' && node --test tests/stylelint-probes.mjs",
     "test:e2e:hosted": "node tests/hosted-e2e.mjs"
   },

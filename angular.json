@@ -73,17 +73,6 @@
                 "tests/fixtures/material/styles.css",
                 "node_modules/@fontsource-variable/roboto/index.css"
               ]
-            },
-            "material-preview": {
-              "baseHref": "/design-system/",
-              "outputPath": {
-                "base": "dist/angular-material-starter/browser/design-system",
-                "browser": ""
-              },
-              "optimization": true,
-              "extractLicenses": true,
-              "sourceMap": false,
-              "outputHashing": "all"
             }
           },
           "defaultConfiguration": "production"

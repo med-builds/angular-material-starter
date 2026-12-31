@@ -8,13 +8,8 @@ test('projects demo creates, edits, filters and confirms deletion', async ({ pag
     if (new URL(request.url()).pathname.startsWith('/api/')) apiCalls.push(request.url());
   });
   await page.goto('/');
-  await page.getByRole('link', { name: 'Open projects' }).click();
   await expect(page).toHaveTitle('Projects | Starter');
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Projects' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
 
   await page.getByRole('button', { name: 'New project' }).click();
   const editor = page.getByRole('dialog', { name: 'New project' });
@@ -60,11 +55,16 @@ test('projects demo creates, edits, filters and confirms deletion', async ({ pag
   );
 
   await page.getByRole('button', { name: 'Delete Launch complete' }).click();
-  const deletion = page.getByRole('dialog', { name: 'Delete project?' });
+  const deletion = page.getByRole('alertdialog', { name: 'Delete Launch complete?' });
+  await expect(deletion).toHaveAccessibleDescription(
+    "This removes the project from this session. You can't undo this action.",
+  );
+  await expect(deletion.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await expect(deletion).toHaveAttribute('aria-modal', 'true');
   await deletion.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('heading', { name: 'Launch complete' })).toBeVisible();
   await page.getByRole('button', { name: 'Delete Launch complete' }).click();
-  await deletion.getByRole('button', { name: 'Delete', exact: true }).click();
+  await deletion.getByRole('button', { name: 'Delete project', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Launch complete' })).toHaveCount(0);
   await expect(page.getByText('3 of 3 projects')).toBeVisible();
   await expect(page.getByRole('button', { name: 'New project' })).toBeFocused();
@@ -76,7 +76,7 @@ test('projects demo creates, edits, filters and confirms deletion', async ({ pag
 test('projects direct links, mobile dark mode and session semantics', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.emulateMedia({ colorScheme: 'dark', contrast: 'more', reducedMotion: 'reduce' });
-  await page.goto('/projects');
+  await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole('button', { name: 'New project' }).click();
@@ -91,8 +91,13 @@ test('projects direct links, mobile dark mode and session semantics', async ({ p
   await dialog.getByRole('textbox', { name: 'Project name' }).fill('Mobile example');
   await dialog.getByRole('button', { name: 'Create project' }).click();
   await expect(page.getByRole('heading', { name: 'Mobile example' })).toBeVisible();
-  await page.getByRole('link', { name: 'Starter home' }).click();
-  await page.getByRole('link', { name: 'Open projects' }).click();
+  await page.getByRole('searchbox', { name: 'Search projects' }).fill('Mobile example');
+  await expect(page.getByRole('heading', { name: 'Mobile example' })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete Mobile example' }).click();
+  const deletion = page.getByRole('alertdialog', { name: 'Delete Mobile example?' });
+  await expect(deletion.getByRole('button', { name: 'Cancel' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(deletion).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Mobile example' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Mobile example' })).toHaveCount(0);
@@ -104,7 +109,7 @@ test('Projects visibly applies Expressive size, shape, emphasis and reduced moti
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'light' });
-  await page.goto('/projects');
+  await page.goto('/');
   const heading = page.getByRole('heading', { name: 'Projects', exact: true });
   const primary = page.getByRole('button', { name: 'New project' });
   const hero = page.locator('header').filter({ has: heading });
@@ -136,3 +141,39 @@ test('Projects visibly applies Expressive size, shape, emphasis and reduced moti
   await expect(page.getByRole('progressbar', { name: 'Project completion' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  for (const contrast of ['no-preference', 'more'] as const) {
+    test(`Delete is contextual and uses error roles in ${colorScheme}, ${contrast}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme, contrast, reducedMotion: 'reduce' });
+      await page.goto('/');
+      const trigger = page.getByRole('button', { name: 'Delete Website refresh' });
+      await trigger.click();
+      const confirmation = page.getByRole('alertdialog', { name: 'Delete Website refresh?' });
+      const action = confirmation.getByRole('button', { name: 'Delete project' });
+      const expected = await page.evaluate(() => {
+        const sample = document.createElement('span');
+        sample.style.backgroundColor = 'var(--mat-sys-error)';
+        sample.style.color = 'var(--mat-sys-on-error)';
+        document.body.append(sample);
+        const colors = {
+          background: getComputedStyle(sample).backgroundColor,
+          foreground: getComputedStyle(sample).color,
+        };
+        sample.remove();
+        return colors;
+      });
+      await expect(action).toHaveCSS('background-color', expected.background);
+      await expect(action).toHaveCSS('color', expected.foreground);
+      await expect(confirmation.getByRole('button', { name: 'Cancel' })).toBeFocused();
+      await page.evaluate(() => document.documentElement.removeAttribute('data-design'));
+      await expect(action).toHaveCSS('background-color', expected.background);
+      await page.keyboard.press('Escape');
+      await expect(confirmation).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+      await expect(page.getByRole('heading', { name: 'Website refresh' })).toBeVisible();
+    });
+  }
+}
