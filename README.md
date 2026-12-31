@@ -84,7 +84,8 @@ as guides and add layers when actually needed.
 - System light/dark follows the OS via `color-scheme: light dark`. No manual
   theme preference service or shell selector. See the optional recipe.
 - Tailwind clears its default color, radius, shadow, text-size and breakpoint
-  scales. Utilities map to `--mat-sys-*`; use M3's 15 typography roles and
+  scales. Production scans only application templates, not documentation or test
+  fixtures. Utilities map to `--mat-sys-*`; use M3's 15 typography roles and
   window breakpoints 37.5/52.5/75/100rem (600/840/1200/1600px at 16px).
 - No `mat.system-classes()`, hardcoded feature colors, `.mat-mdc-*`,
   `::ng-deep`, wrapper components or decorative CSS. Customize using documented
@@ -153,27 +154,30 @@ same production bundle to be promoted between environments. XSRF defaults are
 available; integrate and test the server-side token contract per application.
 
 The public Vercel demo has no backend. It is not a Spring Boot deployment.
-Do not route API requests to the SPA entry point: configure a real backend
-before deploying an API-backed app. See the optional deployment notes.
+The demo explicitly returns 404 for API paths before its SPA fallback. Replace
+that demo-only route with a real backend proxy before shipping an API-backed
+app. See the optional deployment notes.
 
 ## Quality gates and verification
 
-The GitHub Actions workflow already runs `npm ci`, `npm run check` and the
+The GitHub Actions workflow is configured to run `npm ci`, `npm run check` and the
 Chromium suite for public repositories (standard hosted runners). Private
 repositories opt in with `ENABLE_PRIVATE_CI=true` to avoid unapproved costs.
 Dependabot groups updates and excludes TypeScript outside Angular's supported
 range. The hosted runner has previously failed before executing steps; a
-configured workflow alone is not proof that CI ran. Use local checks and Vercel
-build evidence until GitHub runner access is restored.
+configured workflow alone is not proof that CI ran. The Vercel demo builds
+with `npm run check` as a separate deployment gate (format, lint, unit tests,
+build); full browser testing still runs locally and in GitHub Actions when
+runner access is restored.
 
 Production bundle stats: `ng build --stats-json`. Angular's initial budget is
 500 kB warning / 1 MB error; report both the initial bundle and lazy chunks
 used by the first page (do not hide startup costs by moving code to chunks).
 
 Baseline profile (Dec 31, 2026, Angular 22.3.4 / Material 22.3.6):
-initial JS/CSS 250.26 kB raw (66.58 kB estimated compressed), down from
+initial JS/CSS about 250 kB raw (67 kB estimated compressed), down from
 433.93 kB. Home additionally requests 0.46 kB of lazy JS and 46.61 kB of
-Latin Roboto WOFF2: 297.33 kB total decoded resources, excluding HTML.
+Latin Roboto WOFF2: about 297 kB total decoded resources, excluding HTML.
 The separate not-found route loads its Material button only when visited.
 The fixture and optional theme preference are absent from the app bundle.
 

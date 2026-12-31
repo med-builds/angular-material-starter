@@ -67,7 +67,12 @@
               "tsConfig": "tsconfig.material-smoke.json",
               "optimization": false,
               "sourceMap": true,
-              "extractLicenses": false
+              "extractLicenses": false,
+              "styles": [
+                "src/material-theme.scss",
+                "tests/fixtures/material/styles.css",
+                "node_modules/@fontsource-variable/roboto/index.css"
+              ]
             }
           },
           "defaultConfiguration": "production"
