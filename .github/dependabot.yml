@@ -1,0 +1,28 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # Angular 22 supports TypeScript >=6.0.0 <6.1.0.
+      - dependency-name: typescript
+        versions: [">=6.1.0"]
+    groups:
+      angular:
+        patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - '@schematics/angular'
+      tailwind:
+        patterns:
+          - 'tailwindcss'
+          - '@tailwindcss/*'
+      playwright:
+        patterns:
+          - '@playwright/*'
+          - 'playwright*'
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

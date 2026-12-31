@@ -1,0 +1,16 @@
+@use '@angular/material' as mat;
+
+// App-owned additions to M3, enabled only by the root design attribute.
+@mixin theme() {
+  --app-expressive-corner-large-increased: 1.25rem;
+  --app-expressive-corner-extra-large-increased: 2rem;
+  --app-expressive-corner-extra-extra-large: 3rem;
+  --app-expressive-headline-medium-weight: 500;
+
+  @include mat.card-overrides(
+    (
+      elevated-container-shape: var(--app-expressive-corner-large-increased),
+      outlined-container-shape: var(--app-expressive-corner-large-increased),
+    )
+  );
+}

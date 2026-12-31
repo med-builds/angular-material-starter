@@ -1,0 +1,250 @@
+# Angular Material Starter
+
+A deliberately small bootstrap for Angular 22 applications, primarily Spring Boot
+backends. Stock Material 3 controls with an optional Expressive-inspired
+shape/type token preset, Tailwind CSS v4, standalone, zoneless, OnPush by
+default, Vitest and strict templates. No UI wrappers or app-specific infrastructure.
+
+[Live starter](https://angular-material-starter.vercel.app/) · [Interactive component preview](https://angular-material-starter.vercel.app/design-system/) · [Optional recipes](docs/recipes.md)
+
+## Start
+
+Create a repository using GitHub's **Use this template**. Install Node 24 and run:
+
+```sh
+npm ci
+npm start                   # http://localhost:4200; /api forwarded to port 8080
+npm run check               # formatting, architecture/style lint, Vitest, build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Replace the minimal Home page with your first feature. Change the name and generate
+your brand's palette using the official schematic:
+
+```sh
+ng generate @angular/material:theme-color --primary-color="#3F51B5" --include-high-contrast=true --directory=src/ --force
+```
+
+**Important:** a GitHub template copies files once; later fixes do not flow into
+existing applications. Local lint and CI enforce the conventions of each checkout,
+not synchronization with upstream. Do not build an internal library or schematic
+for one project. Once multiple apps actually share stable tokens or policies,
+extract a versioned design-token package and shareable lint configuration (with
+Angular/Material peer ranges and consumer tests); upgrade them explicitly via
+dependency PRs. Until then, review upstream changes and apply relevant fixes
+deliberately. See [GitHub template behavior](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository).
+
+## Core boundaries
+
+| Concern                      | Owner                                                                      |
+| ---------------------------- | -------------------------------------------------------------------------- |
+| Runtime and build            | Angular CLI, stable Angular 22 and supported TypeScript 6.0                |
+| Material tokens and controls | `src/material-theme.scss` and generated `src/_theme-colors.scss`           |
+| Layout                       | `src/styles.css` → `src/styles/material-tokens.css` (Tailwind v4)          |
+| Component defaults           | `src/app/core/design-system.ts`                                            |
+| Non-sensitive browser state  | Optional tested [storage recipe](docs/recipes/browser-storage.ts)          |
+| API                          | Same-origin relative `/api/...`, Angular's default HttpClient              |
+| Quality                      | Prettier, angular-eslint, JS Boundaries, Stylelint, Vitest, Playwright, CI |
+
+```
+src/app/
+├── app.ts / app.config.ts / app.routes.ts
+├── core/                   # app-wide services and Material defaults
+├── layout/                 # minimal shell and not found
+├── shared/ui/              # reusable feature-independent presentation
+└── features/
+    └── home/
+        ├── home.routes.ts
+        ├── data-access/
+        ├── models/
+        ├── pages/
+        └── ui/
+```
+
+Every feature owns its pages, data access, models and presentational UI.
+Pages use feature-local code plus core and shared. UI uses its own models/UI
+and shared, **not** data access or core services. Features cannot import
+another feature, directly or through a re-export or lazy import. Core/shared
+cannot depend on features or layout. Root wiring is the entry point.
+
+The rules are checked by `ng lint` using an extension-aware TypeScript resolver
+and [JS Boundaries](https://www.jsboundaries.dev/docs/). Unknown app folders are
+errors. Share stable, feature-neutral code once a **second** real consumer
+needs it; do not invent a wrapper based on hypothetical reuse. If the two
+uses have different semantics, keep them separate. Keep empty directories only
+as guides and add layers when actually needed.
+
+## Material 3 design system
+
+- The Material Sass entry and Tailwind CSS entry never import one another.
+- Material's generated tonal palettes and `mat.theme()` own colors, shapes,
+  elevations and typography; `mat.strong-focus-indicators()` and generated
+  high-contrast colors use official mixins.
+- System light/dark follows the OS via `color-scheme: light dark`. No manual
+  theme preference service or shell selector. See the optional recipe.
+- Tailwind clears its default color, radius, shadow, text-size and breakpoint
+  scales. Production scans only application templates, not documentation or test
+  fixtures. Utilities map to `--mat-sys-*`; use M3's 15 typography roles and
+  window breakpoints 37.5/52.5/75/100rem (600/840/1200/1600px at 16px).
+- No `mat.system-classes()`, hardcoded feature colors, `.mat-mdc-*`,
+  `::ng-deep`, wrapper components or decorative CSS. Customize using documented
+  `mat.theme-overrides()` and component `mat.*-overrides()` only when needed.
+- Angular Material does not implement native M3 Expressive. The starter keeps
+  a clearly labeled _Expressive-inspired_ preset built entirely on the public
+  Material override API, with larger card corners and optional emphasis.
+  The root in `src/index.html` opts in via `data-design="expressive"`;
+  remove that attribute for stock M3. No extra component library, spring
+  engine, runtime provider, or separate color palette. The preset is isolated
+  in `src/styles/_material-expressive.scss` and `src/styles/expressive.css`.
+- `npm run lint:styles` enforces the no-private-selectors, no-`::ng-deep`,
+  and token-only color conventions for CSS/SCSS, including literal colors
+  in Sass include arguments. The generated palette is the only exception.
+  Positive/negative probes run in the gate. Arbitrary utility values inside
+  templates still require code review.
+- Roboto is bundled from the versioned Fontsource package as a global style entry. The production build
+  and runtime do not contact Google Fonts. Icon fonts are optional, self-hosted,
+  and added by the feature that uses them (see recipes).
+- Keep Tailwind Preflight unless an actual browser shows a conflict; the browser
+  suite protects the outlined field, colors, responsive layout and token resets.
+  A separate test-only entry exercises stock menus and dialogs with keyboard
+  navigation in light/dark and high contrast. It does not ship in production.
+
+Combined baseline: Chrome/Edge 123+, Safari 17.5+, Firefox 128+ (Tailwind v4
+requires Firefox 128). No separate dark CSS bundle or legacy animations package.
+
+The form-field provider (outlined, dynamic hints) is centralized in core.
+Register it in a lazy feature route that contains forms, as the test fixture
+demonstrates. No form controls or provider are loaded by the empty Home route.
+For apps requiring defaults everywhere, register the same provider at a common
+route or application level. No speculative dialog, tooltip or paginator presets
+are installed.
+
+## Angular 22 application patterns
+
+Prefer stable native APIs, not teaching implementations of framework features:
+
+- `@Service()` and `inject()` for services. `DOCUMENT` from Angular core.
+- Use readonly signals, `computed()` and `linkedSignal()` for state.
+- Use native `form`, `FormField`, `FormRoot`, required/pattern validation
+  and built-in submission/focus. The test-only verification app includes a local
+  form sample; production Home stays minimal.
+- Use `httpResource()` for reactive HTTP reads, `resource()` for other
+  cancellable reads, and default `HttpClient` for explicit writes.
+- Use native route loading, page titles, router input binding and scroll
+  restoration. Shell includes a skip link and accessible route focus.
+- Use `input()`, `output()`, `model()` and signal queries when needed.
+  Use `injectAsync()` or `@defer` only for genuinely deferred work.
+  The unit suite proves lazy injection and singleton reuse.
+- No developer-preview or experimental API in core. Use Angular Aria only
+  when Material/CDK and native HTML do not cover a real accessibility need.
+
+The optional [BrowserStorage recipe](docs/recipes/browser-storage.ts) provides
+`get`, `set`, `remove` and `changes(key, area)` for local/session non-sensitive
+string state. Copy it into core only when a real feature needs storage. It never crashes when storage is
+restricted, has no global clear or cache, and observes native changes from
+other documents (not the writer). Its consumers own validation/serialization;
+subscribe using `takeUntilDestroyed()`. Don't store secrets or tokens.
+
+## Spring Boot integration
+
+Angular calls relative paths only, for example:
+
+```ts
+private readonly http = inject(HttpClient);
+readonly projects = httpResource<Project[]>(() => '/api/projects');
+// Use this.http.post('/api/projects', value) for an explicit write.
+```
+
+`src/proxy.conf.json` forwards `/api/**` to `http://localhost:8080` via Angular's
+dev server. It keeps the path intact and does not match `/api-docs`.
+In production configure the web server/gateway to proxy those same relative
+paths to Spring Boot, before handling the SPA fallback. No API URL interceptor,
+environment-specific baked URL, or duplicated HTTP provider. This allows the
+same production bundle to be promoted between environments. XSRF defaults are
+available; integrate and test the server-side token contract per application.
+
+The public Vercel demo has no backend. It is not a Spring Boot deployment.
+The demo explicitly returns 404 for API paths before its SPA fallback. Replace
+that demo-only route with a real backend proxy before shipping an API-backed
+app. See the optional deployment notes.
+
+## Optional public preview
+
+The development browser fixture can also be hosted separately at
+`/design-system/`: run the normal quality/build check, then
+`npm run build:preview`. It builds an optimized, source-map-free fixture
+into its own directory without changing the starter bundle. Only the
+public demo project sets the non-secret production build variable
+`STARTER_SHOWCASE=true`; copied apps do not include the preview by default.
+The optional preview demonstrates Material controls, Signal Forms and a
+preview-only light/dark/system and stock/Expressive-inspired selectors.
+It does not add runtime code to the core application.
+
+**Adopter lifecycle:** keep the fixture and its tests as a design-system
+canary while changing palette, theme tokens or Material/Tailwind versions.
+Once feature-level browser tests exercise the same form, menu, dialog,
+focus, contrast, token and responsive behavior, you may remove
+`tests/fixtures/material/`, `tests/material.spec.ts`,
+`tsconfig.material-smoke.json`, the `material-smoke`/`material-preview`
+build and serve configurations, the second Playwright web server, the
+`build:preview` script, and the demo-only route/conditional build command.
+Remove the separate browser-fixture lint and formatting paths as well.
+Remove the optional recipe source/tests (and their test/lint include globs)
+only if your project will not use them. The regular app never imports any
+of these files.
+
+## Quality gates and verification
+
+The GitHub Actions workflow is configured to run `npm ci`, `npm run check` and the
+Chromium suite for public repositories (standard hosted runners). Private
+repositories opt in with `ENABLE_PRIVATE_CI=true` to avoid unapproved costs.
+Dependabot groups updates and excludes TypeScript outside Angular's supported
+range. GitHub's check-run annotation confirmed that the account is locked
+due to a billing issue, preventing runner assignment. See
+[run 52951565038](https://github.com/med-builds/angular-material-starter/actions/runs/52951565038).
+No paid runner or billing change is enabled; the Actions gate must be verified
+again once the account is unlocked.
+
+The existing free Vercel demo requires `npm run check` (format, boundary and
+stylesheet lint, lint probes, unit tests, build) followed by the Chromium
+suite before publishing the optional preview. `npm run test:e2e:hosted`
+runs the same suite using a pinned Linux headless Chromium dev-only binary,
+avoiding browser CDN downloads and system package installation on the
+hosted build. Standard local and GitHub Actions use Playwright's bundled
+browser; the alternate executable is limited to the hosted fallback.
+Copied apps can omit the fallback and use their working Actions runner.
+
+Production bundle stats: `ng build --stats-json`. Angular's initial budget is
+500 kB warning / 1 MB error; report both the initial bundle and lazy chunks
+used by the first page (do not hide startup costs by moving code to chunks).
+
+Baseline profile (Dec 31, 2026, Angular 22.3.4 / Material 22.3.6):
+initial JS/CSS about 250 kB raw (67 kB estimated compressed), down from
+433.93 kB. Home additionally requests 0.46 kB of lazy JS and 46.61 kB of
+Latin Roboto WOFF2: about 297 kB total decoded resources, excluding HTML.
+The separate not-found route loads its Material button only when visited.
+The fixture and optional theme preference are absent from the app bundle.
+
+Local release verification: fresh cached `npm ci --offline`, formatting,
+lint (including positive and forbidden cross-feature/core/UI import probes),
+12 Vitest tests (including optional recipe tests), ten stylesheet governance
+probes, ten Chromium tests, and a production build passed. The
+browser fixture verifies light/dark × normal/high contrast, outlined label
+notches, dialog focus trapping/return, keyboard menus, Signal Forms and M3
+breakpoints and preset independence. The dev proxy was verified against a disposable loopback HTTP
+server for exact/nested paths, body/query preservation and error status
+propagation. This is not an end-to-end Spring Boot or container verification;
+Docker/nginx remain deployment-specific recipes.
+
+## Official documentation
+
+[Angular 22](https://angular.dev/events/v22) · [Compatibility](https://angular.dev/reference/versions) ·
+[Services](https://angular.dev/guide/di/creating-and-using-services) · [Lazy DI](https://angular.dev/guide/di/lazy-loading-services) ·
+[Signal Forms](https://angular.dev/guide/forms/signals/overview) · [HTTP resources](https://angular.dev/guide/http/http-resource) ·
+[Dev proxy](https://angular.dev/tools/cli/serve#proxying-to-a-backend-server) · [Angular accessibility](https://angular.dev/best-practices/a11y) ·
+[angular-eslint](https://github.com/angular-eslint/angular-eslint) · [Boundaries](https://www.jsboundaries.dev/docs/guides/typescript-support/) ·
+[Material theming](https://github.com/angular/components/blob/main/guides/theming.md) ·
+[Material Expressive support discussion](https://github.com/angular/components/issues/31206) ·
+[Tailwind theme](https://tailwindcss.com/docs/theme) · [Fontsource Angular](https://fontsource.org/docs/guides/angular) ·
+[Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API) · [Playwright](https://playwright.dev/docs/test-webserver).

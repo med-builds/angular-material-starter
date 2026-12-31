@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm run check && if [ \"$STARTER_SHOWCASE\" = \"true\" ]; then npm run test:e2e:hosted && npm run build:preview; fi",
+  "outputDirectory": "dist/angular-material-starter/browser",
+  "routes": [
+    {
+      "src": "/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Content-Security-Policy": "base-uri 'self'; object-src 'none'; frame-ancestors 'none'"
+      },
+      "continue": true
+    },
+    {
+      "src": "/api(?:/.*)?$",
+      "status": 404
+    },
+    {
+      "src": "/design-system/?$",
+      "dest": "/design-system/index.html",
+      "check": true
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
+  ]
+}
