@@ -7,7 +7,7 @@ These rules apply to the entire repository. This is a reusable Angular starter, 
 - Read `README.md`, the relevant files in `docs/` and the existing implementation. Check the installed versions in `package.json` and the lockfile.
 - Consult official documentation before introducing APIs, tokens or patterns. Use the installed Angular and Material versions, not assumptions from older releases.
 - Prefer built-in framework and library capabilities. Reuse existing code before introducing an abstraction, dependency, provider or service. Keep optional capabilities in `docs/recipes.md` until a feature needs them.
-- Keep changes within the request. Do not upgrade dependencies, rewrite unrelated features, introduce speculative infrastructure or weaken validation and tests to make checks pass.
+- Keep application patterns independent of the visual preset. Reuse layout utilities and interaction-state compositions; keep optional capabilities behind feature boundaries and demo-only examples out of regular builds. Keep changes within the request. Do not upgrade dependencies, rewrite unrelated features, introduce speculative infrastructure or weaken validation and tests to make checks pass.
 
 ## Development commands
 

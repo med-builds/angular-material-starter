@@ -52,3 +52,30 @@ describe('Shell account UI', () => {
     expect(fixture.nativeElement.querySelector('main')).not.toBeNull();
   });
 });
+
+describe('Shell route layout', () => {
+  it('can use an adaptive rail and feature-owned destinations with any visual preset', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: STARTER_PRESET, useValue: signal<StarterPreset>('product') },
+      ],
+    });
+    const fixture = TestBed.createComponent(Shell);
+    fixture.componentRef.setInput('layout', 'rail');
+    fixture.componentRef.setInput('navigation', {
+      label: 'Learning navigation',
+      items: [{ label: 'Lessons', path: '/lessons' }],
+    });
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+    expect(host.querySelector('.layout-workspace')).not.toBeNull();
+    expect(
+      host.querySelector('nav[aria-label="Learning navigation"] a')?.getAttribute('href'),
+    ).toBe('/lessons');
+    fixture.componentRef.setInput('layout', 'reading');
+    await fixture.whenStable();
+    expect(host.querySelector('.layout-reading')).not.toBeNull();
+    expect(host.querySelector('nav')).toBeNull();
+  });
+});

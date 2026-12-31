@@ -150,7 +150,7 @@
           />
         }
       } @else if (projects().length) {
-        <app-empty-state
+        <app-interaction-state
           title="No matching projects"
           description="Try a different search or status."
         >
@@ -159,14 +159,17 @@
               Clear filters
             </button>
           }
-        </app-empty-state>
+        </app-interaction-state>
       } @else {
-        <app-empty-state title="No projects yet" description="Create a project to get started.">
+        <app-interaction-state
+          title="No projects yet"
+          description="Create a project to get started."
+        >
           <button matButton="filled" type="button" (click)="openEditor()">
             <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
             Create project
           </button>
-        </app-empty-state>
+        </app-interaction-state>
       }
     </div>
     @if (intelligence()) {

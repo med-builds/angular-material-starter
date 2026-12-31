@@ -2,7 +2,7 @@
 
 A reusable Angular 22 application template for building accessible, responsive web apps with a centralized Material 3 design system, Tailwind CSS v4 and optional Material 3 Expressive foundations.
 
-[Live demo](https://angular-material-starter.vercel.app/) · [Use this template](https://github.com/med-builds/angular-material-starter/generate) · [Adoption guide](docs/adopting.md)
+[Live demo](https://angular-material-starter.vercel.app/) · [Application patterns](https://angular-material-starter.vercel.app/patterns) · [Use this template](https://github.com/med-builds/angular-material-starter/generate) · [Adoption guide](docs/adopting.md)
 
 ## Stack
 
@@ -31,7 +31,7 @@ Fixed CLI entries still choose their explicit preset and appearance. Brand color
 
 ## Application presets
 
-Each preset has its own generated color palette, Material overrides and layout. The application foundation stays the same.
+Each preset has its own generated color palette and Material overrides. The default preview demonstrates different layouts, but any preset can use any application pattern.
 
 | Preset       | Best suited for                                          | Default appearance  |
 | ------------ | -------------------------------------------------------- | ------------------- |
@@ -50,6 +50,12 @@ npm run build -- --configuration production,intelligence
 
 Replace `intelligence` with `essential`, `business`, `product` or `content`. Fixed entries omit the preview controls and preferences provider. See [preset identities and configuration](docs/presets.md).
 
+## Application patterns
+
+The starter is not tied to CRUD. Reuse responsive compact, workspace, reading and two-pane layouts plus the shared loading, empty, error, offline and reconnecting states. The [single interactive showcase](https://angular-material-starter.vercel.app/patterns) covers layouts, request states, real cross-tab updates, local text streaming with explicit approval, analytics and reading. It is included only by the optional demo entry; regular and fixed builds exclude showcase code. The AI and analytics samples use fixed local data, not live model or analytics integrations.
+
+[Layout and interaction components](docs/components.md) · [Optional capabilities: SSR, PWA, realtime and AI](docs/capabilities.md)
+
 ## Design system
 
 Theme values are defined centrally, not inside feature components.
@@ -66,7 +72,8 @@ src/
 │   ├── _material-typography.scss   # Shared display fonts
 │   ├── _material-symbols.scss      # Self-hosted icon subset
 │   ├── material-tokens.css         # Tailwind aliases and breakpoints
-│   └── expressive.css              # Optional expressive utilities
+│   ├── expressive.css              # Optional expressive utilities
+│   └── layout.css                  # Reusable responsive layout utilities
 └── styles.css                      # Tailwind entry
 ```
 
@@ -125,6 +132,7 @@ The check command runs formatting, architecture and stylesheet linting, mock HTT
 - [Components](docs/components.md): common Material configuration and reusable UI.
 - [Authentication](docs/auth.md) and [mock backend](docs/mock-auth.md).
 - [Optional recipes](docs/recipes.md): theme preferences, icons and container deployment.
+- [Application capabilities](docs/capabilities.md): SSR, PWA, realtime and AI streaming.
 - [Development conventions](AGENTS.md).
 
 Built on [Angular](https://angular.dev/), [Angular Material](https://material.angular.dev/), [Material Design 3](https://m3.material.io/), [Tailwind CSS](https://tailwindcss.com/) and [Google Design](https://design.google/library/google-ai-era-visual-identity).

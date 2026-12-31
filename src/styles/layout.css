@@ -1,0 +1,24 @@
+/* Application structure is independent of palette, appearance and density. */
+@utility layout-compact {
+  @apply mx-auto w-full max-w-3xl;
+}
+
+@utility layout-standard {
+  @apply mx-auto w-full max-w-6xl;
+}
+
+@utility layout-workspace {
+  @apply mx-auto w-full max-w-7xl;
+}
+
+@utility layout-reading {
+  @apply mx-auto w-full max-w-prose;
+}
+
+@utility layout-rail {
+  @apply grid min-w-0 gap-4 expanded:grid-cols-[minmax(0,12rem)_minmax(0,1fr)];
+}
+
+@utility layout-supporting {
+  @apply grid min-w-0 gap-4 expanded:grid-cols-[minmax(0,1fr)_minmax(0,20rem)];
+}

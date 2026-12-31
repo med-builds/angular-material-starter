@@ -1,12 +1,21 @@
 import { inject } from '@angular/core';
 import { SESSION_AUTH_CONFIG } from './core/auth/config/session-auth-config';
 import type { Routes } from '@angular/router';
-import { Shell } from './layout/shell/shell';
+import { Shell, type ShellNavigation } from './layout/shell/shell';
 
 export const routes: Routes = [
   {
     path: '',
     component: Shell,
+    data: {
+      navigation: {
+        label: 'Project navigation',
+        items: [
+          { label: 'Overview', path: '/', fragment: 'projects-heading' },
+          { label: 'Projects', path: '/', fragment: 'projects-list' },
+        ],
+      } satisfies ShellNavigation,
+    },
     children: [
       {
         path: '',

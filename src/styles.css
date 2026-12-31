@@ -2,4 +2,5 @@
 @import 'tailwindcss' source(none);
 @import './styles/material-tokens.css';
 @import './styles/expressive.css';
+@import './styles/layout.css';
 @source './app';

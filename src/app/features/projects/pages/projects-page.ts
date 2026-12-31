@@ -17,7 +17,7 @@ import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { firstValueFrom } from 'rxjs';
 import { dialogDefaults, snackBarDefaults } from '../../../core/design-system/material-defaults';
-import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
+import { InteractionState } from '../../../shared/ui/interaction-state/interaction-state';
 import type {
   ConfirmationData,
   ConfirmationDialog as ConfirmationDialogComponent,
@@ -50,7 +50,7 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
     ProjectList,
     ProjectTable,
     ProjectReader,
-    EmptyState,
+    InteractionState,
   ],
   templateUrl: './projects-page.html',
 })

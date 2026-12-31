@@ -6,7 +6,7 @@
 >
 <header>
   <div
-    class="mx-auto flex min-h-16 items-center justify-between gap-4 px-4 medium:px-6"
+    class="flex min-h-16 items-center justify-between gap-4 px-4 medium:px-6"
     [class]="containerWidth()"
   >
     <ng-template #brand>
@@ -41,24 +41,20 @@
     }
   </div>
 </header>
-<div class="mx-auto" [class]="containerWidth()" [class.expanded:flex]="business()">
-  @if (business()) {
+<div [class]="containerWidth()" [class.expanded:flex]="showNavigation()">
+  @if (showNavigation() && navigation(); as nav) {
     <nav
-      aria-label="Project navigation"
+      [attr.aria-label]="nav.label"
       class="mx-4 mt-2 flex flex-wrap gap-1 rounded-lg bg-surface-container-low p-2 medium:mx-6 expanded:sticky expanded:top-6 expanded:mx-0 expanded:mt-6 expanded:ml-6 expanded:w-48 expanded:shrink-0 expanded:self-start expanded:flex-col expanded:p-3"
     >
-      <a
-        routerLink="/"
-        fragment="projects-heading"
-        class="flex min-h-12 items-center rounded-sm px-4 type-label-lg text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
-        >Overview</a
-      >
-      <a
-        routerLink="/"
-        fragment="projects-list"
-        class="flex min-h-12 items-center rounded-sm px-4 type-label-lg text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
-        >Projects</a
-      >
+      @for (item of nav.items; track item.label) {
+        <a
+          [routerLink]="item.path"
+          [fragment]="item.fragment"
+          class="flex min-h-12 items-center rounded-sm px-4 type-label-lg text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
+          >{{ item.label }}</a
+        >
+      }
     </nav>
   }
   <main
@@ -70,6 +66,6 @@
     @if (preview && !authPage()) {
       <div class="mb-6"><ng-container *ngComponentOutlet="preview" /></div>
     }
-    <router-outlet (activate)="focusPage(main)" />
+    <router-outlet />
   </main>
 </div>

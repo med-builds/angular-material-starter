@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { useProductPreview } from './support/product-preview';
+import { settleVisualState } from './support/settle-visual-state';
 import { expect, test, type Page } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => useProductPreview(page));
@@ -9,21 +10,7 @@ const routes = ['sign-in', 'register', 'verify-email', 'forgot-password', 'reset
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function scan(page: Page) {
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    // Scan the settled Material state, not the transient opacity of
-    // a newly displayed error or state-layer animation.
-    await Promise.allSettled(
-      document
-        .getAnimations()
-        .filter(
-          (animation) =>
-            animation.playState === 'running' &&
-            animation.effect?.getComputedTiming().endTime !== Infinity,
-        )
-        .map((animation) => animation.finished),
-    );
-  });
+  await settleVisualState(page);
   const results = await new AxeBuilder({ page }).withTags(tags).analyze();
   expect(
     results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) })),

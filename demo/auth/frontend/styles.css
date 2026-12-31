@@ -1,3 +1,4 @@
 /* The mock entry shares the regular app design system. */
 @import '../../../src/styles.css';
 @source './';
+@source '../../patterns';

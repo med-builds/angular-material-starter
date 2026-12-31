@@ -42,11 +42,17 @@ The default Projects example in `src/app/features/projects/` uses local signals 
 
 1. Replace the appropriate root lazy route and remove the Projects feature if you no longer need it. Keep the relevant route in the fixed entry's configuration, or replace it with your own feature routes. Adapt `tests/projects.spec.ts`, the preset tests and root-route tests to the new behavior.
 2. Replace the demo's wildcard redirect with a not-found page once your application has more than one navigable page.
-3. Put pages, data access, models and UI in cohesive feature folders, with tests beside the code. Material primitives are imported directly. Reuse shared confirmation, empty states and defaults from [components.md](components.md); add abstractions only for stable, feature-neutral semantics shared by real consumers.
+3. Put pages, data access, models and UI in cohesive feature folders, with tests beside the code. Material primitives are imported directly. Reuse shared confirmation, interaction states and defaults from [components.md](components.md); add abstractions only for stable, feature-neutral semantics shared by real consumers.
 4. Register the centralized Material form defaults only where needed, at a lazy route or a common parent. Prefer stable Angular APIs: signals and computed state, Signal Forms, `httpResource()` for reactive reads and HttpClient for writes. Use `injectAsync()` and `@defer` for genuinely deferred work.
 5. For non-sensitive browser preferences, reuse the [storage and theme recipe](recipes.md#manual-theme-preference).
 
 See [AGENTS.md](../AGENTS.md) for the developer conventions. Boundary and style linting enforce the directory rules, public Material APIs, centralized token ownership and no literal inline styles. Arbitrary visual utility values in templates still require code review.
+
+## Choose the application pattern
+
+Visual presets are independent of features. Use [the layout and state compositions](components.md) for a consumer app, workspace, learning experience, dashboard or public application. The hosted demo has a separate [App patterns page](https://angular-material-starter.vercel.app/patterns) with deliberately local samples; its route and code are absent from regular and fixed builds. Delete `demo/patterns/` together with the sample demo route/preview and adapt browser tests when no longer needed.
+
+Add [SSR/SSG, PWA, realtime or streaming AI](capabilities.md) only when the adopted product requires them. The base app installs none of these additional capabilities.
 
 ## Connect your backend
 

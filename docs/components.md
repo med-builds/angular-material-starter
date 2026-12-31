@@ -1,6 +1,6 @@
 # Reusable components and patterns
 
-Use Angular Material's standalone primitives directly. The starter provides central defaults and two reusable compositions, not a custom component library.
+Use Angular Material's standalone primitives directly. The starter provides central defaults and reusable feature-neutral compositions, not a custom component library.
 
 ## Shared code
 
@@ -9,7 +9,7 @@ Use Angular Material's standalone primitives directly. The starter provides cent
 | [Material defaults](../src/app/core/design-system/material-defaults.ts)                | Outlined form fields, dynamic subscript sizing and typed dialog/snackbar options |
 | [Shell](../src/app/layout/shell/shell.ts)                                              | Navigation, skip link and router outlet                                          |
 | [Confirmation dialog](../src/app/shared/ui/confirmation-dialog/confirmation-dialog.ts) | Action-specific confirm/cancel content, regular or destructive intent            |
-| [Empty state](../src/app/shared/ui/empty-state/empty-state.ts)                         | Named empty/filtered state and projected action                                  |
+| [Interaction state](../src/app/shared/ui/interaction-state/interaction-state.ts)       | Loading, empty, error, offline and reconnecting feedback with projected actions  |
 | [Projects](../src/app/features/projects/)                                              | Removable reference feature                                                      |
 | [Material fixture](../tests/fixtures/material/)                                        | Test-only examples of common controls                                            |
 
@@ -77,14 +77,31 @@ See [Angular lazy injection](https://angular.dev/guide/di/lazy-loading-services)
 
 ## Present empty, loading and error states
 
-Render the actual data state. Use the shared empty state for an actionable empty list, native progress with a label for loading, and a concise explanation and Retry action for recoverable errors.
+Render the actual data state. Use the shared interaction state with a concise title, description and optional projected action. Its default kind is empty; loading and reconnecting render native labeled Material progress; errors use an alert while other states use polite status announcements. The component never starts or retries a request itself.
 
 ```html
-<app-empty-state title="No results" description="Try a different search.">
+<app-interaction-state title="No results" description="Try a different search.">
   <button matButton="outlined" type="button" (click)="clearFilters()">Clear filters</button>
-</app-empty-state>
+</app-interaction-state>
 ```
 
 Keep a live result count for meaningful filter changes. Use `httpResource()` for reactive reads; retain previous results when appropriate and show an initial loading view only when data is absent. See [Angular HTTP resources](https://angular.dev/guide/http/http-resource).
 
-[Optional recipes](recipes.md) cover icon fonts, theme preference, lazy service injection and deployment.
+## Responsive layouts
+
+The [layout utilities](../src/styles/layout.css) contain only layout, never colors or Material overrides:
+
+| Utility             | Purpose                                             |
+| ------------------- | --------------------------------------------------- |
+| `layout-compact`    | Centered utility or focused form area               |
+| `layout-standard`   | General app content                                 |
+| `layout-workspace`  | Wider workbench or dashboard                        |
+| `layout-reading`    | Comfortable text measure (65ch)                     |
+| `layout-rail`       | Stacked navigation/content, two columns at Expanded |
+| `layout-supporting` | Stacked main/context panes, two columns at Expanded |
+
+They work with every visual preset. The shell can select the width with route data through Angular's existing component input binding. Set `data: { layout: 'workspace' }` (or compact, standard, reading) on a Shell route. For navigation, use `layout: 'rail'` and `navigation` data with a label and items (label, path, optional fragment). The shell has no hardcoded project destinations. Without an explicit layout the original preset-specific preview is unchanged. The alternate demo routes illustrate this in [the pattern showcase](../demo/auth/frontend/main.ts).
+
+Build actual navigation with native links or buttons and Material/CDK as needed. Keep primary content before supporting controls on narrow screens, preserve keyboard order and ensure both columns can shrink.
+
+[Optional recipes](recipes.md) · [Application capabilities](capabilities.md).

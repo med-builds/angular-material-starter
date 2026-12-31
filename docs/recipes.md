@@ -2,6 +2,8 @@
 
 Apply these recipes only when your application needs them. Use [components.md](components.md) for common UI and [auth.md](auth.md) for session integration.
 
+[Application capabilities](capabilities.md) covers SSR/prerendering, PWA/offline, real-time transports and AI streaming.
+
 ## Manual theme preference
 
 Named presets use the OS theme; the selectable preview already has a persistent System/Light/Dark setting.
