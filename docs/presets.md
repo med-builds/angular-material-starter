@@ -33,7 +33,7 @@ npm run build -- --configuration production,product
 ```
 
 Choose the target in your deployment workflow. The existing default build/start
-still runs the Projects example with auth disabled for compatibility. The
+runs the Projects example with both preset selectors and auth disabled. The
 Essential entry excludes the Projects, auth implementation and mock preview
 from its route graph. Business and Product share the same lazy project feature;
 the desktop table is deferred until the Business layout is selected. The
@@ -92,13 +92,13 @@ consumes them. No new runtime dependency or alternate theme engine.
 
 ## Preview
 
-The [public demo](https://angular-material-starter.vercel.app/) exposes two
+Both `npm start` (the default starter) and the [public demo](https://angular-material-starter.vercel.app/) expose two
 native selection controls on the single Projects page. Use them to compare
 layouts and appearances on exactly the same reference data and working
 controls. Selection is temporary and independent: switching application
 layout does not reset appearance or project edits. The Essential **preview**
 retains the sample project controls for comparison but hides the account action; the actual
-Essential build has neither. The demo adapter is not part of any named build.
+Essential build has neither. The selector and demo adapter are not part of any fixed named build.
 
 ## Official guidance
 

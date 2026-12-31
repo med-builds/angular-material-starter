@@ -10,7 +10,7 @@ export const STARTER_PRESET = new InjectionToken<WritableSignal<StarterPreset>>(
   factory: () => signal<StarterPreset>('product'),
 });
 
-// The public preview is supplied only by the demo entry, never by adopted apps.
+// The selector is supplied by the default starter and public demo entries, not fixed preset builds.
 export const PRESET_PREVIEW = new InjectionToken<Type<unknown> | null>('Preset preview', {
   factory: () => null,
 });

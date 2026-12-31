@@ -19,7 +19,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The public demo has three independent application presets (Essential, Business,
+The default starter homepage and public demo have three independent application presets (Essential, Business,
 Product), each with its own generated palette and Material token overrides,
 and appearance choices (Standard, Expressive, Compact). Compare them on
 the same working Projects feature. Adopters can build or serve a selected

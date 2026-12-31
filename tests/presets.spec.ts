@@ -194,3 +194,29 @@ for (const colorScheme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('normal starter homepage exposes both selectors without enabling mock auth', async ({
+  page,
+}) => {
+  const calls: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/api/')) calls.push(request.url());
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const main = page.getByRole('main');
+  const picker = main.getByRole('combobox', { name: 'Application preset' });
+  const appearance = main.getByRole('combobox', { name: 'Appearance' });
+  await expect(picker).toHaveValue('product');
+  await picker.selectOption('business');
+  await appearance.selectOption('compact');
+  await expect(page.locator('html')).toHaveAttribute('data-preset', 'business');
+  await expect(page.locator('html')).toHaveAttribute('data-density', 'compact');
+  await expect(main.getByRole('table', { name: 'Projects' })).toBeVisible();
+  await picker.selectOption('essential');
+  await expect(page.locator('html')).toHaveAttribute('data-preset', 'essential');
+  await expect(main.getByRole('table', { name: 'Projects' })).toHaveCount(0);
+  await expect(main.getByRole('heading', { name: 'Website refresh' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(0);
+  expect(calls).toEqual([]);
+});
