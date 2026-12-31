@@ -22,6 +22,10 @@ Angular, Material, Tailwind and other dependencies first.
   patterns after their second genuine consumer; do not force duplication.
   Reuse the starter confirmation and empty-state compositions, and native
   Material primitives and central overlay options. See docs/components.md.
+- Organize shared and layout components in cohesive folders with adjacent tests.
+  Core authentication has config/data-access/guards/models, with no UI dependency.
+  Authentication is opt-in via docs/auth.md: backend-owned OIDC and session,
+  same-origin API and native XSRF. No token storage or simulated production identity.
 - Copy the tested BrowserStorage recipe into core only when a real feature
   needs non-sensitive state. Never store credentials.
 - Use relative `/api/...` paths; Angular dev proxy and production gateway

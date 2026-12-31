@@ -5,6 +5,7 @@ import { routes } from './app.routes';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    // Opt in with provideSessionAuth({ loadAccount: ... }) after connecting the session API. See docs/auth.md.
     provideRouter(
       routes,
       withComponentInputBinding(),

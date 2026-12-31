@@ -11,9 +11,12 @@ import { SignalForm } from './signal-form';
 import {
   ConfirmationDialog,
   confirmationOptions,
-} from '../../../src/app/shared/ui/confirmation-dialog';
+} from '../../../src/app/shared/ui/confirmation-dialog/confirmation-dialog';
 import { EverydayControls } from './everyday-controls';
-import { provideDesignSystem, dialogDefaults } from '../../../src/app/core/design-system';
+import {
+  provideDesignSystem,
+  dialogDefaults,
+} from '../../../src/app/core/design-system/material-defaults';
 
 @Component({
   selector: 'app-root',

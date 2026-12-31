@@ -5,7 +5,7 @@ backends. Stock Material 3 controls with an optional Material 3 Expressive
 foundation preset, Tailwind CSS v4, standalone, zoneless, OnPush by
 default, Vitest and strict templates. No UI wrappers or app-specific infrastructure.
 
-[Live starter](https://angular-material-starter.vercel.app/) · [Reusable components](docs/components.md) · [Optional recipes](docs/recipes.md)
+[Live starter](https://angular-material-starter.vercel.app/) · [Reusable components](docs/components.md) · [Optional authentication](docs/auth.md) · [Optional recipes](docs/recipes.md)
 
 ## Start
 
@@ -42,7 +42,7 @@ deliberately. See [GitHub template behavior](https://docs.github.com/en/reposito
 | Runtime and build            | Angular CLI, stable Angular 22 and supported TypeScript 6.0                |
 | Material tokens and controls | `src/material-theme.scss` (generated palette + optional foundation mixin)  |
 | Layout                       | `src/styles.css` → `src/styles/material-tokens.css` (Tailwind v4)          |
-| Component defaults           | `src/app/core/design-system.ts`                                            |
+| Component defaults           | `src/app/core/design-system/material-defaults.ts`                          |
 | Non-sensitive browser state  | Optional tested [storage recipe](docs/recipes/browser-storage.ts)          |
 | API                          | Same-origin relative `/api/...`, Angular's default HttpClient              |
 | Quality                      | Prettier, angular-eslint, JS Boundaries, Stylelint, Vitest, Playwright, CI |
@@ -50,9 +50,19 @@ deliberately. See [GitHub template behavior](https://docs.github.com/en/reposito
 ```
 src/app/
 ├── app.ts / app.config.ts / app.routes.ts
-├── core/                   # app-wide services and Material defaults
-├── layout/                 # minimal shell
-├── shared/ui/              # confirmation dialog and empty-state compositions
+├── core/
+│   ├── auth/
+│   │   ├── config/
+│   │   ├── data-access/
+│   │   ├── guards/
+│   │   └── models/
+│   └── design-system/      # Material form and overlay defaults
+├── layout/
+│   ├── shell/
+│   └── account/            # optional lazy-loaded auth account control
+├── shared/ui/
+│   ├── confirmation-dialog/
+│   └── empty-state/
 └── features/
     └── projects/
         ├── projects.routes.ts
@@ -60,6 +70,8 @@ src/app/
         ├── models/
         ├── pages/
         └── ui/
+            ├── project-editor/
+            └── project-list/
 ```
 
 Every feature owns its pages, data access, models and presentational UI.
@@ -87,7 +99,7 @@ src/material-theme.scss               # central entry for the Material theme
 src/styles.css                        # Tailwind entry, no system token values
   styles/material-tokens.css          # Material aliases and layout breakpoints
   styles/expressive.css               # optional aliases and semantic utilities
-src/app/core/design-system.ts         # centralized Material behavioral defaults
+src/app/core/design-system/material-defaults.ts         # centralized Material behavioral defaults
 ```
 
 Material owns the baseline colors, typography, shape, and elevation tokens.
@@ -201,6 +213,16 @@ The demo explicitly returns 404 for API paths before its SPA fallback. Replace
 that demo-only route with a real backend proxy before shipping an API-backed
 app. See the optional deployment notes.
 
+## Optional session authentication
+
+Provider-independent `core/auth/` implements the Spring Security-compatible
+session contract without tokens in the browser. Enable it only with a real
+backend by registering `provideSessionAuth({ loadAccount: ... })` as shown
+in [the authentication guide](docs/auth.md). The optional account UI loads
+on demand; protected routes can use the functional `requireSession` guard.
+The standalone demo never requests session data or imports the auth
+implementation. Authentication is independent of the Expressive theme.
+
 ## Projects demo (removable)
 
 The app includes a working, lazy-loaded reference feature at `/`
@@ -215,8 +237,8 @@ features/projects/
 ├── projects.routes.ts        # lazy page + centralized form-field defaults
 ├── models/project.ts         # types and status labels
 ├── data-access/projects-store.ts # @Service, signals, immutable updates
-├── ui/project-editor.ts      # lazily imported Material dialog + Signal Forms
-├── ui/project-list.ts        # input/output-only presentation
+├── ui/project-editor/project-editor.ts      # lazily imported Material dialog + Signal Forms
+├── ui/project-list/project-list.ts        # input/output-only presentation
 └── pages/projects-page.ts    # computed filtering and coordination
 ```
 
@@ -251,6 +273,8 @@ Remove the separate browser-fixture lint and formatting paths as well.
 Remove the optional recipe source/tests (and their test/lint include globs)
 only if your project will not use them. The regular app never imports any
 of these files.
+
+The independent authentication fixture is test-only on port 4202, exercising the optional session API and guard using HTTP test responses. It is not a real login provider. Keep or remove its test-only files, `auth-smoke` build and serve entries, third Playwright web server, auth fixture lint path and `tsconfig.auth-smoke.json` together if your application will not use authentication. See [authentication](docs/auth.md).
 
 ## Quality gates and verification
 
@@ -297,13 +321,13 @@ complete Expressive foundations, the total increase is 2,570 bytes of CSS;
 JavaScript and the 46,612-byte Latin Roboto WOFF2 are unchanged.
 That earlier minimal startup measurement did not include the current single-page Projects feature.
 The fixture and optional theme preference are absent from the app bundle.
-The structured single-page build keeps the overlay components and services
-out of first navigation. The initial JS/CSS is 295.36 kB (78.08 kB estimated
-compressed); including the lazy root feature and its shared chunks, first-page
-JS/CSS is about 537.35 kB (127.92 kB estimated compressed), compared with
-581.84 kB before deferring the overlay services. The Latin Roboto font is
-unchanged (46.61 kB); editor, confirmation and snackbar code load on demand.
-The test-only component fixture is not published.
+The single-page build with authentication disabled has 299.65 kB initial
+JS/CSS (79.02 kB estimated compressed); including the root feature and its
+shared chunks, first-page JS/CSS is about 541.69 kB (128.80 kB estimated
+compressed), compared with 581.84 kB before deferring overlay services.
+The Latin Roboto font is unchanged (46.61 kB); editor, confirmation and snackbar
+code load on demand. The optional auth implementation and test-only fixtures
+are absent from the disabled production bundle.
 
 Earlier baseline release verification: fresh cached `npm ci --offline`, formatting,
 lint (including positive and forbidden cross-feature/core/UI import probes),

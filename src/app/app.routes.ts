@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { Shell } from './layout/shell';
+import { Shell } from './layout/shell/shell';
 
 export const routes: Routes = [
   {

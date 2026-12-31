@@ -13,16 +13,16 @@ import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { firstValueFrom } from 'rxjs';
-import { dialogDefaults, snackBarDefaults } from '../../../core/design-system';
-import { EmptyState } from '../../../shared/ui/empty-state';
+import { dialogDefaults, snackBarDefaults } from '../../../core/design-system/material-defaults';
+import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import type {
   ConfirmationData,
   ConfirmationDialog as ConfirmationDialogComponent,
-} from '../../../shared/ui/confirmation-dialog';
-import { ProjectList } from '../ui/project-list';
+} from '../../../shared/ui/confirmation-dialog/confirmation-dialog';
+import { ProjectList } from '../ui/project-list/project-list';
 import { ProjectsStore } from '../data-access/projects-store';
 import { Project, ProjectDraft, ProjectStatus, projectStatuses } from '../models/project';
-import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-editor';
+import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-editor/project-editor';
 
 @Component({
   selector: 'app-projects-page',
@@ -154,7 +154,7 @@ export class ProjectsPage {
   protected async openEditor(project?: Project): Promise<void> {
     const [dialog, { ProjectEditor }] = await Promise.all([
       this.loadDialog(),
-      import('../ui/project-editor'),
+      import('../ui/project-editor/project-editor'),
     ]);
     if (dialog.openDialogs.length) return;
     const result = await firstValueFrom(
@@ -182,7 +182,7 @@ export class ProjectsPage {
   protected async confirmDelete(project: Project): Promise<void> {
     const [dialog, { ConfirmationDialog, confirmationOptions }] = await Promise.all([
       this.loadDialog(),
-      import('../../../shared/ui/confirmation-dialog'),
+      import('../../../shared/ui/confirmation-dialog/confirmation-dialog'),
     ]);
     if (dialog.openDialogs.length) return;
     const confirmed = await firstValueFrom(

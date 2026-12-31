@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { provideDesignSystem } from '../../core/design-system';
+import { provideDesignSystem } from '../../core/design-system/material-defaults';
 
 export const projectsRoutes: Routes = [
   {

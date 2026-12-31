@@ -73,6 +73,13 @@
                 "tests/fixtures/material/styles.css",
                 "node_modules/@fontsource-variable/roboto/index.css"
               ]
+            },
+            "auth-smoke": {
+              "browser": "tests/fixtures/auth/main.ts",
+              "tsConfig": "tsconfig.auth-smoke.json",
+              "optimization": false,
+              "sourceMap": true,
+              "extractLicenses": false
             }
           },
           "defaultConfiguration": "production"
@@ -88,6 +95,9 @@
             },
             "material-smoke": {
               "buildTarget": "angular-material-starter:build:material-smoke"
+            },
+            "auth-smoke": {
+              "buildTarget": "angular-material-starter:build:auth-smoke"
             }
           },
           "defaultConfiguration": "development",
@@ -108,7 +118,8 @@
               "src/**/*.ts",
               "src/**/*.html",
               "tests/fixtures/material/**/*.ts",
-              "docs/recipes/**/*.ts"
+              "docs/recipes/**/*.ts",
+              "tests/fixtures/auth/**/*.ts"
             ]
           }
         }

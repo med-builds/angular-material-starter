@@ -1,0 +1,156 @@
+# Optional session authentication
+
+The starter targets same-origin Spring Boot-backed web applications. Its
+authentication is **off by default** and the public demo has no configured
+identity provider, fake login, default credentials, or simulated session.
+
+The backend is the OAuth/OpenID Connect client. Keep access and refresh tokens,
+client credentials, and session management on that server; Angular consumes
+only a minimal, server-confirmed identity projection. This is the
+[backend-for-frontend pattern described in RFC 10017](https://datatracker.ietf.org/doc/html/rfc10017).
+Auth0, Keycloak, and other OIDC providers are deployment choices, not frontend
+dependencies.
+
+## Enable it
+
+Once a genuine backend implements the contract below, add the following
+provider in `src/app/app.config.ts`:
+
+```ts
+import { provideSessionAuth } from './core/auth/config/session-auth-config';
+
+// In appConfig.providers:
+provideSessionAuth({
+  loadAccount: () =>
+    import('./layout/account/account-control').then((m) => m.AccountControl),
+}),
+```
+
+The account control loads only when enabled. Omit the provider to remove
+session requests, account UI and its runtime implementation from the
+production bundle. A feature with its own account UI can call
+`provideSessionAuth()` without an account loader.
+
+For routes that require a user, configure a functional guard:
+
+```ts
+import { requireSession } from './core/auth/guards/require-session';
+
+// Inside the appropriate routes array:
+{
+  path: 'workspace',
+  canActivate: [requireSession],
+  loadChildren: () =>
+    import('./features/workspace/workspace.routes').then((m) => m.workspaceRoutes),
+}
+```
+
+Keep `/` a public destination with a sign-in action. The guard checks a fresh
+server-provided session, waits for loading, and redirects unavailable or
+anonymous sessions to the public page. **Client route guards do not authorize
+API access**: [Angular explicitly requires server-side authorization](https://angular.dev/guide/routing/route-guards).
+Configure roles and permissions on your backend. Do not template a particular
+business role hierarchy into the starter.
+
+The existing shell retains one public page while disabled. Authentication is
+independent of the standard/Expressive design preset.
+
+## Same-origin API contract
+
+| Method and path         | Backend behavior                                                                                                                                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/auth/session` | Always return the current session status (200 with the JSON below; 401 is also treated as anonymous). Use `Cache-Control: no-store`. Ensure a current XSRF cookie is available, including after authentication/logout.                    |
+| `GET /api/auth/login`   | Browser navigation, not AJAX. Redirect to the server's configured OIDC authorization endpoint and handle the callback server-side. Return to a fixed trusted frontend destination such as `/`.                                            |
+| `POST /api/auth/logout` | Validate the CSRF token, invalidate the backend session, and return 204. Do not redirect the AJAX request to an identity provider. Angular fetches the session again, then returns to the public route only after anonymity is confirmed. |
+| Other `/api/...`        | Spring Security authorizes each request; return 401 for unauthenticated access and 403 for denied access.                                                                                                                                 |
+
+Anonymous:
+
+```json
+{ "authenticated": false }
+```
+
+Authenticated:
+
+```json
+{
+  "authenticated": true,
+  "user": {
+    "id": "server-owned-stable-user-id",
+    "displayName": "Example user",
+    "email": "user@example.test",
+    "roles": ["USER"]
+  }
+}
+```
+
+`email` may be omitted. `id` and `displayName` must be nonempty strings;
+`roles` is a string array and is for presentation only. The client parser fails
+closed on malformed responses, discards unneeded properties, and does not
+persist identity data. Failed/unreachable backend calls are unavailable,
+not an invented anonymous or authenticated result. Session/POST requests are
+same-origin, reject redirects and have a bounded timeout. Session reads bypass
+browser cache and Angular transfer cache; the server must also emit no-store.
+On an API 401 while a feature is open, revalidate the session (or navigate
+to the public sign-in destination); never retry unsafe writes blindly.
+
+## Spring Security backend integration
+
+Use the project's supported Spring Security release and the official
+[OAuth2 login](https://docs.spring.io/spring-security/reference/servlet/oauth2/login/advanced.html),
+[SPA CSRF](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html)
+and [logout](https://docs.spring.io/spring-security/reference/servlet/authentication/logout.html)
+guidance. On releases that support the default SPA integration, use
+`csrf(csrf -> csrf.spa())`; on earlier releases, use the equivalent documented
+`CookieCsrfTokenRepository` and SPA request handler. Never disable CSRF.
+
+Backend setup checklist:
+
+1. Configure a real OAuth2 client registration (authorization code grant with
+   OpenID Connect; use PKCE according to the provider/framework). The issuer,
+   client secret and token handling are backend-only. Register the exact public
+   redirect URI.
+2. Keep the authorization init and callback under the proxied prefix, for example
+   configure Spring's authorization endpoint base URI
+   `/api/auth/authorization` and redirection endpoint `/api/auth/callback/*`.
+   Register `{baseUrl}/api/auth/callback/{registrationId}` and make
+   `/api/auth/login` redirect to the chosen registration server-side. Do not
+   accept unchecked external return URLs.
+3. Permit the session/login and OIDC initiation/callback endpoints, enforce
+   authorization for all remaining protected endpoints, and return 401/403
+   status codes for API requests instead of redirecting a fetch to login.
+4. Use a host-only session cookie with HttpOnly, Secure in HTTPS production
+   and appropriate SameSite (commonly Lax for top-level OIDC callbacks);
+   rotate the session on authentication and invalidate it on logout.
+   The separate `XSRF-TOKEN` cookie must be readable by the browser at path
+   `/` so Angular's existing HttpClient sends `X-XSRF-TOKEN` on relative
+   mutating requests. Materialize or refresh the CSRF token at the session
+   endpoint.
+5. Configure Spring's POST-only logout URL and a status-returning logout
+   success handler with HTTP 204. Local application logout is not necessarily
+   IdP-wide single logout. Configure a separate server-operated flow if
+   OIDC single logout is required.
+6. In the session endpoint, map the verified server identity to the app's
+   account ID and permissions. Do not return OAuth tokens or secrets.
+7. Deploy behind a same-origin gateway routing `/api/**` to Spring Boot,
+   including the OAuth callback. Ensure forwarded host/protocol headers are
+   trusted only from that gateway and URL generation uses the deployed origin.
+   The existing Angular local proxy targets Spring Boot on port 8080.
+   The public Vercel demo intentionally has no backend and returns API 404.
+
+For integrations without a same-origin backend (for example a pure SPA), choose
+the provider's official Authorization Code + PKCE SDK and documented storage
+policy in a separate adapter. Do not combine cookie-session auth with an
+unrelated bearer-token interceptor. Never persist credentials, OAuth secrets,
+access tokens or refresh tokens in localStorage/sessionStorage.
+
+## Verification
+
+Run the standard quality gate and browser suite. The auth fixture at port
+4202 uses the actual account control, service and guards with explicitly
+controlled HTTP test responses only. It tests enabled/disabled states,
+authenticated/anonymous/unavailable identity, guarded navigation, native XSRF
+logout and failure handling. The normal public build remains authentication
+free. The backend contract and identity provider login/callback are **not**
+a deployed identity system; verify end to end with the actual Spring Boot
+application and configured OIDC provider before shipping authenticated data.

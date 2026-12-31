@@ -24,5 +24,11 @@ export default defineConfig({
       url: 'http://127.0.0.1:4201',
       reuseExistingServer: !process.env.CI,
     },
+    {
+      command:
+        'npm start -- --configuration auth-smoke --host 127.0.0.1 --port 4202 --prebundle=false',
+      url: 'http://127.0.0.1:4202',
+      reuseExistingServer: !process.env.CI,
+    },
   ],
 });

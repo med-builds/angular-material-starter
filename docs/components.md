@@ -7,14 +7,14 @@ and optional Expressive preset without another setup step.
 
 ## Reusable code
 
-| Location                                   | Responsibility                                                                     |
-| ------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `src/app/core/design-system.ts`            | Form field defaults and typed dialog/snackbar options                              |
-| `src/app/layout/shell.ts`                  | Accessible shell, skip link and router outlet                                      |
-| `src/app/shared/ui/confirmation-dialog.ts` | Action-specific confirm/cancel content, regular or destructive intent              |
-| `src/app/shared/ui/empty-state.ts`         | Empty/filtered state with a projected native action                                |
-| `src/app/features/projects/`               | Removable example of pages, presentation, signals, models, validation and feedback |
-| `tests/fixtures/material/`                 | Internal test-only examples of common Material controls                            |
+| Location                                                       | Responsibility                                                                     |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `src/app/core/design-system/material-defaults.ts`              | Form field defaults and typed dialog/snackbar options                              |
+| `src/app/layout/shell/shell.ts`                                | Accessible shell, skip link and router outlet                                      |
+| `src/app/shared/ui/confirmation-dialog/confirmation-dialog.ts` | Action-specific confirm/cancel content, regular or destructive intent              |
+| `src/app/shared/ui/empty-state/empty-state.ts`                 | Empty/filtered state with a projected native action                                |
+| `src/app/features/projects/`                                   | Removable example of pages, presentation, signals, models, validation and feedback |
+| `tests/fixtures/material/`                                     | Internal test-only examples of common Material controls                            |
 
 There is no custom button, form-control, table, notification, overlay or state
 framework. Import only the standalone primitives actually used. This
@@ -47,8 +47,8 @@ data is plain text, not executable markup.
 ```ts
 import { injectAsync } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { dialogDefaults, snackBarDefaults } from '../../../core/design-system';
-import type { ConfirmationData } from '../../../shared/ui/confirmation-dialog';
+import { dialogDefaults, snackBarDefaults } from '../../../core/design-system/material-defaults';
+import type { ConfirmationData } from '../../../shared/ui/confirmation-dialog/confirmation-dialog';
 
 // Inside a page:
 private readonly loadDialog = injectAsync(() =>
@@ -61,7 +61,7 @@ private readonly loadSnackBar = injectAsync(() =>
 protected async removeDraft(): Promise<void> {
   const [dialog, { ConfirmationDialog, confirmationOptions }] = await Promise.all([
     this.loadDialog(),
-    import('../../../shared/ui/confirmation-dialog'),
+    import('../../../shared/ui/confirmation-dialog/confirmation-dialog'),
   ]);
   if (dialog.openDialogs.length) return;
   const data: ConfirmationData = {

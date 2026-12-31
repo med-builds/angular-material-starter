@@ -18,16 +18,16 @@ in `src/material-theme.scss`:
 ```
 
 First copy the tested [BrowserStorage service](recipes/browser-storage.ts)
-into `src/app/core/browser-storage.ts` (only if needed). Its adjacent unit tests
+into `src/app/core/storage/browser-storage.ts` (only if needed). Its adjacent unit tests
 cover local/session separation, unavailable storage, quota and native cross-tab
 changes; its lazy-injection example is also tested. Add a `ThemePreference`
-root service, using that service for the non-sensitive value. Keep its initial read synchronous so saved preferences
+root service in `src/app/core/theme/theme-preference.ts`, using that service for the non-sensitive value. Keep its initial read synchronous so saved preferences
 are available at first render.
 
 ```ts
 import { DOCUMENT, inject, signal, Service } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BrowserStorage } from './browser-storage';
+import { BrowserStorage } from '../storage/browser-storage';
 
 export type ColorScheme = 'system' | 'light' | 'dark';
 

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import { provideDesignSystem } from './design-system';
+import { provideDesignSystem } from './material-defaults';
 
 describe('Material defaults', () => {
   it('provides outlined fields with dynamic subscript sizing', () => {
