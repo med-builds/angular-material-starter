@@ -8,6 +8,8 @@ support and built-in features first. Add only what a real feature needs.
 
 ## Run locally
 
+Use Node 24 (the `.nvmrc` and package engine agree with CI and Vercel).
+
 ```sh
 npm ci
 npm start
@@ -15,17 +17,21 @@ npm run build
 npm test -- --watch=false
 npm run format:check
 npm run check
+npx playwright install chromium
+npm run test:e2e
 ```
 
 ## Continuous verification
 
 The GitHub Actions quality workflow runs `npm ci` and `npm run check` on
 standard hosted Ubuntu runners for public repositories, for pull requests,
-main-branch pushes, and manual runs. Private repositories skip the job by
+main-branch pushes, and manual runs. The job also installs Chromium and runs
+the Playwright smoke suite. Private repositories skip the job by
 default to avoid runner costs. Set the repository variable
 `ENABLE_PRIVATE_CI` to `true` only if you choose to use private runner minutes.
 The Vercel project builds `main` automatically; configure a new host only
-when the app needs one.
+when the app needs one. Dependabot opens grouped dependency-update PRs; it
+never merges them automatically.
 
 ## Start a new application from this starter
 
@@ -52,9 +58,11 @@ src/
     ├── app.config.ts
     ├── app.routes.ts
     ├── core/
-    │   └── design-system.ts
+    │   ├── design-system.ts
+    │   └── theme-preference.ts
     ├── layout/
-    │   └── shell.ts
+    │   ├── shell.ts
+    │   └── not-found.ts
     ├── shared/
     │   └── ui/
     └── features/
@@ -72,7 +80,8 @@ Pages use their feature's UI, data-access and models. Presentational UI uses
 models and shared UI; it does not inject data services. Features never import
 from other features. Core and shared never import from features. Routes and
 pages load through the Angular router's built-in lazy loading. Home demonstrates
-the Material field and button; it does not perform a save or use a backend.
+a working Signal Forms field with Material validation and a local validation
+result; it does not persist project data or use a backend.
 
 ## App-wide configuration
 
@@ -83,7 +92,9 @@ the Material field and button; it does not perform a save or use a backend.
   No base URL, authorization interceptor, third-party client, network request
   or API service is created by the starter.
 - Router input binding, anchor scrolling, back/forward scroll restoration and
-  lazy feature routing. Give each feature route a descriptive title.
+  lazy feature routing. Give each feature route a descriptive title. The last
+  wildcard route displays a lazy not-found page. The shell has a keyboard
+  skip link and focuses main content after the first routed page change.
 - Universal Material outlined, dynamic-subscript form fields.
 
 TypeScript 6 and Angular 22 enable strict typing and strict templates by default.
@@ -115,6 +126,15 @@ Combined browser requirements: Chrome/Edge 123+, Safari 17.5+ and Firefox 128+
 (Tailwind v4 requires Firefox 128, even though `light-dark()` alone works earlier).
 No Tailwind config file, legacy animations package, alternate component library,
 or manual theme manager.
+
+## Color scheme
+
+System is the default. The optional shell setting offers System, Light and Dark,
+persisting the preference when local storage is available. All three use the
+same Material tokens, including high contrast. `data-theme` controls the color
+scheme independently of `data-design` (Expressive). For a system-only app,
+remove the shell selector and its `ThemePreference` injection; CSS follows
+the operating system automatically. No separate dark palette or theme bundle.
 
 ## Optional Material 3 Expressive
 
@@ -200,6 +220,30 @@ to the app that needs them. The generic quality workflow is reusable; copied
 repositories are not automatically connected to the demo deployment.
 No speculative services or feature modules belong in the common baseline.
 
+## Feature and deployment conventions
+
+- Prefer native Signal Forms for new forms, reusing Material errors. Use
+  `httpResource` for reactive reads and `HttpClient` for explicit mutations.
+  Keep API contracts and state in the feature's data-access and models folders.
+- Use relative API paths when the frontend and backend share an origin.
+  For an app with different build-time endpoints, use Angular CLI's
+  `ng generate environments` and built-in file replacements. Client environment
+  values are public; keep secrets on the server. No placeholder environment,
+  generic API wrapper or auth interceptor is needed in this starter.
+- The static Vercel deployment rewrites direct client routes to the SPA
+  entry point (its not-found screen is client-side, not an HTTP 404). Configure
+  equivalent SPA fallback on another host. The small baseline policy in
+  `vercel.json` prevents cross-origin framing, plugin embeds and foreign
+  base URLs, and sets safe content-type/referrer headers. It is **not a complete
+  script/style CSP**; configure and test a full CSP for each app's APIs, fonts,
+  sign-in flow, hosting and Angular-generated styles. Do not put secrets in
+  frontend configuration.
+- Use built-in Vitest tests with Material harnesses for component behavior;
+  the dev-only Playwright suite verifies keyboard navigation, deep links,
+  theme persistence, system colors, validation and layout/token guardrails
+  in Chromium. Keep the test suite small and add regression coverage for
+  real features rather than a generic test framework.
+
 ## Recreate the baseline with official schematics
 
 ```sh
@@ -232,6 +276,14 @@ Official references: [Angular style guide](https://angular.dev/style-guide),
 [Angular router scrolling](https://angular.dev/api/router/withInMemoryScrolling),
 [Angular routing](https://angular.dev/guide/routing/loading-strategies),
 [Angular Tailwind setup](https://angular.dev/guide/tailwind),
+[Angular accessibility](https://angular.dev/best-practices/a11y),
+[Angular Signal Forms](https://angular.dev/guide/forms/signals/overview),
+[Angular HTTP resources](https://angular.dev/guide/http/http-resource),
+[Angular build environments](https://angular.dev/tools/cli/environments),
+[Angular security](https://angular.dev/best-practices/security),
+[Material testing harnesses](https://angular.dev/guide/testing/using-component-harnesses),
+[Playwright test web server](https://playwright.dev/docs/test-webserver),
+[Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json),
 [Material theming](https://github.com/angular/components/blob/main/guides/theming.md),
 [Material palette schematic](https://github.com/angular/components/blob/main/src/material/schematics/ng-generate/theme-color/README.md),
 [Tailwind theme variables](https://tailwindcss.com/docs/theme),

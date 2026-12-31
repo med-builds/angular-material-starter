@@ -18,6 +18,14 @@ html {
 
   @include mat.strong-focus-indicators();
 
+  &[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  &[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
   @media (prefers-contrast: more) {
     @include brand.high-contrast-overrides(color-scheme);
   }

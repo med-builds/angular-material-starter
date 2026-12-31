@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      angular:
+        patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - '@schematics/angular'
+      tailwind:
+        patterns:
+          - 'tailwindcss'
+          - '@tailwindcss/*'
+      playwright:
+        patterns:
+          - '@playwright/*'
+          - 'playwright*'
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

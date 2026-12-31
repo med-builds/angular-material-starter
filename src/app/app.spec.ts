@@ -2,6 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatButtonHarness } from '@angular/material/button/testing';
+import { MatFormFieldHarness } from '@angular/material/form-field/testing';
+import { MatInputHarness } from '@angular/material/input/testing';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { App } from './app';
 import { appConfig } from './app.config';
@@ -27,8 +31,36 @@ describe('Starter', () => {
         ?.textContent,
     ).toContain('Home');
     expect(root.querySelector('mat-form-field input')).not.toBeNull();
-    expect(root.querySelector('app-home-page button')?.textContent).toContain('Save');
+    expect(root.querySelector('app-home-page button')?.textContent).toContain('Validate');
     expect(document.title).toBe('Home | Starter');
+  });
+
+  it('validates the form through public Material harnesses', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/');
+    await fixture.whenStable();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const input = await loader.getHarness(MatInputHarness);
+    const field = await loader.getHarness(MatFormFieldHarness);
+    const submit = await loader.getHarness(MatButtonHarness.with({ text: 'Validate' }));
+    await submit.click();
+    expect(await field.getTextErrors()).toContain('Enter a project name.');
+    await input.setValue('New app');
+    expect(await field.getTextErrors()).toEqual([]);
+    await submit.click();
+    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain(
+      'Validated locally: New app',
+    );
+  });
+
+  it('renders unmatched URLs with a page title', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/unknown/deep-link');
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('main h1').textContent).toContain('Page not found');
+    expect(document.title).toBe('Page not found | Starter');
   });
 
   it('enables Angular router input binding', () => {

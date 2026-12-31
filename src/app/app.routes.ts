@@ -8,7 +8,13 @@ export const routes: Routes = [
     children: [
       {
         path: '',
+        pathMatch: 'full',
         loadChildren: () => import('./features/home/home.routes').then((m) => m.homeRoutes),
+      },
+      {
+        path: '**',
+        title: 'Page not found | Starter',
+        loadComponent: () => import('./layout/not-found').then((m) => m.NotFound),
       },
     ],
   },
