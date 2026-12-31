@@ -1,59 +1,46 @@
-# AngularMaterialStarter
+# Angular Material Starter
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+A single Angular 22 browser application using standalone components, default
+OnPush change detection and zoneless execution, Angular Material 3 and Tailwind CSS v4.
+Material 3 Expressive is a visual design guideline, not a separate component library.
 
-## Development server
+## Run locally
 
-To start a local development server, run:
-
-```bash
-ng serve
+```sh
+npm ci
+npm start
+npm run build
+npm test -- --watch=false
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Design system
 
-## Code scaffolding
+- `src/material-theme.scss`: Material's theme, system typography classes, accessible
+  color schemes, and component overrides. Roboto Flex and Material Symbols Rounded
+  are loaded in `src/index.html`.
+- `src/_theme-colors.scss`: generated palettes and high-contrast overrides. Regenerate
+  rather than editing the file by hand.
+- `src/styles.css`: Tailwind layout utilities and token aliases; no Sass imports.
+  Compact is the default; use `medium:` (600px), `expanded:` (840px), `large:`
+  (1200px) and `xlarge:` (1600px).
+- `src/app/core/design-system.ts`: Material dependency injection defaults. Add only
+  options that a feature actually needs.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Use Material's standalone components directly. Use `mat-font-*` for typography
+and Tailwind for responsive flex/grid and spacing, for example
+`rounded-lg bg-surface-container p-4 shadow-1`. Do not add legacy Tailwind color,
+radius, text-size or shadow scales. Prefer public Material overrides instead of
+private selectors or component wrappers.
 
-```bash
-ng generate component component-name
+Regenerate the brand palettes using the official schematic (the trailing slash
+keeps the generated file inside `src/`):
+
+```sh
+npx ng generate @angular/material:theme-color --primary-color="#3F51B5" --tertiary-color="#00897B" --include-high-contrast=true --directory=src/ --force
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+References: [Angular CLI and Tailwind](https://angular.dev/guide/tailwind),
+[Angular Material theming](https://material.angular.dev/guide/theming),
+[Material system variables](https://material.angular.dev/guide/system-variables),
+[Tailwind theme variables](https://tailwindcss.com/docs/theme),
+[Material 3 Expressive](https://m3.material.io/blog/building-with-m3-expressive).

@@ -1,0 +1,69 @@
+@use '@angular/material' as mat;
+@use './theme-colors' as brand;
+
+html {
+  color-scheme: light dark;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: brand.$primary-palette,
+        tertiary: brand.$tertiary-palette,
+      ),
+      typography: (
+        brand-family: '"Roboto Flex", sans-serif',
+        plain-family: '"Roboto Flex", sans-serif',
+        bold-weight: 700,
+        medium-weight: 500,
+        regular-weight: 400,
+      ),
+      density: 0,
+    )
+  );
+
+  @include mat.system-classes();
+}
+
+@media (prefers-contrast: more) {
+  html {
+    @include brand.high-contrast-overrides(color-scheme);
+  }
+}
+
+.btn-destructive {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--mat-sys-error),
+      filled-label-text-color: var(--mat-sys-on-error),
+      outlined-label-text-color: var(--mat-sys-error),
+      outlined-outline-color: var(--mat-sys-error),
+    )
+  );
+}
+
+.btn-tertiary {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--mat-sys-tertiary),
+      filled-label-text-color: var(--mat-sys-on-tertiary),
+      tonal-container-color: var(--mat-sys-tertiary-container),
+      tonal-label-text-color: var(--mat-sys-on-tertiary-container),
+    )
+  );
+}
+
+:root {
+  @include mat.card-overrides(
+    (
+      elevated-container-shape: var(--mat-sys-corner-extra-large),
+      outlined-container-shape: var(--mat-sys-corner-large),
+    )
+  );
+}
+
+body {
+  margin: 0;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-large);
+}
