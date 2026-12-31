@@ -49,7 +49,7 @@ deliberately. See [GitHub template behavior](https://docs.github.com/en/reposito
 | Material tokens and controls | `src/material-theme.scss` (generated palette + optional foundation mixin)  |
 | Layout                       | `src/styles.css` → `src/styles/material-tokens.css` (Tailwind v4)          |
 | Component defaults           | `src/app/core/design-system/material-defaults.ts`                          |
-| Non-sensitive browser state  | Optional tested [storage recipe](docs/recipes/browser-storage.ts)          |
+| Non-sensitive browser state  | Tested [BrowserStorage service](src/app/core/storage/browser-storage.ts)   |
 | API                          | Same-origin relative `/api/...`, Angular's default HttpClient              |
 | Quality                      | Prettier, angular-eslint, JS Boundaries, Stylelint, Vitest, Playwright, CI |
 
@@ -120,8 +120,8 @@ components, lazy features and CDK overlays inherit the same values.
 - Material's generated tonal palettes and `mat.theme()` own colors, shapes,
   elevations and typography; `mat.strong-focus-indicators()` and generated
   high-contrast colors use official mixins.
-- System light/dark follows the OS via `color-scheme: light dark`. No manual
-  theme preference service or shell selector. See the optional recipe.
+- System light/dark follows the OS via `color-scheme: light dark`. The selectable
+  starter preview provides an optional persistent override; fixed presets stay OS-only.
 - Tailwind clears its default color, radius, shadow, typography (font family,
   weight, size, tracking and line height), and breakpoint scales. Production scans only application templates, not documentation or test
   fixtures. Utilities map to `--mat-sys-*`; use M3's 15 typography roles and
@@ -189,9 +189,9 @@ Prefer stable native APIs, not teaching implementations of framework features:
 - No developer-preview or experimental API in core. Use Angular Aria only
   when Material/CDK and native HTML do not cover a real accessibility need.
 
-The optional [BrowserStorage recipe](docs/recipes/browser-storage.ts) provides
+The tested [BrowserStorage service](src/app/core/storage/browser-storage.ts) provides
 `get`, `set`, `remove` and `changes(key, area)` for local/session non-sensitive
-string state. Copy it into core only when a real feature needs storage. It never crashes when storage is
+string state. It is used by preview preferences only; fixed presets do not instantiate it. It never crashes when storage is
 restricted, has no global clear or cache, and observes native changes from
 other documents (not the writer). Its consumers own validation/serialization;
 subscribe using `takeUntilDestroyed()`. Don't store secrets or tokens.
@@ -321,7 +321,7 @@ independent typography scales. Compared to the 250.15 kB build before the
 complete Expressive foundations, the total increase is 2,570 bytes of CSS;
 JavaScript and the 46,612-byte Latin Roboto WOFF2 are unchanged.
 That earlier minimal startup measurement did not include the current single-page Projects feature.
-The fixture and optional theme preference are absent from the app bundle.
+The fixture and preview preferences are absent from the fixed-preset bundle.
 The single-page build with authentication disabled has 299.65 kB initial
 JS/CSS (79.02 kB estimated compressed); including the root feature and its
 shared chunks, first-page JS/CSS is about 541.69 kB (128.80 kB estimated

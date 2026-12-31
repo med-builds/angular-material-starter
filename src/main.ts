@@ -1,10 +1,8 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
-import { PRESET_PREVIEW, applyStarterPreset } from './app/core/presets/starter-preset';
 import { App } from './app/app';
-import { PresetControl } from './app/layout/preset-control/preset-control';
+import { providePresetPreview } from './app/layout/preset-control/provide-preset-preview';
 
-applyStarterPreset(document, 'product');
 bootstrapApplication(App, {
-  providers: [...appConfig.providers, { provide: PRESET_PREVIEW, useValue: PresetControl }],
+  providers: [...appConfig.providers, providePresetPreview()],
 }).catch((err) => console.error(err));

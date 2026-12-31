@@ -1,82 +1,64 @@
-import { Component, DOCUMENT, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { Appearance, applyAppearance } from '../../core/design-system/appearance';
-import {
-  STARTER_PRESET,
-  applyStarterPreset,
-  starterPresets,
-} from '../../core/presets/starter-preset';
+import { PreviewPreferences } from '../../core/presets/preview-preferences';
+import { starterPresets } from '../../core/presets/starter-preset';
 
 @Component({
   selector: 'app-preset-control',
   imports: [MatFormField, MatLabel, MatInput],
   template: `
     @defer (on immediate) {
-      <section aria-label="Starter preview" class="grid gap-3 medium:grid-cols-2 design-density">
+      <section
+        aria-label="Starter preview"
+        class="grid min-w-0 gap-3 medium:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] design-density"
+      >
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
           <mat-label>Preset</mat-label>
           <select
             matNativeControl
             #appPreset
             aria-label="Application preset"
-            (change)="setPreset(appPreset.value)"
+            (change)="preferences.setPreset(appPreset.value)"
           >
             @for (option of presets; track option.id) {
-              <option [value]="option.id" [selected]="option.id === preset()">
+              <option [value]="option.id" [selected]="option.id === preferences.preset()">
                 {{ option.label }}
               </option>
             }
           </select>
         </mat-form-field>
-        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
-          <mat-label>Appearance</mat-label>
-          <select
-            matNativeControl
-            #style
-            [value]="appearance()"
-            (change)="setAppearance(style.value)"
-          >
-            <option value="standard">Standard</option>
-            <option value="expressive">Expressive</option>
-            <option value="compact">Compact</option>
-          </select>
-        </mat-form-field>
+        <div class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+            <mat-label>Appearance</mat-label>
+            <select matNativeControl #style (change)="preferences.setAppearance(style.value)">
+              <option value="standard" [selected]="preferences.appearance() === 'standard'">
+                Standard
+              </option>
+              <option value="expressive" [selected]="preferences.appearance() === 'expressive'">
+                Expressive
+              </option>
+              <option value="compact" [selected]="preferences.appearance() === 'compact'">
+                Compact
+              </option>
+            </select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+            <mat-label>Theme</mat-label>
+            <select matNativeControl #theme (change)="preferences.setTheme(theme.value)">
+              <option value="system" [selected]="preferences.theme() === 'system'">System</option>
+              <option value="light" [selected]="preferences.theme() === 'light'">Light</option>
+              <option value="dark" [selected]="preferences.theme() === 'dark'">Dark</option>
+            </select>
+          </mat-form-field>
+        </div>
       </section>
     } @placeholder {
-      <div aria-hidden="true" class="h-31 medium:h-14"></div>
+      <div aria-hidden="true" class="h-31 max-[22.5rem]:h-48 medium:h-14"></div>
     }
   `,
 })
 export class PresetControl {
-  private readonly document = inject(DOCUMENT);
   protected readonly presets = starterPresets;
-  protected readonly preset = inject(STARTER_PRESET);
-  protected readonly appearance = signal<Appearance>('expressive');
-
-  constructor() {
-    const root = this.document.documentElement;
-    this.appearance.set(
-      root.dataset['density'] === 'compact'
-        ? 'compact'
-        : root.dataset['design'] === 'expressive'
-          ? 'expressive'
-          : 'standard',
-    );
-  }
-
-  protected setPreset(value: string): void {
-    const preset = starterPresets.find((option) => option.id === value);
-    if (preset) {
-      this.preset.set(preset.id);
-      applyStarterPreset(this.document, preset.id);
-    }
-  }
-
-  protected setAppearance(value: string): void {
-    if (value === 'standard' || value === 'expressive' || value === 'compact') {
-      this.appearance.set(value);
-      applyAppearance(this.document, value);
-    }
-  }
+  protected readonly preferences = inject(PreviewPreferences);
 }

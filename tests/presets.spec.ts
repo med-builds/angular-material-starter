@@ -357,3 +357,79 @@ test('Content reader reflows at 320px with a native selection control and high c
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await expect(page.getByRole('article', { name: 'Accessibility review' })).toBeVisible();
 });
+
+test('preview preferences persist on reload, synchronize tabs, and explicit theme overrides system', async ({
+  page,
+  context,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto('/');
+  const root = page.locator('html');
+  const body = page.locator('body');
+  const preset = page.getByRole('combobox', { name: 'Application preset' });
+  const appearance = page.getByRole('combobox', { name: 'Appearance' });
+  const theme = page.getByRole('combobox', { name: 'Theme' });
+  await expect(theme).toHaveValue('system');
+  await preset.selectOption('content');
+  await appearance.selectOption('compact');
+  const dark = await body.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await theme.selectOption('light');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  await expect(body).not.toHaveCSS('background-color', dark);
+  await page.reload();
+  await expect(preset).toHaveValue('content');
+  await expect(appearance).toHaveValue('compact');
+  await expect(theme).toHaveValue('light');
+  await expect(root).toHaveAttribute('data-preset', 'content');
+  await expect(root).toHaveAttribute('data-density', 'compact');
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  const otherTab = await context.newPage();
+  await otherTab.goto(page.url());
+  await expect(otherTab.getByRole('combobox', { name: 'Theme' })).toHaveValue('light');
+  await theme.selectOption('system');
+  await expect(root).not.toHaveAttribute('data-theme');
+  await expect(body).toHaveCSS('background-color', dark);
+  await expect(otherTab.getByRole('combobox', { name: 'Theme' })).toHaveValue('system');
+  await preset.selectOption('business');
+  await appearance.selectOption('expressive');
+  await expect(otherTab.getByRole('combobox', { name: 'Application preset' })).toHaveValue(
+    'business',
+  );
+  await expect(otherTab.getByRole('combobox', { name: 'Appearance' })).toHaveValue('expressive');
+  await otherTab.close();
+  await page.reload();
+  await expect(preset).toHaveValue('business');
+  await expect(appearance).toHaveValue('expressive');
+  await expect(theme).toHaveValue('system');
+});
+
+test('preview selectors work when storage is blocked and do not persist auth state', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('Storage unavailable', 'SecurityError');
+      },
+    });
+  });
+  const errors: string[] = [];
+  const calls: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/api/')) calls.push(request.url());
+  });
+  await page.goto('/');
+  const preset = page.getByRole('combobox', { name: 'Application preset' });
+  const theme = page.getByRole('combobox', { name: 'Theme' });
+  await preset.selectOption('content');
+  await theme.selectOption('dark');
+  await expect(page.locator('html')).toHaveAttribute('data-preset', 'content');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(preset).toHaveValue('product');
+  await expect(theme).toHaveValue('system');
+  expect(errors).toEqual([]);
+  expect(calls).toEqual([]);
+});

@@ -5,80 +5,23 @@ the parts your app needs.
 
 ## Manual theme preference
 
-For apps that need a theme selector, add these rules inside the `html` block
-in `src/material-theme.scss`:
+The default starter preview already implements System/Light/Dark and persists
+its non-sensitive choices through the tested
+[BrowserStorage service](../src/app/core/storage/browser-storage.ts).
+The named application presets do not register the preview selector or
+preferences provider. If an adopted app needs only a color-scheme preference,
+reuse `applyColorScheme(document, scheme)` from
+`src/app/core/design-system/appearance.ts` and the existing root
+`data-theme` rules in `src/material-theme.scss`. Store only the validated
+preference using BrowserStorage; initialize synchronously via
+`provideAppInitializer` before the app renders. You can subscribe to
+`BrowserStorage.changes(key)` using `takeUntilDestroyed()` if cross-tab
+synchronization is valuable. Keep OS-only mode as the safe default.
 
-```scss
-&[data-theme='light'] {
-  color-scheme: light;
-}
-&[data-theme='dark'] {
-  color-scheme: dark;
-}
-```
-
-First copy the tested [BrowserStorage service](recipes/browser-storage.ts)
-into `src/app/core/storage/browser-storage.ts` (only if needed). Its adjacent unit tests
-cover local/session separation, unavailable storage, quota and native cross-tab
-changes; its lazy-injection example is also tested. Add a `ThemePreference`
-root service in `src/app/core/theme/theme-preference.ts`, using that service for the non-sensitive value. Keep its initial read synchronous so saved preferences
-are available at first render.
-
-```ts
-import { DOCUMENT, inject, signal, Service } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { BrowserStorage } from '../storage/browser-storage';
-
-export type ColorScheme = 'system' | 'light' | 'dark';
-
-const STORAGE_KEY = 'color-scheme';
-
-@Service()
-export class ThemePreference {
-  private readonly document = inject(DOCUMENT);
-  private readonly storage = inject(BrowserStorage);
-  private readonly selected = signal<ColorScheme>(
-    this.parsePreference(this.storage.get(STORAGE_KEY)),
-  );
-  readonly scheme = this.selected.asReadonly();
-
-  constructor() {
-    this.update(this.scheme());
-    this.storage
-      .changes(STORAGE_KEY)
-      .pipe(takeUntilDestroyed())
-      .subscribe((value) => {
-        this.update(this.parsePreference(value));
-      });
-  }
-
-  set(scheme: string): void {
-    if (scheme !== 'system' && scheme !== 'light' && scheme !== 'dark') return;
-    this.update(scheme);
-    this.storage.set(STORAGE_KEY, scheme);
-  }
-
-  private parsePreference(value: string | null): ColorScheme {
-    return value === 'light' || value === 'dark' ? value : 'system';
-  }
-
-  private update(scheme: ColorScheme): void {
-    this.selected.set(scheme);
-    const root = this.document.documentElement;
-    if (scheme === 'system') {
-      root.removeAttribute('data-theme');
-    } else {
-      root.setAttribute('data-theme', scheme);
-    }
-  }
-}
-```
-
-A shell that needs it injects `ThemePreference` and uses a native select for
-System/Light/Dark with the current signal value and `theme.set(value)` on
-change. Removing the selector, service and the two CSS rules restores OS-only
-behavior; no additional theme bundle is needed. Test reload, cross-tab updates,
-disabled storage, and the high-contrast media query.
+The [preview implementation](../src/app/core/presets/preview-preferences.ts)
+is a working example. Its tests cover malformed values, denied storage,
+quota and native cross-tab changes. No extra theme bundle or persisted auth
+state is required.
 
 ## Material components and icons
 

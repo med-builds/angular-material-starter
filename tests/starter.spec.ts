@@ -40,7 +40,7 @@ test('stock Material follows OS light/dark and high contrast; fonts are local', 
   const light = await body.evaluate((el) => getComputedStyle(el).backgroundColor);
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(body).not.toHaveCSS('background-color', light);
-  await expect(page.getByRole('combobox', { name: 'Theme' })).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Theme' })).toHaveValue('system');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(body).toHaveCSS('background-color', light);
   const primary = () =>

@@ -140,11 +140,19 @@ consumes them. No new runtime dependency or alternate theme engine.
 
 ## Preview
 
-Both `npm start` (the default starter) and the [public demo](https://angular-material-starter.vercel.app/) expose two
+Both `npm start` (the default starter) and the [public demo](https://angular-material-starter.vercel.app/) expose three
 native selection controls on the single Projects page. Use them to compare
 layouts and appearances on exactly the same reference data and working
-controls. Selection is temporary and independent: switching application
-layout does not reset appearance or project edits. The Essential **preview**
+controls. Preset, Appearance and Theme (System/Light/Dark) are independent.
+The default preview restores the three validated choices synchronously during
+Angular initialization using `BrowserStorage` and a single namespaced
+localStorage record. Native cross-tab storage events synchronize preferences.
+Storage restrictions or malformed settings fall back safely; no identity,
+auth token or project data is persisted. System follows OS preferences;
+manual Light/Dark sets only the root `data-theme` attribute, preserving
+high contrast, reduced motion and overlay inheritance. Named preset entries
+do not register the preview preferences or selector. Switching application
+layout does not reset appearance, theme or current-session project edits. The Essential **preview**
 retains the sample project controls for comparison but hides the account action; the actual
 Essential build has neither. Content preview and named build also omit the account action. The selector and demo adapter are not part of any fixed named build.
 
