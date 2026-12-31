@@ -9,12 +9,13 @@ import { MAT_PAGINATOR_DEFAULT_OPTIONS } from '@angular/material/paginator';
 import { MAT_TOOLTIP_DEFAULT_OPTIONS } from '@angular/material/tooltip';
 import { App } from './app';
 import { routes } from './app.routes';
+import { provideDesignSystem } from './core/design-system';
 
 describe('Starter shell', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [provideRouter(routes), provideDesignSystem()],
     }).compileComponents();
   });
 
@@ -43,28 +44,43 @@ describe('Starter shell', () => {
   it('persists the selected appearance and restores it on the next shell', async () => {
     const key = 'starter-theme';
     const previous = localStorage.getItem(key);
-    const previousScheme = document.documentElement.style.colorScheme;
+    const previousTheme = document.documentElement.getAttribute('data-theme');
     try {
       const fixture = TestBed.createComponent(App);
       fixture.detectChanges();
-      const buttons = fixture.nativeElement.querySelectorAll('#appearance-menu button');
-      expect(buttons).toHaveLength(3);
-      (buttons[2] as HTMLButtonElement).click();
+      const select = fixture.nativeElement.querySelector(
+        'select[aria-label="Appearance"]',
+      ) as HTMLSelectElement;
+      expect(select.options).toHaveLength(3);
+      select.value = 'dark';
+      select.dispatchEvent(new Event('change'));
       await fixture.whenStable();
       expect(localStorage.getItem(key)).toBe('dark');
-      expect(document.documentElement.style.colorScheme).toBe('dark');
+      expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
       fixture.destroy();
       const restored = TestBed.createComponent(App);
       restored.detectChanges();
-      const selected = restored.nativeElement.querySelector(
-        '#appearance-menu [aria-pressed="true"]',
-      );
-      expect(selected?.textContent).toContain('Dark');
+      const restoredSelect = restored.nativeElement.querySelector(
+        'select[aria-label="Appearance"]',
+      ) as HTMLSelectElement;
+      expect(restoredSelect.value).toBe('dark');
+      restoredSelect.value = 'system';
+      restoredSelect.dispatchEvent(new Event('change'));
+      await restored.whenStable();
+      expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
     } finally {
       if (previous === null) localStorage.removeItem(key);
       else localStorage.setItem(key, previous);
-      document.documentElement.style.colorScheme = previousScheme;
+      if (previousTheme === null) document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', previousTheme);
     }
+  });
+
+  it('registers the global form field policy at the application injector', () => {
+    expect(TestBed.inject(MAT_FORM_FIELD_DEFAULT_OPTIONS)).toEqual({
+      appearance: 'outline',
+      subscriptSizing: 'dynamic',
+    });
   });
 
   it('uses the shared form and date defaults on the lazy forms route', async () => {

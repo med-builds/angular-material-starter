@@ -20,14 +20,7 @@ import {
   MatStartDate,
   MatEndDate,
 } from '@angular/material/datepicker';
-import {
-  MAT_FORM_FIELD_DEFAULT_OPTIONS,
-  MatFormField,
-  MatLabel,
-  MatHint,
-  MatError,
-  MatSuffix,
-} from '@angular/material/form-field';
+import { MatFormField, MatLabel, MatHint, MatError, MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatRadioGroup, MatRadioButton } from '@angular/material/radio';
@@ -40,16 +33,11 @@ import {
   MatTimepickerInput,
   MatTimepickerToggle,
 } from '@angular/material/timepicker';
-import { formFieldDefaults } from '../../core/design-system';
 import { snackbarProviders } from '../../core/snackbar-defaults';
 
 @Component({
   selector: 'app-forms',
-  providers: [
-    ...provideNativeDateAdapter(),
-    { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: formFieldDefaults },
-    ...snackbarProviders,
-  ],
+  providers: [...provideNativeDateAdapter(), ...snackbarProviders],
   imports: [
     FormsModule,
     ReactiveFormsModule,

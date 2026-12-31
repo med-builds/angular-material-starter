@@ -1,7 +1,7 @@
 <div class="space-y-6">
   <header class="space-y-1">
-    <h1 class="mat-font-headline-lg">Actions</h1>
-    <p class="mat-font-body-lg text-on-surface-variant">
+    <h1 class="type-headline-md medium:type-headline-lg">Actions</h1>
+    <p class="type-body-lg text-on-surface-variant">
       Use emphasis, shape and feedback to make the next action obvious.
     </p>
   </header>
@@ -11,8 +11,8 @@
     aria-labelledby="button-title"
   >
     <div>
-      <h2 class="mat-font-title-lg" id="button-title">Buttons</h2>
-      <p class="mat-font-body-md text-on-surface-variant">
+      <h2 class="type-title-lg" id="button-title">Buttons</h2>
+      <p class="type-body-md text-on-surface-variant">
         Five Material appearances, semantic variants and a disabled state.
       </p>
     </div>
@@ -36,14 +36,14 @@
       </button>
       <button matButton="filled" disabled>Disabled</button>
     </div>
-    <div class="rounded-lg bg-surface-container p-3 mat-font-body-md" role="status">
+    <div class="rounded-lg bg-surface-container p-3 type-body-md" role="status">
       Last action: {{ lastAction() }}
     </div>
   </section>
 
   <div class="grid gap-4 large:grid-cols-2">
     <section class="space-y-4 rounded-xl bg-surface-container p-5" aria-labelledby="fab-title">
-      <h2 class="mat-font-title-lg" id="fab-title">Floating actions</h2>
+      <h2 class="type-title-lg" id="fab-title">Floating actions</h2>
       <div class="flex flex-wrap items-center gap-4">
         <button matFab aria-label="Add example" (click)="perform('Item added')">
           <mat-icon>add</mat-icon>
@@ -57,7 +57,7 @@
       </div>
     </section>
     <section class="space-y-4 rounded-xl bg-surface-container p-5" aria-labelledby="icon-title">
-      <h2 class="mat-font-title-lg" id="icon-title">Icon buttons & badges</h2>
+      <h2 class="type-title-lg" id="icon-title">Icon buttons & badges</h2>
       <div class="flex flex-wrap items-center gap-2">
         <span
           class="inline-flex"
@@ -94,7 +94,7 @@
           </button>
         </mat-menu>
       </div>
-      <p class="mat-font-body-md text-on-surface-variant">{{ count() }} unread notifications</p>
+      <p class="type-body-md text-on-surface-variant">{{ count() }} unread notifications</p>
     </section>
   </div>
 
@@ -102,7 +102,7 @@
     class="space-y-4 rounded-xl bg-surface-container-low p-5"
     aria-labelledby="selection-title"
   >
-    <h2 class="mat-font-title-lg" id="selection-title">Selection</h2>
+    <h2 class="type-title-lg" id="selection-title">Selection</h2>
     <mat-button-toggle-group
       [value]="selectedView()"
       (change)="selectedView.set($event.value)"
@@ -120,7 +120,7 @@
         <mat-chip-option [value]="category">{{ category }}</mat-chip-option>
       }
     </mat-chip-listbox>
-    <p class="mat-font-body-md text-on-surface-variant" role="status">
+    <p class="type-body-md text-on-surface-variant" role="status">
       {{ selectedView() }} view · {{ selectedCategory() }}
     </p>
   </section>

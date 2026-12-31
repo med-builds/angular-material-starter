@@ -1,7 +1,7 @@
 <div class="space-y-6">
   <header class="space-y-1">
-    <h1 class="mat-font-headline-lg">Feedback & overlays</h1>
-    <p class="mat-font-body-lg text-on-surface-variant">
+    <h1 class="type-headline-md medium:type-headline-lg">Feedback & overlays</h1>
+    <p class="type-body-lg text-on-surface-variant">
       Communicate state clearly with native focus management, confirmation and progress.
     </p>
   </header>
@@ -10,7 +10,7 @@
     class="space-y-4 rounded-xl bg-surface-container-low p-5 medium:p-6"
     aria-labelledby="overlay-title"
   >
-    <h2 class="mat-font-title-lg" id="overlay-title">Overlays</h2>
+    <h2 class="type-title-lg" id="overlay-title">Overlays</h2>
     <div class="flex flex-wrap gap-3">
       <button matButton="filled" (click)="openDialog()">
         <mat-icon>open_in_new</mat-icon> Open dialog
@@ -25,13 +25,13 @@
         <mat-icon>info</mat-icon>
       </button>
     </div>
-    <div class="rounded-lg bg-surface-container p-3 mat-font-body-md" role="status">
+    <div class="rounded-lg bg-surface-container p-3 type-body-md" role="status">
       {{ result() }}
     </div>
   </section>
 
   <section class="space-y-4 rounded-xl bg-surface-container p-5" aria-labelledby="progress-title">
-    <h2 class="mat-font-title-lg" id="progress-title">Progress</h2>
+    <h2 class="type-title-lg" id="progress-title">Progress</h2>
     <div class="flex flex-col gap-4 medium:flex-row medium:items-center">
       <div class="relative grid size-24 shrink-0 place-items-center">
         <mat-progress-spinner
@@ -41,7 +41,7 @@
           aria-label="Example circular progress"
         />
         @if (!loading()) {
-          <span class="absolute mat-font-title-sm">{{ progress() }}%</span>
+          <span class="absolute type-title-sm">{{ progress() }}%</span>
         }
       </div>
       <div class="min-w-0 flex-1 space-y-3">
@@ -67,21 +67,21 @@
   </section>
 
   <section class="space-y-3" aria-labelledby="states-title">
-    <h2 class="mat-font-title-lg" id="states-title">Status messages</h2>
+    <h2 class="type-title-lg" id="states-title">Status messages</h2>
     <div
       class="flex items-center gap-3 rounded-lg bg-tertiary-container p-4 text-on-tertiary-container"
     >
       <mat-icon>check_circle</mat-icon>
       <div class="min-w-0">
-        <p class="mat-font-title-sm">Complete</p>
-        <p class="mat-font-body-md">The action was completed successfully.</p>
+        <p class="type-title-sm">Complete</p>
+        <p class="type-body-md">The action was completed successfully.</p>
       </div>
     </div>
     <div class="flex items-center gap-3 rounded-lg bg-error-container p-4 text-on-error-container">
       <mat-icon>error</mat-icon>
       <div class="min-w-0">
-        <p class="mat-font-title-sm">Needs attention</p>
-        <p class="mat-font-body-md">Review the highlighted field and try again.</p>
+        <p class="type-title-sm">Needs attention</p>
+        <p class="type-body-md">Review the highlighted field and try again.</p>
       </div>
     </div>
   </section>

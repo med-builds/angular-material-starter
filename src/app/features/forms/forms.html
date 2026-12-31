@@ -1,7 +1,7 @@
 <div class="space-y-6">
   <header class="space-y-1">
-    <h1 class="mat-font-headline-lg">Forms</h1>
-    <p class="mat-font-body-lg text-on-surface-variant">
+    <h1 class="type-headline-md medium:type-headline-lg">Forms</h1>
+    <p class="type-body-lg text-on-surface-variant">
       Native Material field behavior, accessible labels and real validation. Examples stay in this
       browser.
     </p>
@@ -10,7 +10,7 @@
     class="space-y-4 rounded-xl bg-surface-container-low p-5 medium:p-6"
     aria-labelledby="field-title"
   >
-    <h2 class="mat-font-title-lg" id="field-title">Text fields & choices</h2>
+    <h2 class="type-title-lg" id="field-title">Text fields & choices</h2>
     <div class="grid min-w-0 gap-4 medium:grid-cols-2">
       <mat-form-field>
         <mat-label>Project name</mat-label>
@@ -86,7 +86,7 @@
   </section>
 
   <section class="space-y-4 rounded-xl bg-surface-container p-5" aria-labelledby="date-title">
-    <h2 class="mat-font-title-lg" id="date-title">Date & time</h2>
+    <h2 class="type-title-lg" id="date-title">Date & time</h2>
     <div class="grid min-w-0 gap-4 medium:grid-cols-2">
       <mat-form-field>
         <mat-label>Start date</mat-label>
@@ -136,12 +136,12 @@
     class="space-y-4 rounded-xl bg-surface-container-low p-5"
     aria-labelledby="controls-title"
   >
-    <h2 class="mat-font-title-lg" id="controls-title">Selection controls</h2>
+    <h2 class="type-title-lg" id="controls-title">Selection controls</h2>
     <mat-slide-toggle [checked]="notifications()" (change)="notifications.set($event.checked)"
       >Enable notifications</mat-slide-toggle
     >
     <fieldset class="space-y-2">
-      <legend class="mat-font-title-sm">Frequency</legend>
+      <legend class="type-title-sm">Frequency</legend>
       <mat-radio-group
         class="flex flex-wrap gap-2"
         aria-label="Notification frequency"
@@ -154,7 +154,7 @@
       </mat-radio-group>
     </fieldset>
     <div>
-      <span class="mat-font-title-sm">Volume · {{ volume() }}%</span>
+      <span class="type-title-sm">Volume · {{ volume() }}%</span>
       <div class="flex max-w-96">
         <mat-slider min="0" max="100" step="5" discrete class="flex-1"
           ><input
@@ -173,7 +173,7 @@
         <mat-icon>check</mat-icon> Submit example
       </button>
       @if (submitted()) {
-        <span class="mat-font-body-md text-primary" role="status">Saved in this demo.</span>
+        <span class="type-body-md text-primary" role="status">Saved in this demo.</span>
       }
     </div>
   </section>

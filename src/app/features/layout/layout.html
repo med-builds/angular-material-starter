@@ -1,14 +1,14 @@
 <div class="space-y-6">
   <header class="space-y-1">
-    <h1 class="mat-font-headline-lg">Layout & navigation</h1>
-    <p class="mat-font-body-lg text-on-surface-variant">
+    <h1 class="type-headline-md medium:type-headline-lg">Layout & navigation</h1>
+    <p class="type-body-lg text-on-surface-variant">
       Group related content with tonal surfaces. Use native navigation patterns for structure and
       focus.
     </p>
   </header>
 
   <section class="space-y-3" aria-labelledby="card-title">
-    <h2 id="card-title" class="mat-font-title-lg">Cards & surfaces</h2>
+    <h2 id="card-title" class="type-title-lg">Cards & surfaces</h2>
     <div class="grid gap-3 medium:grid-cols-2 large:grid-cols-3">
       <mat-card appearance="raised">
         <mat-card-header
@@ -16,7 +16,7 @@
           ><mat-card-subtitle>28px shape</mat-card-subtitle></mat-card-header
         >
         <mat-card-content
-          ><p class="mat-font-body-md pt-3">
+          ><p class="type-body-md pt-3">
             Use elevation where content needs to stand out.
           </p></mat-card-content
         >
@@ -27,7 +27,7 @@
           ><mat-card-subtitle>16px shape</mat-card-subtitle></mat-card-header
         >
         <mat-card-content
-          ><p class="mat-font-body-md pt-3">
+          ><p class="type-body-md pt-3">
             Use a boundary to separate related information.
           </p></mat-card-content
         >
@@ -38,7 +38,7 @@
           ><mat-card-subtitle>Tonal grouping</mat-card-subtitle></mat-card-header
         >
         <mat-card-content
-          ><p class="mat-font-body-md pt-3">
+          ><p class="type-body-md pt-3">
             Use a surface color for quieter grouping.
           </p></mat-card-content
         >
@@ -47,25 +47,25 @@
   </section>
 
   <section class="space-y-3 rounded-xl bg-surface-container-low p-5" aria-labelledby="tabs-title">
-    <h2 id="tabs-title" class="mat-font-title-lg">Tabs</h2>
+    <h2 id="tabs-title" class="type-title-lg">Tabs</h2>
     <mat-tab-group>
       <mat-tab label="Overview"
         ><div class="space-y-2 p-4">
-          <h3 class="mat-font-title-md">Overview</h3>
-          <p class="mat-font-body-md">Use tabs for sibling views of the same information.</p>
+          <h3 class="type-title-md">Overview</h3>
+          <p class="type-body-md">Use tabs for sibling views of the same information.</p>
         </div></mat-tab
       >
       <mat-tab label="Activity"
-        ><div class="p-4 mat-font-body-md">Recent activity appears in this tab.</div></mat-tab
+        ><div class="p-4 type-body-md">Recent activity appears in this tab.</div></mat-tab
       >
       <mat-tab label="Details"
-        ><div class="p-4 mat-font-body-md">Related details remain one tab away.</div></mat-tab
+        ><div class="p-4 type-body-md">Related details remain one tab away.</div></mat-tab
       >
     </mat-tab-group>
   </section>
 
   <section class="space-y-3" aria-labelledby="faq-title">
-    <h2 id="faq-title" class="mat-font-title-lg">Expansion panels</h2>
+    <h2 id="faq-title" class="type-title-lg">Expansion panels</h2>
     <mat-accordion>
       <mat-expansion-panel>
         <mat-expansion-panel-header
@@ -92,21 +92,21 @@
     class="space-y-3 rounded-xl bg-surface-container-low p-5"
     aria-labelledby="stepper-title"
   >
-    <h2 id="stepper-title" class="mat-font-title-lg">Stepper</h2>
+    <h2 id="stepper-title" class="type-title-lg">Stepper</h2>
     <mat-stepper orientation="vertical" #stepper>
       <mat-step label="Choose a layout"
-        ><p class="mat-font-body-md py-2">Start with the responsive application shell.</p>
+        ><p class="type-body-md py-2">Start with the responsive application shell.</p>
         <button matButton="tonal" matStepperNext>Next: theme</button></mat-step
       >
       <mat-step label="Apply the theme"
-        ><p class="mat-font-body-md py-2">Use Material color and shape roles.</p>
+        ><p class="type-body-md py-2">Use Material color and shape roles.</p>
         <div class="flex flex-wrap gap-2">
           <button matButton="text" matStepperPrevious>Back</button
           ><button matButton="tonal" matStepperNext>Next: review</button>
         </div></mat-step
       >
       <mat-step label="Review"
-        ><p class="mat-font-body-md py-2">Check contrast, small screens and keyboard navigation.</p>
+        ><p class="type-body-md py-2">Check contrast, small screens and keyboard navigation.</p>
         <div class="flex flex-wrap gap-2">
           <button matButton="text" matStepperPrevious>Back</button
           ><button matButton="filled" (click)="completed.set(true)">Complete</button
@@ -115,24 +115,22 @@
           </button>
         </div>
         @if (completed()) {
-          <p class="mat-font-body-md text-primary pt-2" role="status">Flow completed.</p>
+          <p class="type-body-md text-primary pt-2" role="status">Flow completed.</p>
         }
       </mat-step>
     </mat-stepper>
   </section>
 
   <section class="space-y-3" aria-labelledby="grid-title">
-    <h2 id="grid-title" class="mat-font-title-lg">Grid list & dividers</h2>
+    <h2 id="grid-title" class="type-title-lg">Grid list & dividers</h2>
     <mat-grid-list cols="2" rowHeight="100px" gutterSize="8px">
       <mat-grid-tile
-        class="rounded-lg bg-secondary-container text-on-secondary-container mat-font-title-md"
+        class="rounded-lg bg-secondary-container text-on-secondary-container type-title-md"
         [colspan]="2"
         >Pinned</mat-grid-tile
       >
-      <mat-grid-tile class="rounded-lg bg-surface-container mat-font-title-md"
-        >Item A</mat-grid-tile
-      >
-      <mat-grid-tile class="rounded-lg bg-surface-container-high mat-font-title-md"
+      <mat-grid-tile class="rounded-lg bg-surface-container type-title-md">Item A</mat-grid-tile>
+      <mat-grid-tile class="rounded-lg bg-surface-container-high type-title-md"
         >Item B</mat-grid-tile
       >
     </mat-grid-list>

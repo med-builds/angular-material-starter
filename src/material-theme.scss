@@ -21,14 +21,32 @@ html {
     )
   );
 
-  @include mat.system-classes();
   @include mat.strong-focus-indicators();
-}
 
-@media (prefers-contrast: more) {
-  html {
+  &[data-theme='light'] {
+    color-scheme: light;
+  }
+
+  &[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  @media (prefers-contrast: more) {
     @include brand.high-contrast-overrides(color-scheme);
   }
+
+  @include mat.sidenav-overrides(
+    (
+      container-width: 16rem,
+    )
+  );
+
+  @include mat.card-overrides(
+    (
+      elevated-container-shape: var(--mat-sys-corner-extra-large),
+      outlined-container-shape: var(--mat-sys-corner-large),
+    )
+  );
 }
 
 .btn-destructive {
@@ -49,21 +67,6 @@ html {
       filled-label-text-color: var(--mat-sys-on-tertiary),
       tonal-container-color: var(--mat-sys-tertiary-container),
       tonal-label-text-color: var(--mat-sys-on-tertiary-container),
-    )
-  );
-}
-
-:root {
-  @include mat.sidenav-overrides(
-    (
-      container-width: 256px,
-    )
-  );
-
-  @include mat.card-overrides(
-    (
-      elevated-container-shape: var(--mat-sys-corner-extra-large),
-      outlined-container-shape: var(--mat-sys-corner-large),
     )
   );
 }

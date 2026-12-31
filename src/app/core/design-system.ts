@@ -1,16 +1,15 @@
+import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
 import type { MatDialogConfig } from '@angular/material/dialog';
-import type { MatFormFieldDefaultOptions } from '@angular/material/form-field';
+import {
+  MAT_FORM_FIELD_DEFAULT_OPTIONS,
+  type MatFormFieldDefaultOptions,
+} from '@angular/material/form-field';
 import type { MatPaginatorDefaultOptions } from '@angular/material/paginator';
 import type { MatSnackBarConfig } from '@angular/material/snack-bar';
 import type { MatTooltipDefaultOptions } from '@angular/material/tooltip';
 
-// Shared settings are type-only here. Each lazy feature opts into the native
-// Material providers it uses, without loading unrelated UI libraries at startup.
-export const formFieldDefaults = {
-  appearance: 'outline',
-  subscriptSizing: 'dynamic',
-} satisfies MatFormFieldDefaultOptions;
-
+// Shared Material settings are defined once. Form fields inherit the root
+// defaults; feature-specific date, dialog, paginator and overlay providers stay lazy.
 export const dialogDefaults = {
   maxWidth: 'min(560px, calc(100vw - 32px))',
 } satisfies Partial<MatDialogConfig>;
@@ -31,3 +30,15 @@ export const tooltipDefaults = {
 export const snackbarDefaults = {
   duration: 5000,
 } satisfies Partial<MatSnackBarConfig>;
+
+export function provideDesignSystem(): EnvironmentProviders {
+  return makeEnvironmentProviders([
+    {
+      provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
+      useValue: {
+        appearance: 'outline',
+        subscriptSizing: 'dynamic',
+      } satisfies MatFormFieldDefaultOptions,
+    },
+  ]);
+}

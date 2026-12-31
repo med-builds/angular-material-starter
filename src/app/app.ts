@@ -2,7 +2,7 @@ import { DOCUMENT } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatSidenav, MatSidenavContainer, MatSidenavContent } from '@angular/material/sidenav';
 import { MatToolbar } from '@angular/material/toolbar';
@@ -16,7 +16,6 @@ type ThemeMode = 'system' | 'light' | 'dark';
   imports: [
     MatIconButton,
     MatIcon,
-    MatButton,
     MatSidenav,
     MatSidenavContainer,
     MatSidenavContent,
@@ -31,7 +30,7 @@ export class App {
   private readonly document = inject(DOCUMENT);
   protected readonly expanded = toSignal(
     inject(BreakpointObserver)
-      .observe('(min-width: 840px)')
+      .observe('(min-width: 52.5rem)')
       .pipe(map((result) => result.matches)),
     { initialValue: false },
   );
@@ -46,9 +45,9 @@ export class App {
     { label: 'Feedback & overlays', icon: 'notifications', path: '/feedback' },
   ] as const;
   protected readonly themes = [
-    { value: 'system', label: 'System', icon: 'brightness_auto' },
-    { value: 'light', label: 'Light', icon: 'light_mode' },
-    { value: 'dark', label: 'Dark', icon: 'dark_mode' },
+    { value: 'system', label: 'System' },
+    { value: 'light', label: 'Light' },
+    { value: 'dark', label: 'Dark' },
   ] as const;
 
   constructor() {
@@ -65,9 +64,14 @@ export class App {
     content.focus({ preventScroll: true });
   }
 
-  protected setTheme(mode: ThemeMode): void {
+  protected setTheme(mode: string): void {
+    if (mode !== 'system' && mode !== 'light' && mode !== 'dark') return;
     this.theme.set(mode);
-    this.document.documentElement.style.colorScheme = mode === 'system' ? 'light dark' : mode;
+    if (mode === 'system') {
+      this.document.documentElement.removeAttribute('data-theme');
+    } else {
+      this.document.documentElement.setAttribute('data-theme', mode);
+    }
     try {
       this.document.defaultView?.localStorage.setItem('starter-theme', mode);
     } catch {
