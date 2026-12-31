@@ -11,7 +11,7 @@ import { starterPresets } from '../../core/presets/starter-preset';
     @defer (on immediate) {
       <section
         aria-label="Starter preview"
-        class="grid min-w-0 gap-3 medium:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] design-density"
+        class="grid min-w-0 gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] design-density"
       >
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
           <mat-label>Preset</mat-label>
@@ -28,33 +28,38 @@ import { starterPresets } from '../../core/presets/starter-preset';
             }
           </select>
         </mat-form-field>
-        <div class="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3">
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
-            <mat-label>Appearance</mat-label>
-            <select matNativeControl #style (change)="preferences.setAppearance(style.value)">
-              <option value="standard" [selected]="preferences.appearance() === 'standard'">
-                Standard
-              </option>
-              <option value="expressive" [selected]="preferences.appearance() === 'expressive'">
-                Expressive
-              </option>
-              <option value="compact" [selected]="preferences.appearance() === 'compact'">
-                Compact
-              </option>
-            </select>
-          </mat-form-field>
-          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
-            <mat-label>Theme</mat-label>
-            <select matNativeControl #theme (change)="preferences.setTheme(theme.value)">
-              <option value="system" [selected]="preferences.theme() === 'system'">System</option>
-              <option value="light" [selected]="preferences.theme() === 'light'">Light</option>
-              <option value="dark" [selected]="preferences.theme() === 'dark'">Dark</option>
-            </select>
-          </mat-form-field>
-        </div>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+          <mat-label>Appearance</mat-label>
+          <select matNativeControl #style (change)="preferences.setAppearance(style.value)">
+            <option value="standard" [selected]="preferences.appearance() === 'standard'">
+              Standard
+            </option>
+            <option value="expressive" [selected]="preferences.appearance() === 'expressive'">
+              Expressive
+            </option>
+            <option value="compact" [selected]="preferences.appearance() === 'compact'">
+              Compact
+            </option>
+          </select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+          <mat-label>Theme</mat-label>
+          <select matNativeControl #theme (change)="preferences.setTheme(theme.value)">
+            <option value="system" [selected]="preferences.theme() === 'system'">System</option>
+            <option value="light" [selected]="preferences.theme() === 'light'">Light</option>
+            <option value="dark" [selected]="preferences.theme() === 'dark'">Dark</option>
+          </select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
+          <mat-label>Energy</mat-label>
+          <select matNativeControl #energy (change)="preferences.setEnergy(energy.value)">
+            <option value="off" [selected]="!preferences.energy()">Off</option>
+            <option value="on" [selected]="preferences.energy()">On</option>
+          </select>
+        </mat-form-field>
       </section>
     } @placeholder {
-      <div aria-hidden="true" class="h-31 max-[22.5rem]:h-48 medium:h-14"></div>
+      <div aria-hidden="true" class="h-31 max-[22.5rem]:h-64 expanded:h-14"></div>
     }
   `,
 })

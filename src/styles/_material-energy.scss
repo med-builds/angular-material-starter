@@ -1,0 +1,72 @@
+// Application-owned adaptations of Google's energy metaphor, not native M3 tokens.
+// Keep hue shifts anchored to each profile's generated Material roles.
+@mixin theme() {
+  &[data-energy='on'] {
+    --app-energy-start: var(--mat-sys-primary);
+    --app-energy-end: color-mix(
+      in oklch shorter hue,
+      var(--mat-sys-primary) 70%,
+      var(--mat-sys-tertiary)
+    );
+
+    &[data-preset='essential'] {
+      --app-energy-end: color-mix(
+        in oklch shorter hue,
+        var(--mat-sys-primary) 80%,
+        var(--mat-sys-secondary)
+      );
+    }
+
+    &[data-preset='business'] {
+      --app-energy-end: color-mix(
+        in oklch shorter hue,
+        var(--mat-sys-primary) 45%,
+        var(--mat-sys-tertiary)
+      );
+    }
+
+    &[data-preset='content'] {
+      --app-energy-end: color-mix(
+        in oklch shorter hue,
+        var(--mat-sys-primary) 55%,
+        var(--mat-sys-secondary)
+      );
+    }
+
+    // One quiet focal area for actual measured progress. Keep the Material
+    // foreground, track and indicator contrast intact.
+    .design-energy-meter[data-has-progress='true'] {
+      background-image: linear-gradient(
+        115deg,
+        color-mix(in oklch, var(--app-energy-start) 9%, transparent),
+        color-mix(in oklch, var(--app-energy-end) 6%, transparent)
+      );
+      border-radius: var(--mat-sys-corner-large);
+    }
+
+    &:not([data-preset='product']) .design-energy-meter[data-has-progress='true'] {
+      padding: 0.75rem;
+    }
+
+    // A real in-flight operation is the only trigger for the activity rail.
+    // The accessible native progress control and live message remain authoritative.
+    .design-energy-activity[aria-busy='true'] {
+      background-image: linear-gradient(90deg, var(--app-energy-start), var(--app-energy-end));
+      background-position: bottom;
+      background-size: 100% 0.1875rem;
+      background-repeat: no-repeat;
+      padding-bottom: 0.5rem;
+    }
+
+    // No luminous accents where system contrast or forced colors take priority.
+    @media (prefers-contrast: more), (forced-colors: active) {
+      .design-energy-meter[data-has-progress='true'],
+      .design-energy-activity[aria-busy='true'] {
+        background-image: none;
+      }
+    }
+
+    // Reduced motion retains the static rail and live status; the layer
+    // introduces no animation or infinite decorative motion.
+  }
+}

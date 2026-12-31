@@ -81,7 +81,8 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
             }
           </div>
           <div
-            class="space-y-2 medium:min-w-48 design-tonal-progress product:rounded-xl product:bg-tertiary-container product:p-4 product:text-on-tertiary-container product:medium:p-6"
+            [attr.data-has-progress]="completedProjects() > 0"
+            class="space-y-2 medium:min-w-48 design-energy-meter design-tonal-progress product:rounded-xl product:bg-tertiary-container product:p-4 product:text-on-tertiary-container product:medium:p-6"
           >
             <p class="type-label-lg">Projects completed</p>
             <p class="type-title-lg product:type-display-sm-emphasized">

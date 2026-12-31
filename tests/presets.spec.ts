@@ -433,3 +433,78 @@ test('preview selectors work when storage is blocked and do not persist auth sta
   expect(errors).toEqual([]);
   expect(calls).toEqual([]);
 });
+
+test('energy is opt-in, preset-aware, independently persistent and contrast-safe', async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto(demo);
+  const energy = page.getByRole('combobox', { name: 'Energy' });
+  const preset = page.getByRole('combobox', { name: 'Application preset' });
+  const meter = page.locator('.design-energy-meter');
+  const root = page.locator('html');
+  await expect(energy).toHaveValue('off');
+  await expect(meter).toHaveCSS('background-image', 'none');
+  await energy.selectOption('on');
+  await expect(root).toHaveAttribute('data-energy', 'on');
+  const gradients = new Set<string>();
+  for (const id of ['essential', 'business', 'product', 'content']) {
+    await preset.selectOption(id);
+    await expect(meter).toHaveCSS('background-image', /linear-gradient/);
+    gradients.add(await meter.evaluate((el) => getComputedStyle(el).backgroundImage));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  }
+  expect(gradients.size).toBe(4);
+  await page.reload();
+  await expect(energy).toHaveValue('on');
+  await expect(preset).toHaveValue('content');
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await expect(other.getByRole('combobox', { name: 'Energy' })).toHaveValue('on');
+  await page.emulateMedia({ contrast: 'more' });
+  await expect(meter).toHaveCSS('background-image', 'none');
+  await page.emulateMedia({ contrast: 'no-preference', forcedColors: 'active' });
+  await expect(meter).toHaveCSS('background-image', 'none');
+  await energy.selectOption('off');
+  await expect(other.getByRole('combobox', { name: 'Energy' })).toHaveValue('off');
+  await other.close();
+});
+
+test('energy activity appears only during a real authentication request and clears on failure', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto(demo);
+  await page.getByRole('combobox', { name: 'Energy' }).selectOption('on');
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+  const form = page.getByRole('form');
+  await expect(form).toHaveAttribute('aria-busy', 'false');
+  await expect(form).toHaveCSS('background-image', 'none');
+  await page.getByRole('button', { name: 'Use demo account' }).click();
+  let release!: () => void;
+  const wait = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/api/auth/login', async (route) => {
+    await wait;
+    await route.fulfill({ status: 401, contentType: 'application/json', body: '{}' });
+  });
+  try {
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(form).toHaveAttribute('aria-busy', 'true');
+    await expect(form).toHaveCSS('background-image', /linear-gradient/);
+    await expect(page.getByText('Submitting.', { exact: true })).toBeVisible();
+    await expect(form.getByRole('button', { name: 'Sign in', exact: true })).toBeDisabled();
+    await page.emulateMedia({ contrast: 'more' });
+    await expect(form).toHaveCSS('background-image', 'none');
+    await page.emulateMedia({ contrast: 'no-preference' });
+    await expect(form).toHaveCSS('background-image', /linear-gradient/);
+  } finally {
+    release();
+  }
+  await expect(form).toHaveAttribute('aria-busy', 'false');
+  await expect(form).toHaveCSS('background-image', 'none');
+  await expect(page.getByText('Submitting.', { exact: true })).toHaveCount(0);
+  await expect(form.getByRole('alert')).toBeVisible();
+});

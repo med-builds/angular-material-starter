@@ -6,6 +6,7 @@ import {
   ColorScheme,
   applyAppearance,
   applyColorScheme,
+  applyEnergy,
 } from '../design-system/appearance';
 import {
   STARTER_PRESET,
@@ -20,9 +21,15 @@ interface Preferences {
   preset: StarterPreset;
   appearance: Appearance;
   theme: ColorScheme;
+  energy: boolean;
 }
 
-const defaults: Preferences = { preset: 'product', appearance: 'expressive', theme: 'system' };
+const defaults: Preferences = {
+  preset: 'product',
+  appearance: 'expressive',
+  theme: 'system',
+  energy: false,
+};
 
 function parsePreferences(raw: string | null): Preferences {
   if (!raw) return { ...defaults };
@@ -41,6 +48,7 @@ function parsePreferences(raw: string | null): Preferences {
           ? appearance
           : defaults.appearance,
       theme: theme === 'light' || theme === 'dark' || theme === 'system' ? theme : defaults.theme,
+      energy: data['energy'] === true,
     };
   } catch {
     return { ...defaults };
@@ -56,9 +64,12 @@ export class PreviewPreferences {
   private readonly selectedAppearance = signal<Appearance>(defaults.appearance);
   private readonly selectedTheme = signal<ColorScheme>(defaults.theme);
 
+  private readonly selectedEnergy = signal(defaults.energy);
+
   readonly preset = this.selectedPreset.asReadonly();
   readonly appearance = this.selectedAppearance.asReadonly();
   readonly theme = this.selectedTheme.asReadonly();
+  readonly energy = this.selectedEnergy.asReadonly();
 
   constructor() {
     this.restore(this.storage.get(PREVIEW_PREFERENCES_KEY));
@@ -91,6 +102,13 @@ export class PreviewPreferences {
     this.persist();
   }
 
+  setEnergy(value: string): void {
+    if (value !== 'on' && value !== 'off') return;
+    this.selectedEnergy.set(value === 'on');
+    applyEnergy(this.document, this.energy());
+    this.persist();
+  }
+
   private restore(raw: string | null): void {
     const preferences = parsePreferences(raw);
     this.selectedPreset.set(preferences.preset);
@@ -98,7 +116,9 @@ export class PreviewPreferences {
     this.selectedTheme.set(preferences.theme);
     applyStarterPreset(this.document, preferences.preset);
     applyAppearance(this.document, preferences.appearance);
+    this.selectedEnergy.set(preferences.energy);
     applyColorScheme(this.document, preferences.theme);
+    applyEnergy(this.document, preferences.energy);
   }
 
   private persist(): void {
@@ -108,6 +128,7 @@ export class PreviewPreferences {
         preset: this.preset(),
         appearance: this.appearance(),
         theme: this.theme(),
+        energy: this.energy(),
       } satisfies Preferences),
     );
   }

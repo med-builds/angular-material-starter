@@ -51,6 +51,12 @@ const samples = [
     true,
     featureCss,
   ],
+  [
+    'feature cannot redefine energy token',
+    '.feature { --app-energy-end: var(--mat-sys-error); }',
+    true,
+    featureCss,
+  ],
   ['feature cannot redefine Tailwind token', '.feature { --radius-md: 5rem; }', true, featureCss],
   [
     'Tailwind aliases cannot hardcode visual values',

@@ -140,11 +140,11 @@ consumes them. No new runtime dependency or alternate theme engine.
 
 ## Preview
 
-Both `npm start` (the default starter) and the [public demo](https://angular-material-starter.vercel.app/) expose three
+Both `npm start` (the default starter) and the [public demo](https://angular-material-starter.vercel.app/) expose four
 native selection controls on the single Projects page. Use them to compare
 layouts and appearances on exactly the same reference data and working
-controls. Preset, Appearance and Theme (System/Light/Dark) are independent.
-The default preview restores the three validated choices synchronously during
+controls. Preset, Appearance, Theme (System/Light/Dark) and Energy are independent.
+The default preview restores the four validated choices synchronously during
 Angular initialization using `BrowserStorage` and a single namespaced
 localStorage record. Native cross-tab storage events synchronize preferences.
 Storage restrictions or malformed settings fall back safely; no identity,
@@ -152,7 +152,7 @@ auth token or project data is persisted. System follows OS preferences;
 manual Light/Dark sets only the root `data-theme` attribute, preserving
 high contrast, reduced motion and overlay inheritance. Named preset entries
 do not register the preview preferences or selector. Switching application
-layout does not reset appearance, theme or current-session project edits. The Essential **preview**
+layout does not reset appearance, theme, energy or current-session project edits. The Essential **preview**
 retains the sample project controls for comparison but hides the account action; the actual
 Essential build has neither. Content preview and named build also omit the account action. The selector and demo adapter are not part of any fixed named build.
 
@@ -163,3 +163,34 @@ Essential build has neither. Content preview and named build also omit the accou
 [Material adaptive layouts](https://m3.material.io/foundations/layout/canonical-layouts) ·
 [Material public theming API](https://github.com/angular/components/blob/main/guides/theming.md) ·
 [Tailwind theme variables](https://tailwindcss.com/docs/theme).
+
+## Optional AI-era energy layer
+
+[Google's AI-era brand research](https://design.google/library/google-ai-era-visual-identity)
+uses luminous color and motion to communicate meaningful assistance. This starter
+adapts that principle rather than cloning Gemini or implying AI functionality.
+
+Energy is independent of the four presets, Expressive, and System/Light/Dark.
+It is off by default. Select **Energy → On** in the preview; the choice persists
+with the other preview preferences. In a fixed app, set `data-energy="on"` on
+`html` or call `applyEnergy(document, true)` during configuration.
+
+The only owner of energy tokens is `src/styles/_material-energy.scss`.
+Preset-specific hue shifts derive from the generated Material role colors.
+Use `design-energy-meter` with `data-has-progress="true"` for actual measured
+progress and `design-energy-activity` with `aria-busy="true"` for a real
+operation in flight. Both work without the energy layer: Material progress,
+live status text, errors, focus and native controls remain authoritative.
+High contrast and forced colors remove the gradient; no new animation runs
+in reduced motion or otherwise. Never use an energy activity cue for idle or
+fake AI states.
+
+To remove the layer, remove its Sass import and mixin from
+`src/material-theme.scss`; the optional attributes/classes become inert.
+For a fixed app that needs no preview selector, no additional service or SDK
+is required. Preserve the existing Roboto Variable foundation: Google Sans
+Flex's full multi-axis Latin WOFF2 is about 1 MB, and its standard multi-axis
+Latin file is about 665 KB, compared with about 47 KB for the current Latin
+Roboto variable font. Weight-only Google Sans Flex is about 51 KB but does
+not supply the full optical/shape flexibility. Evaluate typography separately
+for a specific app before adding a second font.

@@ -15,3 +15,9 @@ export function applyColorScheme(document: Document, scheme: ColorScheme): void 
   if (scheme === 'system') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', scheme);
 }
+
+/** Optional visual treatment; never changes the meaning of an interaction. */
+export function applyEnergy(document: Document, enabled: boolean): void {
+  if (enabled) document.documentElement.setAttribute('data-energy', 'on');
+  else document.documentElement.removeAttribute('data-energy');
+}

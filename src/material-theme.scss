@@ -2,6 +2,7 @@
 @use './theme-colors' as brand;
 @use './styles/material-expressive' as expressive;
 @use './styles/material-presets' as presets;
+@use './styles/material-energy' as energy;
 
 @layer theme, base, material, components, utilities;
 
@@ -37,6 +38,7 @@
     @include presets.theme();
     // Optional Expressive shape/motion additions sit above the profile defaults.
     @include expressive.theme();
+    @include energy.theme();
   }
 
   // Compact is a separate appearance choice; only desktop pointer workflows

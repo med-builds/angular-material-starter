@@ -67,7 +67,12 @@
   <div
     class="min-w-0 product:expanded:flex product:expanded:flex-col product:expanded:justify-center product:expanded:py-8 product:expanded:px-4 product:large:px-12"
   >
-    <p role="status" aria-atomic="true" class="sr-only">
+    <p
+      role="status"
+      aria-atomic="true"
+      [class.sr-only]="!busy() && auth.state().kind !== 'loading'"
+      class="type-body-sm text-on-surface-variant"
+    >
       {{
         authForm().submitting()
           ? 'Submitting.'
@@ -85,7 +90,7 @@
       aria-labelledby="auth-heading"
       [attr.aria-describedby]="sampleAccount ? 'sample-notice' : null"
       [attr.aria-busy]="busy()"
-      class="flex flex-col gap-3"
+      class="flex flex-col gap-3 design-energy-activity"
     >
       <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Email address</mat-label>
