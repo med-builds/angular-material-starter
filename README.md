@@ -29,10 +29,9 @@ when the app needs one.
 
 ## Start a new application from this starter
 
-For one-click reuse, enable **Template repository** in the repository's GitHub
-Settings → General, then choose **Use this template** when creating a new
-repository. The template can remain private. Alternatively clone/copy the
-source into a new repository. Choose your project name and brand palette,
+This is a public GitHub template. Choose **Use this template** to create a
+new public or private repository. Alternatively clone/copy the source into
+a new repository. Choose your project name and brand palette,
 keep the architecture and design-system boundaries, and replace the Home
 sample with the first real feature. Run `npm ci` and `npm run check` before
 starting feature work. See [GitHub's template repository guide](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository).
@@ -44,6 +43,10 @@ src/
 ├── _theme-colors.scss
 ├── material-theme.scss
 ├── styles.css
+├── styles/
+│   ├── material-tokens.css
+│   ├── _material-expressive.scss
+│   └── expressive.css
 └── app/
     ├── app.ts
     ├── app.config.ts
@@ -91,12 +94,13 @@ The generated palette is excluded from formatting and never hand-edited.
 
 ## Design system
 
-| Concern              | Single source of truth                                     |
-| -------------------- | ---------------------------------------------------------- |
-| Runtime and build    | Angular CLI (standalone, zoneless, default OnPush, Vitest) |
-| Tokens and controls  | `src/material-theme.scss` and generated palettes           |
-| Layout and utilities | `src/styles.css`, mapped to Material system tokens         |
-| Material defaults    | `src/app/core/design-system.ts`                            |
+| Concern                    | Single source of truth                                         |
+| -------------------------- | -------------------------------------------------------------- |
+| Runtime and build          | Angular CLI (standalone, zoneless, default OnPush, Vitest)     |
+| Tokens and controls        | `src/material-theme.scss` and generated palettes               |
+| Layout and utilities       | `src/styles/material-tokens.css`, imported by `src/styles.css` |
+| Optional Expressive tokens | `src/styles/_material-expressive.scss` and `expressive.css`    |
+| Material defaults          | `src/app/core/design-system.ts`                                |
 
 The separate Sass and plain CSS entries never import each other. Tailwind's
 built-in color, radius, shadow, text-size and breakpoint scales are cleared.
@@ -112,25 +116,38 @@ Combined browser requirements: Chrome/Edge 123+, Safari 17.5+ and Firefox 128+
 No Tailwind config file, legacy animations package, alternate component library,
 or manual theme manager.
 
-## Material 3 and Expressive
+## Optional Material 3 Expressive
 
 Angular Material 22.3.6 supports M3, but not a native M3 Expressive component
-library. The starter applies Expressive discipline only through tokens and
-built-in Material components:
+library. The starter adds a small opt-in token layer over stock Material.
+The default is Expressive; choose the design in `src/index.html`:
 
-- Use M3 color and container roles for emphasis.
-- Use the M3 typography scale and `type-headline-md-emphasized` (weight 500)
-  where emphasis is warranted.
-- Use the existing M3 corner scale; the explicit Expressive steps are
-  `--radius-lg-increased` (20px), `--radius-xl-increased` (32px) and
-  `--radius-2xl` (48px) at a 16px root font. Elevated and outlined Material
-  cards use an official 20px shape override. No card is instantiated on Home.
-- Strong focus indicators use Material's official Sass mixin; motion stays
-  Material-native. No spring engine, shape morphing, decorative styling or
-  additional component library.
-- Use `mat.theme-overrides()` for system tokens and `mat.*-overrides()` for
-  component tokens. Limit emphasis to one or two elements per screen.
-  Unused Tailwind utilities are generated only when a feature uses them.
+```html
+<html lang="en" data-design="expressive"></html>
+```
+
+Remove the data attribute to use standard M3 instead. This is a CSS-only
+choice, not a new Angular service, component wrapper, or runtime dependency.
+
+- `material-theme.scss`: base palette, type, density, focus and high contrast.
+  It includes the optional Sass mixin only inside the Expressive root selector.
+- `styles/_material-expressive.scss`: app-owned shape and emphasis values and
+  official Material card overrides. Change each Expressive value here once.
+- `styles/material-tokens.css`: base M3 aliases, responsive limits, and type roles.
+- `styles/expressive.css`: Tailwind aliases for the optional tokens. They fall
+  back to ordinary M3 corners and weight when Expressive is off, so feature
+  templates work unchanged in either design.
+
+The extension provides larger corner steps (20, 32 and 48px at a 16px root
+font), an emphasized medium headline (500 weight), and 20px elevated/outlined
+card corners. Standard M3 colors, layout, typography scale, focus, contrast and
+motion are unchanged. Use container colors and one or two emphasized elements
+per screen; no decorative styling, spring engine, or custom component library.
+
+Use `mat.theme-overrides()` for system tokens and `mat.*-overrides()` for
+component tokens. To remove the Expressive implementation entirely, remove
+its Sass import and scoped mixin; the CSS aliases retain their M3 fallbacks.
+Tailwind emits only the utilities referenced by features.
 
 ## Ready-to-use Material defaults
 
@@ -178,7 +195,9 @@ For other lazy features, follow the same native-provider approach:
   unless the app requires it.
 
 Leave authentication, API endpoints, application state, translations, SSR/PWA,
-analytics, custom interceptors, hosting and CI/CD to the app that needs them.
+analytics, custom interceptors, hosting and app-specific release pipelines
+to the app that needs them. The generic quality workflow is reusable; copied
+repositories are not automatically connected to the demo deployment.
 No speculative services or feature modules belong in the common baseline.
 
 ## Recreate the baseline with official schematics
