@@ -90,19 +90,22 @@ export class AuthForm {
   protected readonly authForm = form(
     this.model,
     (schema) => {
-      required(schema.email, { message: 'Enter your email address.' });
-      email(schema.email, { message: 'Enter a valid email address.' });
-      maxLength(schema.email, 120, { message: 'Use 120 characters or fewer.' });
+      required(schema.email, { message: 'Email is required.' });
+      email(schema.email, { message: 'Enter a valid email.' });
+      maxLength(schema.email, 120, { message: 'Maximum 120 characters.' });
       if (this.sampleAccount)
         pattern(schema.email, /^[a-z0-9._+-]+@example\.test$/i, {
-          message: 'Use a sample example.test address.',
+          message: 'Use an @example.test email.',
         });
-      required(schema.password, { when: () => this.needsPassword(), message: 'Enter a password.' });
+      required(schema.password, {
+        when: () => this.needsPassword(),
+        message: 'Password is required.',
+      });
       minLength(schema.password, 8, {
         when: () => this.needsConfirmation(),
-        message: 'Use at least 8 characters.',
+        message: 'At least 8 characters.',
       });
-      maxLength(schema.password, 128, { message: 'Use 128 characters or fewer.' });
+      maxLength(schema.password, 128, { message: 'Maximum 128 characters.' });
       required(schema.confirmPassword, {
         when: () => this.needsConfirmation(),
         message: 'Confirm your password.',
@@ -112,11 +115,11 @@ export class AuthForm {
           ? { kind: 'mismatch', message: 'Passwords do not match.' }
           : null,
       );
-      required(schema.code, { when: () => this.needsCode(), message: 'Enter the code.' });
-      maxLength(schema.code, 6, { message: 'Enter the 6-digit code.' });
+      required(schema.code, { when: () => this.needsCode(), message: 'Code is required.' });
+      maxLength(schema.code, 6, { message: 'Enter 6 digits.' });
       pattern(schema.code, /^\d{6}$/, {
         when: () => this.needsCode(),
-        message: 'Enter the 6-digit code.',
+        message: 'Enter 6 digits.',
       });
     },
     {
@@ -173,7 +176,7 @@ export class AuthForm {
         case 'sign-in':
           this.auth.refresh();
           if ((await this.auth.whenSettled()).kind !== 'authenticated') {
-            this.errorMessage.set('Sign-in could not be confirmed. Please try again.');
+            this.errorMessage.set('Could not confirm sign-in. Try again.');
             return;
           }
           await this.router.navigateByUrl(

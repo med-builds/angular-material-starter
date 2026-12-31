@@ -40,18 +40,18 @@ export function authError(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     switch (error.status) {
       case 400:
-        return 'Check the details and try again.';
+        return 'Check your details.';
       case 401:
-        return 'Email or password is incorrect.';
+        return 'Incorrect email or password.';
       case 403:
-        return 'Your request could not be verified. Reload and try again.';
+        return 'Request blocked. Reload and retry.';
       case 409:
-        return 'An account already exists or this request has expired.';
+        return 'Account exists or request expired.';
       case 422:
-        return 'The code is incorrect or expired.';
+        return 'Code incorrect or expired.';
       default:
         break;
     }
   }
-  return 'Could not complete the request. Please try again.';
+  return 'Request failed. Try again.';
 }

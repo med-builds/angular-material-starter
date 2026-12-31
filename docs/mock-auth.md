@@ -15,7 +15,7 @@ npm run mock:auth       # http://localhost:8080
 npm run start:mock-auth # http://localhost:4200
 ```
 
-- **Sign in:** choose Use sample account, or enter `demo@example.test` and
+- **Sign in:** choose Use demo account, or enter `demo@example.test` and
   `sample-password`.
 - **Create account:** enter a new example.test address and a made-up password
   of eight or more characters. Verify with sample code `123456`, then sign in.

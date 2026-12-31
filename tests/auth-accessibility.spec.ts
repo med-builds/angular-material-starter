@@ -6,7 +6,21 @@ const routes = ['sign-in', 'register', 'verify-email', 'forgot-password', 'reset
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function scan(page: Page) {
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    // Scan the settled Material state, not the transient opacity of
+    // a newly displayed error or state-layer animation.
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.playState === 'running' &&
+            animation.effect?.getComputedTiming().endTime !== Infinity,
+        )
+        .map((animation) => animation.finished),
+    );
+  });
   const results = await new AxeBuilder({ page }).withTags(tags).analyze();
   expect(
     results.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((n) => n.target) })),
@@ -45,7 +59,7 @@ for (const mode of [
       }
     }
     await authPage(page, 'sign-in');
-    await page.getByRole('button', { name: 'Use sample account' }).click();
+    await page.getByRole('button', { name: 'Use demo account' }).click();
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(page.getByRole('link', { name: /My account/ })).toBeVisible();
     await page.getByRole('link', { name: /My account/ }).click();
@@ -81,9 +95,7 @@ test('keyboard navigation focuses destination heading and invalid controls; erro
       (id) =>
         id
           ?.split(' ')
-          .some((i) =>
-            document.getElementById(i)?.textContent?.includes('Enter your email address.'),
-          ),
+          .some((i) => document.getElementById(i)?.textContent?.includes('Email is required.')),
       describedBy,
     ),
   ).toBe(true);
@@ -98,7 +110,7 @@ test('keyboard navigation focuses destination heading and invalid controls; erro
   await page.keyboard.press('Space');
   await expect(password).toHaveAttribute('type', 'password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('incorrect');
+  await expect(page.getByRole('alert')).toContainText(/incorrect/i);
   await expect(password).toBeFocused();
   await page.getByRole('link', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Create account' })).toBeFocused();
@@ -118,7 +130,7 @@ test('one-time code is a pasteable single input, with sample autofill and recove
   await page.getByLabel('Email address').fill('new@example.test');
   await code.fill('000000');
   await page.getByRole('button', { name: 'Verify email' }).click();
-  await expect(page.getByRole('alert')).toContainText('incorrect');
+  await expect(page.getByRole('alert')).toContainText(/incorrect/i);
   await expect(code).toBeFocused();
   await scan(page);
 });
@@ -142,7 +154,7 @@ test('forced colors and keyboard focus remain usable, including after logout', a
   await page.setViewportSize({ width: 320, height: 667 });
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await authPage(page, 'sign-in');
-  const action = page.getByRole('button', { name: 'Use sample account' });
+  const action = page.getByRole('button', { name: 'Use demo account' });
   await action.focus();
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Email address')).toBeFocused();
@@ -188,7 +200,7 @@ test('native Material submission progress keeps the action named and prevents du
   page,
 }) => {
   await authPage(page, 'sign-in');
-  await page.getByRole('button', { name: 'Use sample account' }).click();
+  await page.getByRole('button', { name: 'Use demo account' }).click();
   let requests = 0;
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {

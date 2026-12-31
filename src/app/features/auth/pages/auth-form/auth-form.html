@@ -2,7 +2,7 @@
   class="design-touch-actions mx-auto grid max-w-sm gap-5 medium:pt-8 expanded:mt-4 expanded:max-w-none expanded:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] expanded:gap-6 expanded:pt-0 large:mt-10 large:gap-10"
 >
   <header
-    class="min-w-0 expanded:flex expanded:min-h-96 expanded:flex-col expanded:justify-between expanded:rounded-2xl expanded:bg-primary-container expanded:p-8 expanded:text-on-primary-container large:min-h-112 large:p-10"
+    class="min-w-0 expanded:flex expanded:flex-col expanded:justify-between expanded:rounded-2xl expanded:bg-primary-container expanded:p-8 expanded:text-on-primary-container large:p-10"
   >
     <div>
       <h1
@@ -13,36 +13,28 @@
       >
         {{ copy().title }}
       </h1>
-      @if (copy().description) {
-        <p
-          id="auth-description"
-          class="mt-3 type-body-md text-on-surface-variant expanded:text-on-primary-container"
-        >
-          {{ copy().description }}
-        </p>
-      }
     </div>
     <div>
       @if (sampleAccount) {
         <div
-          class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 expanded:mt-8 expanded:flex-col expanded:items-start"
+          class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 expanded:mt-6 expanded:flex-col expanded:items-start"
         >
           <p
             id="sample-notice"
             class="type-body-sm text-on-surface-variant expanded:text-on-primary-container"
           >
             @if (mode() === 'register') {
-              Use an example.test email and a made-up password.
+              Use @example.test and a fake password.
             } @else if (mode() === 'sign-in') {
-              Sample credentials only.
+              Test credentials only.
+            } @else if (mode() === 'reset-password') {
+              Use a fake password.
             } @else {
-              Sample accounts only; no email is sent.
+              No email is sent in the demo.
             }
           </p>
           @if (mode() === 'sign-in') {
-            <button matButton="tonal" type="button" (click)="fillSample()">
-              Use sample account
-            </button>
+            <button matButton="tonal" type="button" (click)="fillSample()">Use demo account</button>
           }
         </div>
       }
@@ -52,21 +44,21 @@
           role="status"
           class="mt-3 type-body-md text-on-surface expanded:text-on-primary-container"
         >
-          Email verified. You can now sign in.
+          Email verified.
         </p>
       } @else if (completed() === 'reset') {
         <p
           role="status"
           class="mt-3 type-body-md text-on-surface expanded:text-on-primary-container"
         >
-          Password reset. Sign in with your new password.
+          Password reset.
         </p>
       }
       @if (auth.state().kind === 'unavailable') {
         <div
           class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-error-container p-3 text-on-error-container"
         >
-          <p role="alert" class="type-body-md">Authentication is unavailable.</p>
+          <p role="alert" class="type-body-md">Service unavailable.</p>
           <button matButton type="button" (click)="auth.refresh()">Retry</button>
         </div>
       }
@@ -80,9 +72,9 @@
         authForm().submitting()
           ? 'Submitting.'
           : resending()
-            ? 'Requesting a new code.'
+            ? 'Requesting code.'
             : auth.state().kind === 'loading'
-              ? 'Checking session.'
+              ? 'Checking account.'
               : ''
       }}
     </p>
@@ -91,10 +83,7 @@
       [formRoot]="authForm"
       [attr.id]="'auth-' + mode()"
       aria-labelledby="auth-heading"
-      [attr.aria-describedby]="
-        (copy().description ? 'auth-description' : '') + (sampleAccount ? ' sample-notice' : '') ||
-        null
-      "
+      [attr.aria-describedby]="sampleAccount ? 'sample-notice' : null"
       [attr.aria-busy]="busy()"
       class="flex flex-col gap-3"
     >
@@ -136,7 +125,7 @@
               authForm.code().touched() && authForm.code().invalid() ? 'true' : null
             "
           />
-          <mat-hint>6-digit code</mat-hint>
+          <mat-hint>6 digits</mat-hint>
           @if (authForm.code().errors()[0]; as error) {
             <mat-error>{{ error.message }}</mat-error>
           }
@@ -159,11 +148,7 @@
         </div>
         @if (resent()) {
           <p role="status" class="type-body-sm text-on-surface-variant">
-            {{
-              sampleAccount
-                ? 'Sample code refreshed. Use 123456.'
-                : 'If eligible, a new code has been requested.'
-            }}
+            {{ sampleAccount ? 'Code refreshed.' : 'If eligible, a code was sent.' }}
           </p>
         }
       }
@@ -202,7 +187,7 @@
             {{ showPassword() ? 'Hide' : 'Show' }}
           </button>
           @if (needsConfirmation()) {
-            <mat-hint>At least 8 characters</mat-hint>
+            <mat-hint>8+ characters</mat-hint>
           }
           @if (authForm.password().errors()[0]; as error) {
             <mat-error>{{ error.message }}</mat-error>

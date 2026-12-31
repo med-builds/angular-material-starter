@@ -7,7 +7,7 @@ test('sample sign-in, guarded account, persistent session and logout use actual 
   await page.goto(origin + '/auth/account');
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await expect(page.getByText('Demo auth · no real account')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Use sample account' }).click();
+  await page.getByRole('button', { name: 'Use demo account' }).click();
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'My account' })).toBeVisible();
   await expect(page.getByText('demo@example.test')).toBeVisible();
@@ -29,13 +29,13 @@ test('registration, email verification, password recovery and repeat login', asy
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Verify email' })).toBeVisible();
   await page.getByRole('button', { name: 'Resend code' }).click();
-  await expect(page.getByText('Sample code refreshed. Use 123456.')).toBeVisible();
+  await expect(page.getByText('Code refreshed.')).toBeVisible();
   await page.getByLabel('Verification code').fill('000000');
   await page.getByRole('button', { name: 'Verify email' }).click();
-  await expect(page.getByRole('alert')).toContainText('code is incorrect');
+  await expect(page.getByRole('alert')).toContainText('Code incorrect');
   await page.getByLabel('Verification code').fill('123456');
   await page.getByRole('button', { name: 'Verify email' }).click();
-  await expect(page.getByText('Email verified. You can now sign in.')).toBeVisible();
+  await expect(page.getByText('Email verified.')).toBeVisible();
   await page.getByLabel('Password', { exact: true }).fill('sample-registration');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
@@ -49,10 +49,10 @@ test('registration, email verification, password recovery and repeat login', asy
   await page.getByLabel('New password', { exact: true }).fill('sample-new-password');
   await page.getByLabel('Confirm password').fill('sample-new-password');
   await page.getByRole('button', { name: 'Reset password' }).click();
-  await expect(page.getByText('Password reset. Sign in with your new password.')).toBeVisible();
+  await expect(page.getByText('Password reset.')).toBeVisible();
   await page.getByLabel('Password', { exact: true }).fill('sample-registration');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('incorrect');
+  await expect(page.getByRole('alert')).toContainText(/incorrect/i);
   await page.getByLabel('Password', { exact: true }).fill('sample-new-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();

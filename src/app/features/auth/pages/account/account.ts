@@ -10,7 +10,7 @@ import { AuthSession } from '../../../../core/auth/data-access/auth-session';
       class="design-touch-actions mx-auto grid max-w-sm gap-5 medium:pt-8 expanded:mt-4 expanded:max-w-none expanded:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] expanded:gap-6 expanded:pt-0 large:mt-10 large:gap-10"
     >
       <header
-        class="min-w-0 expanded:flex expanded:min-h-96 expanded:flex-col expanded:justify-center expanded:rounded-2xl expanded:bg-primary-container expanded:p-8 expanded:text-on-primary-container large:min-h-112 large:p-10"
+        class="min-w-0 expanded:flex expanded:flex-col expanded:justify-center expanded:rounded-2xl expanded:bg-primary-container expanded:p-8 expanded:text-on-primary-container large:p-10"
       >
         <h1
           tabindex="-1"
@@ -57,14 +57,14 @@ import { AuthSession } from '../../../../core/auth/data-access/auth-session';
             </div>
           }
           @case ('loading') {
-            <p role="status" class="mt-4">Checking session…</p>
+            <p role="status" class="mt-4">Checking account…</p>
           }
           @default {
             <a matButton routerLink="/auth/sign-in">Sign in again</a>
           }
         }
         @if (auth.signOutFailed()) {
-          <p role="alert" class="mt-4 text-error">Sign-out could not be confirmed. Try again.</p>
+          <p role="alert" class="mt-4 text-error">Could not confirm sign-out. Try again.</p>
         }
       </div>
     </section>
