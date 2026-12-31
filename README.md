@@ -5,7 +5,7 @@ backends. Stock Material 3 controls with an optional Material 3 Expressive
 foundation preset, Tailwind CSS v4, standalone, zoneless, OnPush by
 default, Vitest and strict templates. No UI wrappers or app-specific infrastructure.
 
-[Live starter](https://angular-material-starter.vercel.app/) · [Reusable components](docs/components.md) · [Optional authentication](docs/auth.md) · [Optional recipes](docs/recipes.md)
+[Live starter](https://angular-material-starter.vercel.app/) · [Reusable components](docs/components.md) · [Optional authentication](docs/auth.md) · [Mock backend](docs/mock-auth.md) · [Optional recipes](docs/recipes.md)
 
 ## Start
 
@@ -208,10 +208,7 @@ environment-specific baked URL, or duplicated HTTP provider. This allows the
 same production bundle to be promoted between environments. XSRF defaults are
 available; integrate and test the server-side token contract per application.
 
-The public Vercel demo has no backend. It is not a Spring Boot deployment.
-The demo explicitly returns 404 for API paths before its SPA fallback. Replace
-that demo-only route with a real backend proxy before shipping an API-backed
-app. See the optional deployment notes.
+The public Vercel demo opts into the [MSW mock authentication backend](docs/mock-auth.md), not a real Spring Boot deployment. Only the demo auth endpoints are available; all other API paths return 404 before the SPA fallback. Replace the mock with a real same-origin backend before shipping any authenticated application.
 
 ## Optional session authentication
 
@@ -220,8 +217,7 @@ session contract without tokens in the browser. Enable it only with a real
 backend by registering `provideSessionAuth({ loadAccount: ... })` as shown
 in [the authentication guide](docs/auth.md). The optional account UI loads
 on demand; protected routes can use the functional `requireSession` guard.
-The standalone demo never requests session data or imports the auth
-implementation. Authentication is independent of the Expressive theme.
+The normal starter build does not request session data or import the auth implementation. The explicitly enabled [mock-auth demo](docs/mock-auth.md) exercises the exact same auth package without credentials or real user accounts. Authentication is independent of the Expressive theme.
 
 ## Projects demo (removable)
 
@@ -230,7 +226,7 @@ The app includes a working, lazy-loaded reference feature at `/`
 three clearly labeled local examples, searchable and filterable by status, with
 create/edit/delete, validation, confirmation dialogs, completion progress and an empty state.
 Changes persist during the running app session but reset on reload;
-there is no backend, storage service, fake HTTP call or external API.
+the Projects feature itself has no backend, storage service or external API. The optional mock auth is a separate demo adapter.
 
 ```
 features/projects/
@@ -251,8 +247,7 @@ Replace the root lazy feature in `app.routes.ts`, remove the entire
 `features/projects/` directory and adapt `tests/projects.spec.ts` and the
 root-route tests when adopting the starter. The wildcard redirects old paths
 to the single page; replace it with a not-found view when your app has
-multiple navigable pages. API paths still return 404 on the backend-less
-Vercel deployment.
+multiple navigable pages. All API paths outside the explicitly enabled mock-auth endpoints still return 404 on the demo deployment.
 
 ## Internal design-system fixture
 

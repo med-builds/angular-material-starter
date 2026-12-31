@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.app.json",
+  "include": ["demo/auth/frontend/**/*.ts"],
+  "exclude": ["**/*.spec.ts"]
+}

@@ -80,6 +80,15 @@
               "optimization": false,
               "sourceMap": true,
               "extractLicenses": false
+            },
+            "mock-auth": {
+              "browser": "demo/auth/frontend/main.ts",
+              "tsConfig": "tsconfig.mock-auth.json",
+              "styles": [
+                "src/material-theme.scss",
+                "demo/auth/frontend/styles.css",
+                "node_modules/@fontsource-variable/roboto/index.css"
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -98,6 +107,9 @@
             },
             "auth-smoke": {
               "buildTarget": "angular-material-starter:build:auth-smoke"
+            },
+            "mock-auth": {
+              "buildTarget": "angular-material-starter:build:development,mock-auth"
             }
           },
           "defaultConfiguration": "development",
@@ -119,7 +131,8 @@
               "src/**/*.html",
               "tests/fixtures/material/**/*.ts",
               "docs/recipes/**/*.ts",
-              "tests/fixtures/auth/**/*.ts"
+              "tests/fixtures/auth/**/*.ts",
+              "demo/auth/frontend/**/*.ts"
             ]
           }
         }

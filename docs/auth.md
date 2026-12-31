@@ -1,8 +1,7 @@
 # Optional session authentication
 
 The starter targets same-origin Spring Boot-backed web applications. Its
-authentication is **off by default** and the public demo has no configured
-identity provider, fake login, default credentials, or simulated session.
+authentication is **off by default**. The public showcase explicitly enables a [demo-only MSW mock backend](mock-auth.md), not a real identity provider. No credentials or real user accounts are involved.
 
 The backend is the OAuth/OpenID Connect client. Keep access and refresh tokens,
 client credentials, and session management on that server; Angular consumes
@@ -136,7 +135,7 @@ Backend setup checklist:
    including the OAuth callback. Ensure forwarded host/protocol headers are
    trusted only from that gateway and URL generation uses the deployed origin.
    The existing Angular local proxy targets Spring Boot on port 8080.
-   The public Vercel demo intentionally has no backend and returns API 404.
+   The Vercel showcase uses only explicitly enabled mock auth endpoints; other APIs return 404. Disable and remove the mock when wiring a real backend.
 
 For integrations without a same-origin backend (for example a pure SPA), choose
 the provider's official Authorization Code + PKCE SDK and documented storage
@@ -150,8 +149,7 @@ Run the standard quality gate and browser suite. The auth fixture at port
 4202 uses the actual account control, service and guards with explicitly
 controlled HTTP test responses only. It tests enabled/disabled states,
 authenticated/anonymous/unavailable identity, guarded navigation, native XSRF
-logout and failure handling. The normal public build remains authentication
-free. A separate local HTTP contract check verified an actual 303 browser redirect,
+logout and failure handling. The default starter build remains authentication-free; the public showcase uses the separate mock-auth build. A separate local HTTP contract check verified an actual 303 browser redirect,
 CSRF cookie/header and POST sign-out in Chromium, Firefox and WebKit. It used
 only a disposable test server, not a real identity provider. The backend
 contract and identity provider login/callback are **not**
