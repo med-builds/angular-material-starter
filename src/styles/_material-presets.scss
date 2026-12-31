@@ -2,6 +2,8 @@
 @use './palettes/essential/theme-colors' as essential;
 @use './palettes/business/theme-colors' as business;
 @use './palettes/content/theme-colors' as content;
+@use './palettes/intelligence/theme-colors' as intelligence;
+@use './material-typography' as typography;
 
 // Alternate palettes emit color-only themes; Content also defines editorial typography.
 // The root owns the baseline Product palette, density and focus.
@@ -175,6 +177,54 @@
     );
     @media (prefers-contrast: more) {
       @include content.high-contrast-overrides(color-scheme);
+    }
+  }
+
+  // Calm, content-first workspace, blue/cyan energy, generous controls.
+  &[data-preset='intelligence'] {
+    @include mat.theme(
+      (
+        color: (
+          primary: intelligence.$primary-palette,
+          tertiary: intelligence.$tertiary-palette,
+        ),
+        typography: typography.$display,
+      )
+    );
+    @include mat.card-overrides(
+      (
+        filled-container-color: var(--mat-sys-surface),
+        filled-container-shape: var(--mat-sys-corner-large),
+        outlined-container-shape: var(--mat-sys-corner-extra-large),
+        elevated-container-shape: var(--mat-sys-corner-extra-large),
+      )
+    );
+    @include mat.button-overrides(
+      (
+        filled-container-shape: var(--mat-sys-corner-extra-large),
+        tonal-container-shape: var(--mat-sys-corner-full),
+        outlined-container-shape: var(--mat-sys-corner-extra-large),
+      )
+    );
+    @include mat.form-field-overrides(
+      (
+        outlined-container-shape: var(--mat-sys-corner-large),
+      )
+    );
+    .design-intelligence-search mat-form-field:first-child {
+      @include mat.form-field-overrides(
+        (
+          outlined-container-shape: var(--mat-sys-corner-extra-large),
+        )
+      );
+    }
+    @include mat.dialog-overrides(
+      (
+        container-shape: var(--mat-sys-corner-extra-large),
+      )
+    );
+    @media (prefers-contrast: more) {
+      @include intelligence.high-contrast-overrides(color-scheme);
     }
   }
 }

@@ -59,8 +59,23 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
         </button>
       </ng-template>
 
+      <ng-template #completionPanel>
+        <div
+          [attr.data-has-progress]="completedProjects() > 0"
+          class="space-y-2 medium:min-w-48 design-energy-meter design-tonal-progress product:rounded-xl product:bg-tertiary-container product:p-4 product:text-on-tertiary-container product:medium:p-6 intelligence:rounded-lg intelligence:bg-surface-container intelligence:p-4"
+        >
+          <p class="type-label-lg">Projects completed</p>
+          <p
+            class="type-title-lg product:type-display-sm-emphasized intelligence:type-headline-lg-emphasized"
+          >
+            {{ completedProjects() }}<span class="type-title-md"> / {{ projects().length }}</span>
+          </p>
+          <mat-progress-bar aria-label="Project completion" [value]="completionPercentage()" />
+        </div>
+      </ng-template>
+
       <header
-        class="space-y-4 essential:border-b essential:border-outline-variant essential:pb-5 content:border-b content:border-outline-variant content:pb-5 business:border-b business:border-outline-variant business:pb-4 product:rounded-2xl product:bg-primary-container product:p-5 product:text-on-primary-container product:medium:p-8"
+        class="space-y-4 essential:border-b essential:border-outline-variant essential:pb-5 content:border-b content:border-outline-variant content:pb-5 business:border-b business:border-outline-variant business:pb-4 product:rounded-2xl product:bg-primary-container product:p-5 product:text-on-primary-container product:medium:p-8 intelligence:pb-2"
       >
         <div
           class="grid gap-4 medium:grid-cols-[minmax(0,1fr)_auto] medium:items-center product:medium:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)]"
@@ -68,109 +83,138 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
           <div class="min-w-0 space-y-3">
             <h1
               id="projects-heading"
-              class="type-headline-md essential:type-headline-lg product:type-headline-lg-emphasized product:medium:type-display-md-emphasized content:type-headline-lg content:medium:type-display-sm"
+              class="type-headline-md essential:type-headline-lg product:type-headline-lg-emphasized product:medium:type-display-md-emphasized content:type-headline-lg content:medium:type-display-sm intelligence:type-headline-lg-emphasized intelligence:medium:type-display-md-emphasized"
             >
               Projects
             </h1>
             <p
-              class="type-body-sm essential:text-on-surface-variant business:text-on-surface-variant content:text-on-surface-variant"
+              class="type-body-sm essential:text-on-surface-variant business:text-on-surface-variant content:text-on-surface-variant intelligence:text-on-surface-variant"
             >
               Local demo · changes reset on reload.
             </p>
-            @if (!business()) {
+            @if (!business() && !intelligence()) {
               <div class="design-touch-actions">
                 <ng-container *ngTemplateOutlet="newProjectAction" />
               </div>
             }
           </div>
-          <div
-            [attr.data-has-progress]="completedProjects() > 0"
-            class="space-y-2 medium:min-w-48 design-energy-meter design-tonal-progress product:rounded-xl product:bg-tertiary-container product:p-4 product:text-on-tertiary-container product:medium:p-6"
-          >
-            <p class="type-label-lg">Projects completed</p>
-            <p class="type-title-lg product:type-display-sm-emphasized">
-              {{ completedProjects() }}<span class="type-title-md"> / {{ projects().length }}</span>
-            </p>
-            <mat-progress-bar aria-label="Project completion" [value]="completionPercentage()" />
-          </div>
+          @if (intelligence()) {
+            <div class="design-touch-actions">
+              <ng-container *ngTemplateOutlet="newProjectAction" />
+            </div>
+          } @else {
+            <ng-container *ngTemplateOutlet="completionPanel" />
+          }
         </div>
       </header>
 
       <div
-        class="grid gap-3 medium:grid-cols-2 business:expanded:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] business:expanded:items-center"
+        class="intelligence:grid intelligence:gap-6 intelligence:expanded:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] intelligence:expanded:items-start"
       >
-        <mat-form-field class="w-full" floatLabel="always">
-          <mat-label>Search projects</mat-label>
-          <input
-            #search
-            matInput
-            type="search"
-            [value]="query()"
-            (input)="query.set(search.value)"
-            autocomplete="off"
-          />
-        </mat-form-field>
-        <mat-form-field class="w-full">
-          <mat-label>Filter by status</mat-label>
-          <select #status matNativeControl [value]="filter()" (change)="setFilter(status.value)">
-            <option value="all">All statuses</option>
-            @for (status of statuses; track status.value) {
-              <option [value]="status.value">{{ status.label }}</option>
+        <div class="min-w-0 space-y-6 compact:space-y-4 intelligence:space-y-4">
+          <div
+            class="grid gap-3 medium:grid-cols-2 business:expanded:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] business:expanded:items-center intelligence:rounded-xl intelligence:bg-surface-container-low intelligence:p-3 intelligence:medium:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] design-intelligence-search"
+          >
+            <mat-form-field class="w-full" floatLabel="always">
+              <mat-label>Search projects</mat-label>
+              <input
+                #search
+                matInput
+                type="search"
+                [value]="query()"
+                (input)="query.set(search.value)"
+                autocomplete="off"
+              />
+            </mat-form-field>
+            <mat-form-field class="w-full">
+              <mat-label>Filter by status</mat-label>
+              <select
+                #status
+                matNativeControl
+                [value]="filter()"
+                (change)="setFilter(status.value)"
+              >
+                <option value="all">All statuses</option>
+                @for (status of statuses; track status.value) {
+                  <option [value]="status.value">{{ status.label }}</option>
+                }
+              </select>
+            </mat-form-field>
+            @if (business()) {
+              <div class="design-touch-actions medium:col-span-2 expanded:col-span-1">
+                <ng-container *ngTemplateOutlet="newProjectAction" />
+              </div>
             }
-          </select>
-        </mat-form-field>
-        @if (business()) {
-          <div class="design-touch-actions medium:col-span-2 expanded:col-span-1">
-            <ng-container *ngTemplateOutlet="newProjectAction" />
           </div>
-        }
-      </div>
-      <p id="projects-list" class="type-label-lg text-on-surface-variant">
-        {{ filteredProjects().length }} of {{ projects().length }} projects
-      </p>
-      @if (filteredProjects().length) {
-        @if (business()) {
-          <div class="hidden expanded:block">
-            @defer (when business()) {
-              <app-project-table
+          <p id="projects-list" class="type-label-lg text-on-surface-variant">
+            {{ filteredProjects().length }} of {{ projects().length }} projects
+          </p>
+          @if (filteredProjects().length) {
+            @if (business()) {
+              <div class="hidden expanded:block">
+                @defer (when business()) {
+                  <app-project-table
+                    [projects]="filteredProjects()"
+                    (editProject)="openEditor($event)"
+                    (deleteProject)="confirmDelete($event)"
+                  />
+                }
+              </div>
+            }
+            @if (preset() === 'content') {
+              @defer (when preset() === 'content') {
+                <app-project-reader
+                  [projects]="filteredProjects()"
+                  (editProject)="openEditor($event)"
+                  (deleteProject)="confirmDelete($event)"
+                />
+              }
+            } @else {
+              <app-project-list
+                [class]="business() ? 'expanded:hidden' : ''"
                 [projects]="filteredProjects()"
                 (editProject)="openEditor($event)"
                 (deleteProject)="confirmDelete($event)"
               />
             }
-          </div>
-        }
-        @if (preset() === 'content') {
-          @defer (when preset() === 'content') {
-            <app-project-reader
-              [projects]="filteredProjects()"
-              (editProject)="openEditor($event)"
-              (deleteProject)="confirmDelete($event)"
-            />
+          } @else if (projects().length) {
+            <app-empty-state
+              title="No matching projects"
+              description="Try a different search or status."
+            >
+              <button matButton="outlined" type="button" (click)="clearFilters()">
+                Clear filters
+              </button>
+            </app-empty-state>
+          } @else {
+            <app-empty-state title="No projects yet" description="Create a project to get started.">
+              <button matButton="filled" type="button" (click)="openEditor()">
+                <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon>
+                Create project
+              </button>
+            </app-empty-state>
           }
-        } @else {
-          <app-project-list
-            [class]="business() ? 'expanded:hidden' : ''"
-            [projects]="filteredProjects()"
-            (editProject)="openEditor($event)"
-            (deleteProject)="confirmDelete($event)"
-          />
+        </div>
+        @if (intelligence()) {
+          <aside
+            aria-label="Project overview"
+            class="min-w-0 self-start space-y-4 rounded-xl bg-surface-container-low p-4 medium:p-5"
+          >
+            <h2 class="type-title-lg-emphasized">Overview</h2>
+            <ng-container *ngTemplateOutlet="completionPanel" />
+            <dl class="space-y-3 type-body-md">
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-on-surface-variant">In progress</dt>
+                <dd class="type-title-md">{{ statusCounts().active }}</dd>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <dt class="text-on-surface-variant">Planned</dt>
+                <dd class="type-title-md">{{ statusCounts().planned }}</dd>
+              </div>
+            </dl>
+          </aside>
         }
-      } @else if (projects().length) {
-        <app-empty-state
-          title="No matching projects"
-          description="Try a different search or status."
-        >
-          <button matButton="outlined" type="button" (click)="clearFilters()">Clear filters</button>
-        </app-empty-state>
-      } @else {
-        <app-empty-state title="No projects yet" description="Create a project to get started.">
-          <button matButton="filled" type="button" (click)="openEditor()">
-            <mat-icon fontSet="material-symbols-outlined" aria-hidden="true">add</mat-icon> Create
-            project
-          </button>
-        </app-empty-state>
-      }
+      </div>
     </section>
   `,
 })
@@ -190,11 +234,19 @@ export class ProjectsPage {
 
   protected readonly preset = inject(STARTER_PRESET);
   protected readonly business = computed(() => this.preset() === 'business');
+  protected readonly intelligence = computed(() => this.preset() === 'intelligence');
   protected readonly statuses = projectStatuses;
   protected readonly projects = this.store.projects;
-  protected readonly completedProjects = computed(
-    () => this.projects().filter((project) => project.status === 'done').length,
+  protected readonly statusCounts = computed(() =>
+    this.projects().reduce(
+      (counts, project) => {
+        counts[project.status]++;
+        return counts;
+      },
+      { planned: 0, active: 0, done: 0 },
+    ),
   );
+  protected readonly completedProjects = computed(() => this.statusCounts().done);
   protected readonly completionPercentage = computed(() =>
     this.projects().length ? (this.completedProjects() / this.projects().length) * 100 : 0,
   );

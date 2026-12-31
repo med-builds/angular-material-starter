@@ -101,6 +101,9 @@
             },
             "content": {
               "browser": "src/presets/content/main.ts"
+            },
+            "intelligence": {
+              "browser": "src/presets/intelligence/main.ts"
             }
           },
           "defaultConfiguration": "production"
@@ -134,6 +137,9 @@
             },
             "content": {
               "buildTarget": "angular-material-starter:build:development,content"
+            },
+            "intelligence": {
+              "buildTarget": "angular-material-starter:build:development,intelligence"
             }
           },
           "defaultConfiguration": "development",

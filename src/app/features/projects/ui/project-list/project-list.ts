@@ -12,13 +12,13 @@ import { Project, ProjectStatus, projectStatusDetails } from '../../models/proje
     <div
       role="list"
       aria-label="Projects"
-      class="grid gap-2 essential:gap-0 essential:divide-y essential:divide-outline-variant product:gap-4 product:medium:grid-cols-2 product:large:grid-cols-3"
+      class="grid gap-2 essential:gap-0 essential:divide-y essential:divide-outline-variant intelligence:gap-0 intelligence:divide-y intelligence:divide-outline-variant product:gap-4 product:medium:grid-cols-2 product:large:grid-cols-3"
     >
       @for (project of projects(); track project.id) {
         <div role="listitem" class="flex min-w-0">
           <mat-card
             appearance="filled"
-            class="h-full w-full min-w-0 gap-3 p-5 essential:px-0 essential:py-4 product:p-5 compact:gap-2 compact:p-3"
+            class="h-full w-full min-w-0 gap-3 p-5 essential:px-0 essential:py-4 intelligence:px-0 intelligence:py-4 product:p-5 compact:gap-2 compact:p-3"
           >
             <div
               class="flex h-full flex-col gap-3 medium:flex-row medium:items-center product:medium:flex-col product:medium:items-start"

@@ -17,7 +17,8 @@
     --app-symbol-weight: 350;
   }
 
-  &[data-preset='content'] {
+  &[data-preset='content'],
+  &[data-preset='intelligence'] {
     --app-symbol-weight: 350;
   }
 
@@ -29,6 +30,7 @@
     &,
     &[data-preset='essential'],
     &[data-preset='content'],
+    &[data-preset='intelligence'],
     &[data-preset='product'][data-design='expressive'] {
       --app-symbol-weight: 500;
     }

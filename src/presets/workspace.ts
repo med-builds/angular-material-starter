@@ -10,7 +10,10 @@ import {
   applyStarterPreset,
 } from '../app/core/presets/starter-preset';
 
-export function bootstrapWorkspace(preset: 'business' | 'product', appearance: Appearance): void {
+export function bootstrapWorkspace(
+  preset: 'business' | 'product' | 'intelligence',
+  appearance: Appearance,
+): void {
   applyStarterPreset(document, preset);
   applyAppearance(document, appearance);
   bootstrapApplication(App, {

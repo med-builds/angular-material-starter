@@ -78,6 +78,7 @@ export default {
     'src/styles/palettes/essential/_theme-colors.scss',
     'src/styles/palettes/business/_theme-colors.scss',
     'src/styles/palettes/content/_theme-colors.scss',
+    'src/styles/palettes/intelligence/_theme-colors.scss',
   ],
   plugins: [sassColors],
   overrides: [

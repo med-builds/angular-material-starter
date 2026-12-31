@@ -19,8 +19,8 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The default starter homepage and public demo have four independent application presets (Essential, Business,
-Product, Content), each with its own generated palette and Material token overrides,
+The default starter homepage and public demo have five independent application presets (Essential, Business,
+Product, Content, Intelligence), each with its own generated palette and Material token overrides,
 and appearance choices (Standard, Expressive, Compact). Compare them on
 the same working Projects feature. Adopters can build or serve a selected
 entry using Angular CLI configurations; see [presets](docs/presets.md).
@@ -150,7 +150,7 @@ components, lazy features and CDK overlays inherit the same values.
   templates still require code review: do not hardcode design values there.
 - Roboto is bundled from the versioned Fontsource package as a global style entry. The production build
   and runtime do not contact Google Fonts. The Projects demo uses a 3.2 KB locally hosted, six-glyph Material Symbols subset;
-  no full icon package or registry initializer. Product Energy typography is also self-hosted
+  no full icon package or registry initializer. Intelligence and Product Energy typography is also self-hosted
   and only requested when used (see recipes).
 - Keep Tailwind Preflight unless an actual browser shows a conflict; the browser
   suite protects the outlined field, colors, responsive layout and token resets.

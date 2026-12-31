@@ -5,6 +5,7 @@ export const starterPresets = [
   { id: 'business', label: 'Business' },
   { id: 'product', label: 'Product' },
   { id: 'content', label: 'Content' },
+  { id: 'intelligence', label: 'Intelligence' },
 ] as const;
 
 export type StarterPreset = (typeof starterPresets)[number]['id'];

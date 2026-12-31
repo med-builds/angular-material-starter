@@ -102,6 +102,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         ['business', '8px', '12px', '4px'],
         ['product', '9999px', '28px', '12px'],
         ['content', '16px', '16px', '12px'],
+        ['intelligence', '28px', '28px', '28px'],
       ]) {
         await picker.selectOption(preset);
         await expect(root).toHaveAttribute('data-preset', preset);
@@ -192,7 +193,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           .analyze();
         expect(axe.violations).toEqual([]);
       }
-      expect(colors.size).toBe(4);
+      expect(colors.size).toBe(5);
     });
   }
 }
@@ -451,16 +452,16 @@ test('energy is opt-in, preset-aware, independently persistent and contrast-safe
   await energy.selectOption('on');
   await expect(root).toHaveAttribute('data-energy', 'on');
   const gradients = new Set<string>();
-  for (const id of ['essential', 'business', 'product', 'content']) {
+  for (const id of ['essential', 'business', 'product', 'content', 'intelligence']) {
     await preset.selectOption(id);
     await expect(meter).toHaveCSS('background-image', /linear-gradient/);
     gradients.add(await meter.evaluate((el) => getComputedStyle(el).backgroundImage));
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   }
-  expect(gradients.size).toBe(4);
+  expect(gradients.size).toBe(5);
   await page.reload();
   await expect(energy).toHaveValue('on');
-  await expect(preset).toHaveValue('content');
+  await expect(preset).toHaveValue('intelligence');
   const other = await context.newPage();
   await other.goto(page.url());
   await expect(other.getByRole('combobox', { name: 'Energy' })).toHaveValue('on');
@@ -623,4 +624,91 @@ test('local Material Symbols retain action labels, real completion fill and pres
   await page.setViewportSize({ width: 840, height: 900 });
   await expect(page.getByRole('table', { name: 'Projects' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(840);
+});
+
+test('Intelligence has its own supporting pane, energy focus and working project controls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await page.goto(demo);
+  const preset = page.getByRole('combobox', { name: 'Application preset' });
+  const appearance = page.getByRole('combobox', { name: 'Appearance' });
+  const energy = page.getByRole('combobox', { name: 'Energy' });
+  const heading = page.getByRole('heading', { name: 'Projects', exact: true });
+  const overview = page.getByRole('complementary', { name: 'Project overview' });
+  const search = page.getByRole('searchbox', { name: 'Search projects' });
+  const searchSurface = page.locator('.design-intelligence-search');
+  await preset.selectOption('intelligence');
+  await appearance.selectOption('standard');
+  await expect(heading).toHaveCSS('font-family', /Google Sans Flex Display/);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        Array.from(document.fonts).some(
+          (font) => font.family.includes('Google Sans Flex Display') && font.status === 'loaded',
+        ),
+      ),
+    )
+    .toBe(true);
+  await expect(overview).toBeVisible();
+  expect((await overview.boundingBox())!.x).toBeGreaterThan((await search.boundingBox())!.x);
+  await expect
+    .poll(async () =>
+      Number(
+        await page
+          .getByRole('progressbar', { name: 'Project completion' })
+          .getAttribute('aria-valuenow'),
+      ),
+    )
+    .toBeCloseTo(33.33, 1);
+  await expect(overview.getByText('In progress', { exact: true })).toBeVisible();
+  await energy.selectOption('on');
+  await expect(searchSurface).toHaveCSS('background-image', 'none');
+  await search.focus();
+  await expect(searchSurface).toHaveCSS('background-image', /linear-gradient/);
+  await search.fill('API');
+  await expect(page.getByText('1 of 3 projects')).toBeVisible();
+  await expect
+    .poll(async () => Number(await overview.getByRole('progressbar').getAttribute('aria-valuenow')))
+    .toBeCloseTo(33.33, 1);
+  await page.emulateMedia({ contrast: 'more' });
+  await expect(searchSurface).toHaveCSS('background-image', 'none');
+  await page.emulateMedia({ contrast: 'no-preference' });
+  await page.getByRole('button', { name: 'Edit API integration' }).click();
+  const editor = page.getByRole('dialog', { name: 'Edit project' });
+  await editor.getByRole('combobox', { name: 'Status' }).selectOption('done');
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await expect
+    .poll(async () => Number(await overview.getByRole('progressbar').getAttribute('aria-valuenow')))
+    .toBeCloseTo(66.67, 1);
+  await page.locator('mat-snack-bar-container').getByRole('button', { name: 'Dismiss' }).click();
+  await search.fill('');
+  await expect(page.getByText('3 of 3 projects')).toBeVisible();
+  await energy.selectOption('off');
+  await expect(searchSurface).toHaveCSS('background-image', 'none');
+  await expect(heading).toHaveCSS('font-family', /Google Sans Flex Display/);
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark', contrast: 'more', reducedMotion: 'reduce' });
+  expect((await overview.boundingBox())!.y).toBeGreaterThan((await search.boundingBox())!.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const axe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations).toEqual([]);
+  await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+  await page.evaluate(() => document.fonts.ready);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.evaluate(() => (document.documentElement.style.fontSize = ''));
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toHaveCSS(
+    'font-family',
+    /Google Sans Flex Display/,
+  );
+  await page.getByRole('button', { name: 'Use demo account' }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('link', { name: /My account/ })).toBeVisible();
+  await expect(preset).toHaveValue('intelligence');
+  await page.reload();
+  await expect(preset).toHaveValue('intelligence');
 });

@@ -1,17 +1,18 @@
 # Application presets
 
-One application foundation, four entry points. No preset-specific components
+One application foundation, five entry points. No preset-specific components
 outside the layout and the optional reference feature.
 
-| Application | Entry                           | Included                                                                                                      | Default appearance |
-| ----------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------ |
-| Essential   | `src/presets/essential/main.ts` | Minimal shell, router and empty Home; no Projects or authentication implementation                            | Standard           |
-| Business    | `src/presets/business/main.ts`  | Desktop sidebar, responsive project table/list, filters, forms, confirmation and same-origin session auth     | Compact            |
-| Product     | `src/presets/product/main.ts`   | Responsive consumer shell, tonal project overview/card list, forms, confirmation and same-origin session auth | Expressive         |
-| Content     | `src/presets/content/main.ts`   | Editorial reading shell, adaptive list-detail, filters and forms; auth disabled by default                    | Standard           |
+| Application  | Entry                              | Included                                                                                                      | Default appearance  |
+| ------------ | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------- |
+| Essential    | `src/presets/essential/main.ts`    | Minimal shell, router and empty Home; no Projects or authentication implementation                            | Standard            |
+| Business     | `src/presets/business/main.ts`     | Desktop sidebar, responsive project table/list, filters, forms, confirmation and same-origin session auth     | Compact             |
+| Product      | `src/presets/product/main.ts`      | Responsive consumer shell, tonal project overview/card list, forms, confirmation and same-origin session auth | Expressive          |
+| Content      | `src/presets/content/main.ts`      | Editorial reading shell, adaptive list-detail, filters and forms; auth disabled by default                    | Standard            |
+| Intelligence | `src/presets/intelligence/main.ts` | Task search, supporting overview pane, forms and same-origin session auth                                     | Expressive + Energy |
 
 The Projects feature is a removable local example, not a production data source.
-The two workspace entries enable the existing real BFF auth contract. Connect
+The three workspace entries enable the existing real BFF auth contract. Connect
 a real Spring Boot backend before using authentication; no mock code is imported
 in these builds. If you do not need auth, remove its provider from
 `src/presets/workspace.ts`. If you want form-based auth, follow [auth.md](auth.md)
@@ -34,12 +35,15 @@ npm run build -- --configuration production,product
 
 npm start -- --configuration content
 npm run build -- --configuration production,content
+
+npm start -- --configuration intelligence
+npm run build -- --configuration production,intelligence
 ```
 
 Choose the target in your deployment workflow. The existing default build/start
 runs the Projects example with both preset selectors and auth disabled. The
 Essential entry excludes the Projects, auth implementation and mock preview
-from its route graph. Business, Product and Content share the same lazy project feature;
+from its route graph. Business, Product, Content and Intelligence share the same lazy project feature;
 the desktop table and reading pane are deferred until their layouts are selected. The
 template's source files are intentionally still available to adopters; these
 are CLI entry-point presets, not a project generator. No user preference or
@@ -50,18 +54,19 @@ browser toggle grants access to protected routes.
 Each application preset has a real, distinct M3 tonal palette, generated with
 Angular Material's official schematic, and central public Material overrides.
 
-| Preset    | Primary seed | Visual defaults (before optional Expressive additions)                                                          |
-| --------- | ------------ | --------------------------------------------------------------------------------------------------------------- |
-| Essential | `#56616D`    | Neutral slate, flat surface cards, 12px buttons/cards, 8px fields, 16px dialogs                                 |
-| Business  | `#006B60`    | Teal with blue tertiary, 8px buttons/cards, 4px fields, 12px dialogs, subtle table surfaces                     |
-| Product   | `#6846B5`    | Violet with warm orange tertiary, pill buttons, 16px cards, 12px fields, 28px dialogs                           |
-| Content   | `#9C4730`    | Terracotta with forest tertiary, editorial serif headings, 16px actions/dialogs, 12px fields, paper-like reader |
+| Preset       | Primary seed | Visual defaults (before optional Expressive additions)                                                            |
+| ------------ | ------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Essential    | `#56616D`    | Neutral slate, flat surface cards, 12px buttons/cards, 8px fields, 16px dialogs                                   |
+| Business     | `#006B60`    | Teal with blue tertiary, 8px buttons/cards, 4px fields, 12px dialogs, subtle table surfaces                       |
+| Product      | `#6846B5`    | Violet with warm orange tertiary, pill buttons, 16px cards, 12px fields, 28px dialogs                             |
+| Content      | `#9C4730`    | Terracotta with forest tertiary, editorial serif headings, 16px actions/dialogs, 12px fields, paper-like reader   |
+| Intelligence | `#2458C8`    | Cobalt with cyan-teal tertiary, Google Sans Flex display, 28px primary/search/dialog corners, neutral task canvas |
 
 All corners reference Material system corner tokens rather than hardcoded feature
 styles. Color roles and high-contrast variants are generated; do not hand-edit
 palette files. The root `data-preset` switches palettes and component override
 sets with no separate component tree. `src/styles/_material-presets.scss` owns
-the three alternate palettes, Content’s serif headline typography and four component override sets;
+the four alternate palettes, profile typography and five component override sets;
 `src/material-theme.scss` owns the base Product palette and common type/density
 values. Expressive's optional shape and motion additions apply after the preset
 defaults; turning it off restores that preset's own shapes, not a generic
@@ -74,6 +79,7 @@ npx ng generate @angular/material:theme-color --primary-color="#56616D" --second
 npx ng generate @angular/material:theme-color --primary-color="#006B60" --secondary-color="#4A635E" --tertiary-color="#365D91" --include-high-contrast=true --directory=src/styles/palettes/business/ --force
 npx ng generate @angular/material:theme-color --primary-color="#6846B5" --tertiary-color="#C35D35" --include-high-contrast=true --directory=src/ --force
 npx ng generate @angular/material:theme-color --primary-color="#9C4730" --secondary-color="#77584C" --tertiary-color="#42663F" --neutral-color="#766B63" --include-high-contrast=true --directory=src/styles/palettes/content/ --force
+npx ng generate @angular/material:theme-color --primary-color="#2458C8" --secondary-color="#52627D" --tertiary-color="#007D8A" --neutral-color="#676B73" --include-high-contrast=true --directory=src/styles/palettes/intelligence/ --force
 ```
 
 ## Identity and interaction
@@ -111,9 +117,9 @@ The underlying route, data, validation and Material controls stay shared.
   The project descriptions are the reference reading content, not a fictional
   CMS or documentation backend. No authentication is enabled by default.
 
-The centralized Tailwind `essential:`, `business:`, `product:` and `content:` variants
+The centralized Tailwind `essential:`, `business:`, `product:`, `content:` and `intelligence:` variants
 scope layout and existing semantic utilities to the root identity. Component
-tokens remain exclusively in the Material theme. No extra font, UI framework,
+tokens remain exclusively in the Material theme. No extra UI framework,
 animation engine, feature-controller duplication or decorative illustrations.
 Expressive is independent: Standard/Compact keep the selected identity's
 palette and structure. Primary touch actions remain at least 48px visibly.
@@ -170,7 +176,7 @@ Essential build has neither. Content preview and named build also omit the accou
 uses luminous color and motion to communicate meaningful assistance. This starter
 adapts that principle rather than cloning Gemini or implying AI functionality.
 
-Energy is independent of the four presets, Expressive, and System/Light/Dark.
+Energy is independent of the five presets, Expressive, and System/Light/Dark.
 It is off by default. Select **Energy → On** in the preview; the choice persists
 with the other preview preferences. In a fixed app, set `data-energy="on"` on
 `html` or call `applyEnergy(document, true)` during configuration.
@@ -187,12 +193,12 @@ rail with one short color transition using the existing Material effects
 duration/easing. It is never a fabricated progress percentage or an idle
 loop. Reduced motion retains static feedback and the live status.
 
-### Optional Product display typography
+### Shared display typography
 
 [Google Sans Flex research](https://design.google/library/google-sans-flex-font)
 describes using variable axes and optical sizing to communicate the right
-identity without sacrificing clarity. For Product with Energy enabled,
-Material's public typography-only `mat.theme()` configuration uses a
+identity without sacrificing clarity. For Product with Energy enabled and for the dedicated Intelligence profile,
+Material's public `mat.theme()` configuration uses a
 self-hosted Google Sans Flex display instance for brand roles. Body and label
 roles keep Roboto Variable. Essential, Business and Content retain their
 existing type. Non-Latin or extended characters fall back to Roboto/system
@@ -203,15 +209,16 @@ weight 400–700 at default optical size 51,080 bytes; variable optical size
 plus weight 136,252 bytes; weight 400–700 fixed to optical size 36 **56,320
 bytes**. The last is used for display roles rather than shipping the full
 multi-axis font (over 1 MB). No external request, preload or dependency is
-added. The browser only requests it when Product Energy display text uses it.
+added. The browser only requests it when Intelligence or Product Energy display text uses it.
 Source: [Google Fonts CSS API](https://developers.google.com/fonts/docs/css2),
 [exact font request](https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@36,400..700&display=swap),
 [OFL license](https://github.com/google/fonts/blob/main/ofl/googlesansflex/OFL.txt).
 The license is distributed in `public/licenses/google-sans-flex/OFL.txt`.
 
 To remove the energy layer, remove its Sass import and both mixins from
-`src/material-theme.scss`. The optional attributes/classes become inert;
-delete the bundled font and license if unused. Fixed apps need no preview
+`src/material-theme.scss`. The optional attributes/classes become inert. Shared
+font definitions live in `_material-typography.scss`; remove the font and license
+only if neither Intelligence nor a remaining feature uses them. Fixed apps need no preview
 selector, additional runtime service, AI SDK or spring animation engine.
 
 ## Icon vocabulary and identity
@@ -231,3 +238,29 @@ Only a completed project has the filled check-circle; planned and active have
 distinct outlined symbols. Energy enables a small fill/weight transition on
 real state changes; reduced motion uses the same static states. See the
 [subset and removal recipe](recipes.md#material-components-and-icons).
+
+## Intelligence: AI-era workspace
+
+Based on [Designing Google for the AI Era](https://design.google/library/google-ai-era-visual-identity),
+[Gemini visual design](https://design.google/library/gemini-ai-visual-design),
+[The Next Interface](https://design.google/library/the-next-interface-gemini),
+and [Material canonical supporting panes](https://m3.material.io/foundations/layout/canonical-layouts).
+
+- One cool cobalt/cyan identity with generated neutral surfaces. Keep content
+  on quiet backgrounds; use energy only for measured progress, actual request
+  state, or interaction with the search surface.
+- One actual project search/filter, a flat result list, and a supporting
+  overview with computed counts. On narrow windows the overview stacks
+  below the main workflow. No invented chat, generated data, confidence,
+  recommendation, sparkle icon or AI endpoint.
+- Google Sans Flex display roles are part of the preset itself, independent
+  of Energy. Body and label roles remain Roboto Variable. Stock controls,
+  publicly compiled Material token overrides and existing focus indicators
+  support the same project and auth workflows.
+- The named Intelligence build enables Expressive and Energy by default.
+  Change either in its entry point; no preview/storage provider is imported.
+  In the selectable preview all four settings remain independent and saved.
+  Energy off removes gradients and motion cues, not the profile's typeface
+  or palette. OS contrast/reduced motion still takes precedence.
+- This is an application design identity, not a Google-branded product,
+  a Gemini clone, or a claim of native Angular Material Expressive support.

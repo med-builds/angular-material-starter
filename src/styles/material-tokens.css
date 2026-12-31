@@ -20,6 +20,7 @@
 @custom-variant business (&:where(html[data-preset='business'] *));
 @custom-variant product (&:where(html[data-preset='product'] *));
 @custom-variant content (&:where(html[data-preset='content'] *));
+@custom-variant intelligence (&:where(html[data-preset='intelligence'] *));
 
 /* Compact is deliberately limited to expanded precision-pointer layouts. */
 @custom-variant compact {

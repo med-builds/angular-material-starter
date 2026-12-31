@@ -4,10 +4,12 @@
 @use './styles/material-presets' as presets;
 @use './styles/material-energy' as energy;
 @use './styles/material-symbols' as symbols;
+@use './styles/material-typography' as typography;
 
 @layer theme, base, material, components, utilities;
 
 @layer material {
+  @include typography.assets();
   @include energy.assets();
   @include symbols.assets();
 
