@@ -16,6 +16,14 @@
 @theme inline {
   --color-primary: var(--mat-sys-primary);
   --color-on-primary: var(--mat-sys-on-primary);
+  --color-primary-container: var(--mat-sys-primary-container);
+  --color-on-primary-container: var(--mat-sys-on-primary-container);
+  --color-secondary-container: var(--mat-sys-secondary-container);
+  --color-on-secondary-container: var(--mat-sys-on-secondary-container);
+  --color-tertiary-container: var(--mat-sys-tertiary-container);
+  --color-on-tertiary-container: var(--mat-sys-on-tertiary-container);
+  --color-surface-container-low: var(--mat-sys-surface-container-low);
+  --color-surface-container-high: var(--mat-sys-surface-container-high);
   --color-surface: var(--mat-sys-surface);
   --color-surface-container: var(--mat-sys-surface-container);
   --color-on-surface: var(--mat-sys-on-surface);
@@ -26,6 +34,12 @@
 
   --radius-md: var(--mat-sys-corner-medium);
   --radius-lg: var(--mat-sys-corner-large);
+  --radius-xl: var(--mat-sys-corner-extra-large);
+  --radius-full: var(--mat-sys-corner-full);
+  /* M3 Expressive steps that Angular Material does not emit. */
+  --radius-lg-increased: 1.25rem;
+  --radius-xl-increased: 2rem;
+  --radius-2xl: 3rem;
   --shadow-1: var(--mat-sys-level1);
 }
 
@@ -37,6 +51,12 @@
 @utility type-title-md {
   font: var(--mat-sys-title-medium);
   letter-spacing: var(--mat-sys-title-medium-tracking);
+}
+
+@utility type-headline-md-emphasized {
+  font: var(--mat-sys-headline-medium);
+  letter-spacing: var(--mat-sys-headline-medium-tracking);
+  font-weight: 500;
 }
 
 @utility type-body-md {

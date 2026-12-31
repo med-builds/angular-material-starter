@@ -59,7 +59,7 @@ the Material field and button; it does not perform a save or use a backend.
 The separate Sass and plain CSS entries never import each other. Tailwind's
 built-in color, radius, shadow, text-size and breakpoint scales are cleared.
 The only custom tokens and type utilities are the small baseline declared in
-`styles.css`; add more when used. Window sizes are 37.5rem, 52.5rem, 75rem
+`styles.css`, including the approved Expressive steps; add more when used. Window sizes are 37.5rem, 52.5rem, 75rem
 and 100rem (600, 840, 1200 and 1600px at a 16px browser default). Automatic light/dark
 and higher contrast use Material's system colors. The fonts are Roboto and
 Material Symbols Outlined, as configured by Angular Material's schematic.
@@ -68,6 +68,26 @@ Combined browser requirements: Chrome/Edge 123+, Safari 17.5+ and Firefox 128+
 (Tailwind v4 requires Firefox 128, even though `light-dark()` alone works earlier).
 No Tailwind config file, legacy animations package, alternate component library,
 or manual theme manager.
+
+## Material 3 and Expressive
+
+Angular Material 22.3.6 supports M3, but not a native M3 Expressive component
+library. The starter applies Expressive discipline only through tokens and
+built-in Material components:
+
+- Use M3 color and container roles for emphasis.
+- Use the M3 typography scale and `type-headline-md-emphasized` (weight 500)
+  where emphasis is warranted.
+- Use the existing M3 corner scale; the explicit Expressive steps are
+  `--radius-lg-increased` (20px), `--radius-xl-increased` (32px) and
+  `--radius-2xl` (48px) at a 16px root font. Elevated and outlined Material
+  cards use an official 20px shape override. No card is instantiated on Home.
+- Strong focus indicators use Material's official Sass mixin; motion stays
+  Material-native. No spring engine, shape morphing, decorative styling or
+  additional component library.
+- Use `mat.theme-overrides()` for system tokens and `mat.*-overrides()` for
+  component tokens. Limit emphasis to one or two elements per screen.
+  Unused Tailwind utilities are generated only when a feature uses them.
 
 ## Recreate the baseline with official schematics
 
@@ -100,4 +120,6 @@ Official references: [Angular style guide](https://angular.dev/style-guide),
 [Material theming](https://github.com/angular/components/blob/main/guides/theming.md),
 [Material palette schematic](https://github.com/angular/components/blob/main/src/material/schematics/ng-generate/theme-color/README.md),
 [Tailwind theme variables](https://tailwindcss.com/docs/theme),
-[Tailwind browser compatibility](https://tailwindcss.com/docs/compatibility).
+[Tailwind browser compatibility](https://tailwindcss.com/docs/compatibility),
+[Material shape scale](https://m3.material.io/styles/shape/overview-principles),
+[Angular Material Expressive support discussion](https://github.com/angular/components/issues/31206).

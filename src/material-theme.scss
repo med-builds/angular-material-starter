@@ -15,6 +15,16 @@ html {
     )
   );
 
+  @include mat.strong-focus-indicators();
+
+  // M3 Expressive: rounder cards, through the official overrides API.
+  @include mat.card-overrides(
+    (
+      elevated-container-shape: 20px,
+      outlined-container-shape: 20px,
+    )
+  );
+
   @media (prefers-contrast: more) {
     @include brand.high-contrast-overrides(color-scheme);
   }

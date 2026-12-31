@@ -7,7 +7,7 @@ import { MatInput } from '@angular/material/input';
   selector: 'app-home-page',
   imports: [MatButton, MatFormField, MatLabel, MatInput],
   template: `
-    <h1 class="type-headline-md">Home</h1>
+    <h1 class="type-headline-md-emphasized">Home</h1>
     <div class="flex flex-col gap-4 medium:flex-row medium:items-center">
       <mat-form-field>
         <mat-label>Project name</mat-label>
