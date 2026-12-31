@@ -11,7 +11,19 @@ npm ci
 npm start
 npm run build
 npm test -- --watch=false
+npm run format:check
+npm run check
 ```
+
+## Start a new application from this starter
+
+For one-click reuse, enable **Template repository** in the repository's GitHub
+Settings → General, then choose **Use this template** when creating a new
+repository. The template can remain private. Alternatively clone/copy the
+source into a new repository. Choose your project name and brand palette,
+keep the architecture and design-system boundaries, and replace the Home
+sample with the first real feature. Run `npm ci` and `npm run check` before
+starting feature work. See [GitHub's template repository guide](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-template-repository).
 
 ## Architecture
 
@@ -47,6 +59,24 @@ from other features. Core and shared never import from features. Routes and
 pages load through the Angular router's built-in lazy loading. Home demonstrates
 the Material field and button; it does not perform a save or use a backend.
 
+## App-wide configuration
+
+`app.config.ts` wires the framework's built-in providers:
+
+- Angular CLI's browser global error listeners and the default error handler.
+- The official HTTP client (default Fetch backend, standard XSRF protection).
+  No base URL, authorization interceptor, third-party client, network request
+  or API service is created by the starter.
+- Router input binding, anchor scrolling, back/forward scroll restoration and
+  lazy feature routing. Give each feature route a descriptive title.
+- Universal Material outlined, dynamic-subscript form fields.
+
+TypeScript 6 and Angular 22 enable strict typing and strict templates by default.
+Keep the CLI's standalone, zoneless, OnPush and compiler defaults rather than
+repeating them. Use the existing Prettier and Vitest configuration;
+`npm run check` performs formatting verification, tests and a production build.
+The generated palette is excluded from formatting and never hand-edited.
+
 ## Design system
 
 | Concern              | Single source of truth                                     |
@@ -58,8 +88,9 @@ the Material field and button; it does not perform a save or use a backend.
 
 The separate Sass and plain CSS entries never import each other. Tailwind's
 built-in color, radius, shadow, text-size and breakpoint scales are cleared.
-The only custom tokens and type utilities are the small baseline declared in
-`styles.css`, including the approved Expressive steps; add more when used. Window sizes are 37.5rem, 52.5rem, 75rem
+The source declares the reusable M3 color, corner and elevation scales and all
+15 Material typography roles, plus the approved Expressive steps. Tailwind
+emits utilities only when used; feature code must reuse these tokens. Window sizes are 37.5rem, 52.5rem, 75rem
 and 100rem (600, 840, 1200 and 1600px at a 16px browser default). Automatic light/dark
 and higher contrast use Material's system colors. The fonts are Roboto and
 Material Symbols Outlined, as configured by Angular Material's schematic.
@@ -89,6 +120,55 @@ built-in Material components:
   component tokens. Limit emphasis to one or two elements per screen.
   Unused Tailwind utilities are generated only when a feature uses them.
 
+## Ready-to-use Material defaults
+
+All shared option values live in `core/design-system.ts`. The root installs
+only form-field defaults; other presets use type-only imports to stay out of
+the startup bundle. Register the relevant public Material provider in the
+feature that actually uses it:
+
+| Feature       | Preset / built-in provider   | Policy                                                  |
+| ------------- | ---------------------------- | ------------------------------------------------------- |
+| Forms         | root form-field provider     | Outlined fields, dynamic hints                          |
+| Dialogs       | `dialogDefaults`             | Max 560px, mobile-safe width, stock focus and dismissal |
+| Notifications | `snackbarDefaults`           | 5 seconds for informational messages                    |
+| Tooltips      | `tooltipDefaults`            | 300ms show, immediate hide, 1500ms touch hide           |
+| Pagination    | `paginatorDefaults`          | 10 per page, 10/25/50 sizes, first/last controls        |
+| Date and time | `provideNativeDateAdapter()` | Native date adapter; choose app locale when needed      |
+
+For a lazy dialog feature, configure the service and preserve Material's
+built-in options with the public config class:
+
+```ts
+import { MAT_DIALOG_DEFAULT_OPTIONS, MatDialog, MatDialogConfig } from '@angular/material/dialog';
+import { dialogDefaults } from '../../../core/design-system';
+
+// Add to the lazy feature route or component providers:
+const providers = [
+  MatDialog,
+  {
+    provide: MAT_DIALOG_DEFAULT_OPTIONS,
+    useValue: { ...new MatDialogConfig(), ...dialogDefaults },
+  },
+];
+```
+
+For other lazy features, follow the same native-provider approach:
+
+- `MAT_SNACK_BAR_DEFAULT_OPTIONS`: provide `MatSnackBar` in the same scope and
+  merge a new `MatSnackBarConfig` with the informational preset. For a snackbar
+  with an action or important information, pass `duration: 0` so it remains
+  available until dismissed.
+- `MAT_TOOLTIP_DEFAULT_OPTIONS`: use the complete tooltip preset.
+- `MAT_PAGINATOR_DEFAULT_OPTIONS`: use the paginator preset.
+- Dates/times: import and call `provideNativeDateAdapter()` from
+  `@angular/material/core` where needed. Do not introduce a date library
+  unless the app requires it.
+
+Leave authentication, API endpoints, application state, translations, SSR/PWA,
+analytics, custom interceptors, hosting and CI/CD to the app that needs them.
+No speculative services or feature modules belong in the common baseline.
+
 ## Recreate the baseline with official schematics
 
 ```sh
@@ -115,6 +195,10 @@ command with `--force`.
   and the absence of default Tailwind utilities such as `bg-gray-200` and `text-3xl`.
 
 Official references: [Angular style guide](https://angular.dev/style-guide),
+[Angular HTTP setup](https://angular.dev/guide/http/setup),
+[Angular error handling](https://angular.dev/best-practices/error-handling),
+[Angular route input binding](https://angular.dev/api/router/withComponentInputBinding),
+[Angular router scrolling](https://angular.dev/api/router/withInMemoryScrolling),
 [Angular routing](https://angular.dev/guide/routing/loading-strategies),
 [Angular Tailwind setup](https://angular.dev/guide/tailwind),
 [Material theming](https://github.com/angular/components/blob/main/guides/theming.md),
