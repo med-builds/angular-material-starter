@@ -31,7 +31,8 @@ default to avoid runner costs. Set the repository variable
 `ENABLE_PRIVATE_CI` to `true` only if you choose to use private runner minutes.
 The Vercel project builds `main` automatically; configure a new host only
 when the app needs one. Dependabot opens grouped dependency-update PRs; it
-never merges them automatically.
+never merges them automatically. TypeScript upgrades stay inside the
+[Angular 22 compatibility range](https://angular.dev/reference/versions).
 
 ## Start a new application from this starter
 
