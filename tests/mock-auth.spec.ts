@@ -1,4 +1,7 @@
 import { test, expect } from '@playwright/test';
+import { useProductPreview } from './support/product-preview';
+
+test.beforeEach(async ({ page }) => useProductPreview(page));
 
 const origin = 'http://127.0.0.1:4203';
 test('sample sign-in, guarded account, persistent session and logout use actual HTTP', async ({

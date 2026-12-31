@@ -1,5 +1,11 @@
 // Test-only enabled auth entry. Never included in the public deployment.
-import { Component, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { Component, provideBrowserGlobalErrorListeners, signal } from '@angular/core';
+import { applyAppearance } from '../../../src/app/core/design-system/appearance';
+import {
+  STARTER_PRESET,
+  StarterPreset,
+  applyStarterPreset,
+} from '../../../src/app/core/presets/starter-preset';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, RouterLink, Routes } from '@angular/router';
 import { App } from '../../../src/app/app';
@@ -35,9 +41,12 @@ const routes: Routes = [
   },
 ];
 
+applyStarterPreset(document, 'product');
+applyAppearance(document, 'expressive');
 bootstrapApplication(App, {
   providers: [
     provideBrowserGlobalErrorListeners(),
+    { provide: STARTER_PRESET, useValue: signal<StarterPreset>('product') },
     provideSessionAuth({
       loadAccount: () =>
         import('../../../src/app/layout/account/account-control').then((m) => m.AccountControl),

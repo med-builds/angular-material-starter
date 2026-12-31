@@ -6,7 +6,7 @@ The starter implements an optional foundation layer on stock Angular Material 22
 
 - In the selectable preview, choose **Appearance → Expressive** or **Standard**. Saved preview preferences take precedence over the initial HTML attribute.
 - In a fixed entry, set appearance with `applyAppearance(document, 'expressive')` or pass it to `bootstrapWorkspace()`. For Standard, use `'standard'`.
-- At the theme level, `data-design="expressive"` on `html` activates the layer; removing it restores the baseline preset tokens. To change the default permanently, update the corresponding initializer as well as the initial attribute in `src/index.html`.
+- At the theme level, `data-design="expressive"` on `html` activates the layer; removing it restores the baseline preset tokens. To change the preview default permanently, edit `previewDefaults.appearance` in [app-identity.ts](../src/app/core/config/app-identity.ts); fixed entries set appearance explicitly.
 
 Feature templates remain functional in both modes. Material colors, preset identity, overlays and accessibility preferences are independent of Expressive. Energy is a [separate setting](presets.md#optional-ai-era-energy-layer).
 

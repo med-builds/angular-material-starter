@@ -1,6 +1,7 @@
 // Independent browser verification/preview entry. Never imported by the starter.
 import { Component, DOCUMENT, inject, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
+import { applyAppearance } from '../../../src/app/core/design-system/appearance';
 import { MatButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -164,4 +165,5 @@ class MaterialSmoke {
   }
 }
 
+applyAppearance(document, 'expressive');
 bootstrapApplication(MaterialSmoke, { providers: [provideDesignSystem()] }).catch(console.error);

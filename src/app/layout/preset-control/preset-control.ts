@@ -3,6 +3,7 @@ import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { PreviewPreferences } from '../../core/presets/preview-preferences';
 import { starterPresets } from '../../core/presets/starter-preset';
+import { brandName } from '../../core/config/app-identity';
 
 @Component({
   selector: 'app-preset-control',
@@ -10,7 +11,7 @@ import { starterPresets } from '../../core/presets/starter-preset';
   template: `
     @defer (on immediate) {
       <section
-        aria-label="Starter preview"
+        [attr.aria-label]="brand + ' preview'"
         class="grid min-w-0 gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] design-density"
       >
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="w-full">
@@ -64,6 +65,7 @@ import { starterPresets } from '../../core/presets/starter-preset';
   `,
 })
 export class PresetControl {
+  protected readonly brand = brandName();
   protected readonly presets = starterPresets;
   protected readonly preferences = inject(PreviewPreferences);
 }

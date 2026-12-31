@@ -12,7 +12,15 @@ A [GitHub template](https://docs.github.com/en/repositories/creating-and-managin
 
 ## Establish your identity
 
-- Update the app name, title, favicon and shell.
+- Edit [`src/app/core/config/app-identity.ts`](../src/app/core/config/app-identity.ts):
+  - `id`: a unique app identifier for preview preference storage.
+  - `name` / optional `shortName`: the full application name and shorter shell/page-title label. Omit the short name to use the full name.
+  - `logoUrl`: relative path to an optional logo in `public/` (or `null` for text-only branding).
+  - `faviconUrl`: relative path under `public/`.
+  - `previewDefaults`: preset, appearance, theme and Energy used when saved preview choices are absent or invalid.
+
+  The app initializes the title and favicon, uses the configured UI label throughout the shell and builds route titles with `pageTitle()`. No service, remote config or duplicate branding in `index.html` is needed. The fixed CLI entries retain their explicit preset/appearance defaults; they do not load preview preferences. Workspace/package names are separate build-time configuration.
+
 - Generate your brand palettes using the official Material schematic. For the base Product palette:
 
   ```sh

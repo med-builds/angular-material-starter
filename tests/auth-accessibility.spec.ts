@@ -1,5 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
+import { useProductPreview } from './support/product-preview';
 import { expect, test, type Page } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => useProductPreview(page));
 
 const origin = 'http://127.0.0.1:4203';
 const routes = ['sign-in', 'register', 'verify-email', 'forgot-password', 'reset-password'];

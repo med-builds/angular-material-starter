@@ -60,6 +60,7 @@ Source of truth:
 - `src/material-theme.scss` and Sass partials under `src/styles/`: Material theme, visual tokens and public component overrides.
 - `src/styles.css`, `material-tokens.css`, `expressive.css`: Tailwind layout, token aliases and responsive utility definitions.
 - `src/app/core/design-system/material-defaults.ts`: shared Material behavior and overlay/form defaults.
+- `src/app/core/config/app-identity.ts`: central app name, brand assets, storage namespace and preview defaults. Use its brand and page-title helpers; do not duplicate app names or icon paths in templates or `index.html`.
 - `src/presets/`: fixed CLI entries. Preview settings live in core/presets; do not import the preview preferences into fixed entries.
 
 Rules:

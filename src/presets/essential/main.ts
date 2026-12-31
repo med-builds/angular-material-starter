@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { App } from '../../app/app';
 import { configureApplication } from '../../app/core/config/application-config';
+import { pageTitle } from '../../app/core/config/app-identity';
 import { applyAppearance } from '../../app/core/design-system/appearance';
 import {
   STARTER_PRESET,
@@ -20,7 +21,7 @@ const config = configureApplication([
       {
         path: '',
         pathMatch: 'full',
-        title: 'Home | Starter',
+        title: pageTitle('Home'),
         loadComponent: () =>
           import('../../app/features/home/pages/home-page').then((m) => m.HomePage),
       },

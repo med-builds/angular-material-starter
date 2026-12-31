@@ -23,6 +23,12 @@ npm start
 
 Open [localhost:4200](http://localhost:4200). The default app exposes a working, removable Projects example, with five presets and independent appearance, color scheme and Energy controls. Project changes are local to the current session; authentication is disabled in this default build.
 
+## App identity
+
+Edit [`src/app/core/config/app-identity.ts`](src/app/core/config/app-identity.ts) to set the application name, optional short name/logo, favicon, app ID and default preview preset, appearance, theme and Energy. Add brand assets under `public/`. The shell, accessible brand labels, browser titles and initial favicon use the same configuration.
+
+Fixed CLI entries still choose their explicit preset and appearance. Brand colors remain in the generated Material palettes. See [the adoption guide](docs/adopting.md#establish-your-identity).
+
 ## Application presets
 
 Each preset has its own generated color palette, Material overrides and layout. The application foundation stays the same.

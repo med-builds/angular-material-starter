@@ -1,11 +1,12 @@
 import { Routes } from '@angular/router';
+import { pageTitle } from '../../core/config/app-identity';
 import { requireSession } from '../../core/auth/guards/require-session';
 import { AuthMode } from './models/auth';
 
 const formPage = () => import('./pages/auth-form/auth-form').then((m) => m.AuthForm);
 const formRoute = (path: AuthMode, title: string) => ({
   path,
-  title,
+  title: pageTitle(title),
   data: { mode: path },
   loadComponent: formPage,
 });
@@ -17,7 +18,7 @@ export const authRoutes: Routes = [
   formRoute('reset-password', 'Reset password'),
   {
     path: 'account',
-    title: 'My account',
+    title: pageTitle('My account'),
     canActivate: [requireSession],
     loadComponent: () => import('./pages/account/account').then((m) => m.Account),
   },

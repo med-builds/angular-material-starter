@@ -1,4 +1,8 @@
 import { expect, test } from '@playwright/test';
+import { pageTitle } from '../src/app/core/config/app-identity';
+import { useProductPreview } from './support/product-preview';
+
+test.beforeEach(async ({ page }) => useProductPreview(page));
 
 test('projects demo creates, edits, filters and confirms deletion', async ({ page }) => {
   const apiCalls: string[] = [];
@@ -8,7 +12,7 @@ test('projects demo creates, edits, filters and confirms deletion', async ({ pag
     if (new URL(request.url()).pathname.startsWith('/api/')) apiCalls.push(request.url());
   });
   await page.goto('/');
-  await expect(page).toHaveTitle('Projects | Starter');
+  await expect(page).toHaveTitle(pageTitle('Projects'));
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'New project' }).click();

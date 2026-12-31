@@ -1,6 +1,7 @@
 import { DOCUMENT, Service, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BrowserStorage } from '../storage/browser-storage';
+import { appIdentity, previewPreferencesKey } from '../config/app-identity';
 import {
   Appearance,
   ColorScheme,
@@ -15,7 +16,7 @@ import {
   starterPresets,
 } from './starter-preset';
 
-export const PREVIEW_PREFERENCES_KEY = 'angular-material-starter:preview:v1';
+export const PREVIEW_PREFERENCES_KEY = previewPreferencesKey;
 
 interface Preferences {
   preset: StarterPreset;
@@ -24,12 +25,7 @@ interface Preferences {
   energy: boolean;
 }
 
-const defaults: Preferences = {
-  preset: 'product',
-  appearance: 'expressive',
-  theme: 'system',
-  energy: false,
-};
+const defaults: Preferences = appIdentity.previewDefaults;
 
 function parsePreferences(raw: string | null): Preferences {
   if (!raw) return { ...defaults };
@@ -48,7 +44,7 @@ function parsePreferences(raw: string | null): Preferences {
           ? appearance
           : defaults.appearance,
       theme: theme === 'light' || theme === 'dark' || theme === 'system' ? theme : defaults.theme,
-      energy: data['energy'] === true,
+      energy: typeof data['energy'] === 'boolean' ? data['energy'] : defaults.energy,
     };
   } catch {
     return { ...defaults };

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EMPTY } from 'rxjs';
+import { appIdentity } from '../config/app-identity';
 import { BrowserStorage } from '../storage/browser-storage';
 import { PreviewPreferences, PREVIEW_PREFERENCES_KEY } from './preview-preferences';
 
@@ -50,9 +51,9 @@ describe('PreviewPreferences', () => {
       }),
     );
     const preferences = TestBed.inject(PreviewPreferences);
-    expect(preferences.preset()).toBe('product');
+    expect(preferences.preset()).toBe(appIdentity.previewDefaults.preset);
     expect(preferences.appearance()).toBe('standard');
-    expect(preferences.theme()).toBe('system');
+    expect(preferences.theme()).toBe(appIdentity.previewDefaults.theme);
     localStorage.setItem(PREVIEW_PREFERENCES_KEY, '{invalid');
     window.dispatchEvent(
       new StorageEvent('storage', {
@@ -60,9 +61,9 @@ describe('PreviewPreferences', () => {
         storageArea: localStorage,
       }),
     );
-    expect(preferences.preset()).toBe('product');
-    expect(preferences.appearance()).toBe('expressive');
-    expect(preferences.theme()).toBe('system');
+    expect(preferences.preset()).toBe(appIdentity.previewDefaults.preset);
+    expect(preferences.appearance()).toBe(appIdentity.previewDefaults.appearance);
+    expect(preferences.theme()).toBe(appIdentity.previewDefaults.theme);
   });
 
   it('persists only validated choices, restores native cross-tab changes and never echoes them', () => {
@@ -90,17 +91,17 @@ describe('PreviewPreferences', () => {
       expect(preferences.preset()).toBe('content');
       expect(root.dataset['theme']).toBe('light');
       expect(root.hasAttribute('data-density')).toBe(false);
-      expect(preferences.energy()).toBe(false);
-      expect(root.hasAttribute('data-energy')).toBe(false);
+      expect(preferences.energy()).toBe(appIdentity.previewDefaults.energy);
+      expect(root.hasAttribute('data-energy')).toBe(appIdentity.previewDefaults.energy);
       expect(save).not.toHaveBeenCalled();
       localStorage.removeItem(PREVIEW_PREFERENCES_KEY);
       window.dispatchEvent(
         new StorageEvent('storage', { key: PREVIEW_PREFERENCES_KEY, storageArea: localStorage }),
       );
-      expect(preferences.preset()).toBe('product');
-      expect(preferences.appearance()).toBe('expressive');
-      expect(preferences.theme()).toBe('system');
-      expect(root.hasAttribute('data-theme')).toBe(false);
+      expect(preferences.preset()).toBe(appIdentity.previewDefaults.preset);
+      expect(preferences.appearance()).toBe(appIdentity.previewDefaults.appearance);
+      expect(preferences.theme()).toBe(appIdentity.previewDefaults.theme);
+      expect(root.hasAttribute('data-theme')).toBe(appIdentity.previewDefaults.theme !== 'system');
       expect(save).not.toHaveBeenCalled();
     } finally {
       save.mockRestore();
@@ -117,7 +118,7 @@ describe('PreviewPreferences', () => {
       ],
     });
     const preferences = TestBed.inject(PreviewPreferences);
-    expect(preferences.preset()).toBe('product');
+    expect(preferences.preset()).toBe(appIdentity.previewDefaults.preset);
     preferences.setPreset('content');
     preferences.setAppearance('standard');
     preferences.setTheme('dark');

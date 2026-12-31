@@ -13,18 +13,26 @@
       authPage() || preset() === 'product' || preset() === 'content' || preset() === 'intelligence'
     "
   >
+    <ng-template #brand>
+      @if (identity.logoUrl; as logo) {
+        <img [src]="logo" width="32" height="32" alt="" class="size-8 shrink-0 object-contain" />
+      }
+      <span class="min-w-0 wrap-anywhere">{{ brandName }}</span>
+    </ng-template>
     @if (authPage()) {
       <a
         routerLink="/"
-        aria-label="Starter home"
-        class="inline-flex min-h-12 items-center rounded-sm type-title-lg-emphasized text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >Starter</a
+        [attr.aria-label]="brandName + ' home'"
+        class="inline-flex min-w-0 min-h-12 items-center gap-2 rounded-sm type-title-lg-emphasized text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
+        <ng-container *ngTemplateOutlet="brand" />
+      </a>
     } @else {
       <span
-        class="type-title-lg text-on-surface essential:type-title-md business:type-title-md product:type-title-lg-emphasized content:type-title-lg intelligence:type-title-lg-emphasized"
-        >Starter</span
+        class="inline-flex min-w-0 items-center gap-2 type-title-lg text-on-surface essential:type-title-md business:type-title-md product:type-title-lg-emphasized content:type-title-lg intelligence:type-title-lg-emphasized"
       >
+        <ng-container *ngTemplateOutlet="brand" />
+      </span>
     }
     @if (
       accountLoader &&

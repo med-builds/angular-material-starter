@@ -1,4 +1,5 @@
 import { InjectionToken, Type, WritableSignal, signal } from '@angular/core';
+import { appIdentity } from '../config/app-identity';
 
 export const starterPresets = [
   { id: 'essential', label: 'Essential' },
@@ -15,7 +16,7 @@ export function applyStarterPreset(document: Document, preset: StarterPreset): v
 }
 
 export const STARTER_PRESET = new InjectionToken<WritableSignal<StarterPreset>>('Starter preset', {
-  factory: () => signal<StarterPreset>('product'),
+  factory: () => signal<StarterPreset>(appIdentity.previewDefaults.preset),
 });
 
 // The selector is supplied by the default starter and public demo entries, not fixed preset builds.

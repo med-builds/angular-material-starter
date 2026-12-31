@@ -78,7 +78,7 @@ Design references: [Apple design principles](https://developer.apple.com/design/
 
 Use `applyAppearance(document, 'standard')`, `applyColorScheme(document, 'system')` or the corresponding options from `src/app/core/design-system/appearance.ts`. In a fixed entry set the desired defaults before bootstrap, or pass appearance to `bootstrapWorkspace()` for a workspace preset. Changing appearance does not change palette or layout. High contrast and reduced motion continue to honor system preferences.
 
-The default preview keeps four independent choices in the validated `angular-material-starter:preview:v1` BrowserStorage record: preset (Product), appearance (Expressive), theme (System) and Energy (Off). Invalid or inaccessible storage falls back safely; native storage events synchronize other tabs. No account identity, tokens or project data are persisted by preview preferences. An explicit theme preference can be implemented in a fixed app using [the theme recipe](recipes.md#manual-theme-preference).
+The default preview reads `previewDefaults` from [app-identity.ts](../src/app/core/config/app-identity.ts): Product, Expressive, System and Energy Off. The four choices persist independently in the validated `<app-id>:preview:v1` BrowserStorage record. A fixed entry overrides the preview preset and appearance with its explicit CLI selection. Invalid or inaccessible storage falls back safely; native storage events synchronize other tabs. No account identity, tokens or project data are persisted by preview preferences. An explicit theme preference can be implemented in a fixed app using [the theme recipe](recipes.md#manual-theme-preference).
 
 ## Optional AI-era energy layer
 

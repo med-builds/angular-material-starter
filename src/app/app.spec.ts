@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { App } from './app';
 import { appConfig } from './app.config';
+import { appIdentity, brandName, pageTitle } from './core/config/app-identity';
 
 describe('Starter', () => {
   beforeEach(async () => {
@@ -21,11 +22,14 @@ describe('Starter', () => {
     await fixture.whenStable();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelector('app-shell header')?.textContent).toContain('Starter');
+    expect(root.querySelector('app-shell header')?.textContent).toContain(brandName());
     expect(root.querySelector('app-shell main app-projects-page h1')?.textContent).toContain(
       'Projects',
     );
-    expect(document.title).toBe('Projects | Starter');
+    expect(document.title).toBe(pageTitle('Projects'));
+    expect(document.head.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe(
+      appIdentity.faviconUrl,
+    );
   });
 
   it('redirects unmatched URLs to the single page', async () => {
@@ -35,7 +39,7 @@ describe('Starter', () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelector('main h1').textContent).toContain('Projects');
     expect(TestBed.inject(Router).url).toBe('/');
-    expect(document.title).toBe('Projects | Starter');
+    expect(document.title).toBe(pageTitle('Projects'));
   });
 
   it('enables Angular router input binding', () => {

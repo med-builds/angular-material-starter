@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { appIdentity, brandName } from '../src/app/core/config/app-identity';
+import { useProductPreview } from './support/product-preview';
 
 const demo = 'http://127.0.0.1:4203';
 
@@ -8,6 +10,7 @@ test('presets switch the same working project feature and keep appearance indepe
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await useProductPreview(page);
   await page.goto(demo);
   const preset = page.getByRole('combobox', { name: 'Application preset' });
   const appearance = page.getByRole('combobox', { name: 'Appearance' });
@@ -63,6 +66,7 @@ test('business preset adapts to mobile, touch, dark and high contrast without ov
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'dark', contrast: 'more', reducedMotion: 'reduce' });
+  await useProductPreview(page);
   await page.goto(demo);
   await page.getByRole('combobox', { name: 'Application preset' }).selectOption('business');
   await page.getByRole('combobox', { name: 'Appearance' }).selectOption('compact');
@@ -91,6 +95,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       test.setTimeout(60_000);
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.emulateMedia({ colorScheme, contrast, reducedMotion: 'reduce' });
+      await useProductPreview(page);
       await page.goto(demo);
       await page.getByRole('combobox', { name: 'Appearance' }).selectOption('standard');
       const picker = page.getByRole('combobox', { name: 'Application preset' });
@@ -210,7 +215,7 @@ test('normal starter homepage exposes both selectors without enabling mock auth'
   const main = page.getByRole('main');
   const picker = main.getByRole('combobox', { name: 'Application preset' });
   const appearance = main.getByRole('combobox', { name: 'Appearance' });
-  await expect(picker).toHaveValue('product');
+  await expect(picker).toHaveValue(appIdentity.previewDefaults.preset);
   await picker.selectOption('business');
   await appearance.selectOption('compact');
   await expect(page.locator('html')).toHaveAttribute('data-preset', 'business');
@@ -229,6 +234,7 @@ test('preset identity changes the actual reading and work layouts, not only toke
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await useProductPreview(page);
   await page.goto(demo);
   const picker = page.getByRole('combobox', { name: 'Application preset' });
   const appearance = page.getByRole('combobox', { name: 'Appearance' });
@@ -278,7 +284,7 @@ test('preset identity changes the actual reading and work layouts, not only toke
   await expect(authHeading).toBeVisible();
   const authSection = page.locator('app-auth-form > section');
   await expect(authSection).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px$/);
-  await page.getByRole('link', { name: 'Starter home' }).click();
+  await page.getByRole('link', { name: brandName() + ' home' }).click();
   await picker.selectOption('product');
   await appearance.selectOption('expressive');
   await page.getByRole('link', { name: 'Sign in', exact: true }).click();
@@ -291,6 +297,7 @@ test('Content reader preserves selection through editing and filtering, and fall
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await useProductPreview(page);
   await page.goto(demo);
   await page.getByRole('combobox', { name: 'Application preset' }).selectOption('content');
   await page.getByRole('combobox', { name: 'Appearance' }).selectOption('standard');
@@ -336,6 +343,7 @@ test('Content reader reflows at 320px with a native selection control and high c
 }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.emulateMedia({ colorScheme: 'dark', contrast: 'more', reducedMotion: 'reduce' });
+  await useProductPreview(page);
   await page.goto(demo);
   await page.getByRole('combobox', { name: 'Application preset' }).selectOption('content');
   await page.getByRole('combobox', { name: 'Appearance' }).selectOption('standard');
@@ -365,6 +373,7 @@ test('preview preferences persist on reload, synchronize tabs, and explicit them
   context,
 }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await useProductPreview(page);
   await page.goto('/');
   const root = page.locator('html');
   const body = page.locator('body');
@@ -430,8 +439,8 @@ test('preview selectors work when storage is blocked and do not persist auth sta
   await expect(page.locator('html')).toHaveAttribute('data-preset', 'content');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.reload();
-  await expect(preset).toHaveValue('product');
-  await expect(theme).toHaveValue('system');
+  await expect(preset).toHaveValue(appIdentity.previewDefaults.preset);
+  await expect(theme).toHaveValue(appIdentity.previewDefaults.theme);
   expect(errors).toEqual([]);
   expect(calls).toEqual([]);
 });
@@ -442,6 +451,7 @@ test('energy is opt-in, preset-aware, independently persistent and contrast-safe
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await useProductPreview(page);
   await page.goto(demo);
   const energy = page.getByRole('combobox', { name: 'Energy' });
   const preset = page.getByRole('combobox', { name: 'Application preset' });
@@ -480,6 +490,7 @@ test('Product energy uses the licensed local display font only when needed', asy
     if (request.resourceType() === 'font') fonts.push(request.url());
   });
   await page.setViewportSize({ width: 390, height: 844 });
+  await useProductPreview(page);
   await page.goto(demo);
   const energy = page.getByRole('combobox', { name: 'Energy' });
   const preset = page.getByRole('combobox', { name: 'Application preset' });
@@ -522,6 +533,7 @@ test('energy activity appears only during a real authentication request and clea
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await useProductPreview(page);
   await page.goto(demo);
   await page.getByRole('combobox', { name: 'Energy' }).selectOption('on');
   await page.getByRole('link', { name: 'Sign in', exact: true }).click();
@@ -570,6 +582,7 @@ test('local Material Symbols retain action labels, real completion fill and pres
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await useProductPreview(page);
   await page.goto(demo);
   const preset = page.getByRole('combobox', { name: 'Application preset' });
   await expect(page.getByRole('button', { name: 'New project', exact: true })).toBeVisible();
@@ -631,6 +644,7 @@ test('Intelligence has its own supporting pane, energy focus and working project
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
+  await useProductPreview(page);
   await page.goto(demo);
   const preset = page.getByRole('combobox', { name: 'Application preset' });
   const appearance = page.getByRole('combobox', { name: 'Appearance' });
@@ -718,6 +732,7 @@ test('Intelligence filters are reversible, keyboard operable and keep totals ind
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'dark', contrast: 'more', reducedMotion: 'reduce' });
+  await useProductPreview(page);
   await page.goto(demo);
   const preset = page.getByRole('combobox', { name: 'Application preset' });
   await preset.selectOption('intelligence');

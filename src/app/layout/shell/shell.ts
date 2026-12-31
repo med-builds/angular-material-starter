@@ -1,4 +1,4 @@
-import { NgComponentOutlet } from '@angular/common';
+import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   Type,
@@ -11,10 +11,11 @@ import {
 import { Router, RouterLink, RouterOutlet, isActive } from '@angular/router';
 import { PRESET_PREVIEW, STARTER_PRESET } from '../../core/presets/starter-preset';
 import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config';
+import { appIdentity, brandName } from '../../core/config/app-identity';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, NgComponentOutlet],
+  imports: [RouterOutlet, RouterLink, NgComponentOutlet, NgTemplateOutlet],
   templateUrl: './shell.html',
 })
 export class Shell {
@@ -26,6 +27,8 @@ export class Shell {
     fragment: 'ignored',
     matrixParams: 'ignored',
   });
+  protected readonly identity = appIdentity;
+  protected readonly brandName = brandName();
   protected readonly preset = inject(STARTER_PRESET);
   protected readonly preview = inject(PRESET_PREVIEW);
   protected readonly business = computed(() => this.preset() === 'business' && !this.authPage());
