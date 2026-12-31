@@ -42,8 +42,9 @@ test('registration, email verification, password recovery and repeat login', asy
   await page.getByRole('button', { name: 'Sign out' }).click();
   await page.getByRole('link', { name: 'Sign in' }).click();
   await page.getByRole('link', { name: 'Forgot password?' }).click();
-  await page.getByLabel('Email address').fill('new@example.test');
-  await page.getByRole('button', { name: 'Send code' }).click();
+  const recovery = page.getByRole('form', { name: 'Forgot password?' });
+  await recovery.getByLabel('Email address').fill('new@example.test');
+  await recovery.getByRole('button', { name: 'Send code' }).click();
   await expect(page.getByRole('heading', { name: 'Reset password' })).toBeVisible();
   await page.getByLabel('Reset code').fill('123456');
   await page.getByLabel('New password', { exact: true }).fill('sample-new-password');

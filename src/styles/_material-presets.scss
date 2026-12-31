@@ -211,6 +211,18 @@
         outlined-container-shape: var(--mat-sys-corner-large),
       )
     );
+    // Native filter chips keep selection visible without another dropdown.
+    @include mat.chips-overrides(
+      (
+        container-shape-radius: var(--mat-sys-corner-full),
+        container-height: 3rem,
+        elevated-selected-container-color: var(--mat-sys-primary-container),
+        selected-label-text-color: var(--mat-sys-on-primary-container),
+        with-icon-selected-icon-color: var(--mat-sys-on-primary-container),
+        selected-focus-state-layer-color: var(--mat-sys-on-primary-container),
+        selected-hover-state-layer-color: var(--mat-sys-on-primary-container),
+      )
+    );
     .design-intelligence-search mat-form-field:first-child {
       @include mat.form-field-overrides(
         (

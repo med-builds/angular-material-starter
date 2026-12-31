@@ -117,6 +117,17 @@ The underlying route, data, validation and Material controls stay shared.
   The project descriptions are the reference reading content, not a fictional
   CMS or documentation backend. No authentication is enabled by default.
 
+- **Intelligence — calm, task-first workspace.** Cobalt and cyan, neutral
+  surfaces, Google Sans Flex display roles, and a single search field with
+  native Material filter chips. A live result count and reversible filters keep
+  the user in control; the supporting overview uses actual workspace totals
+  independently of search. On small screens the overview follows the results.
+  Energy is reserved for actual focus, progress or requests, and is independently
+  removable. Inspired by [Google's AI-era visual identity](https://design.google/library/google-ai-era-visual-identity),
+  [Gemini's adaptive interfaces](https://design.google/library/the-next-interface-gemini),
+  and [Material search and filter chips](https://m3.material.io/components/chips/guidelines).
+  No inference, generated content, or AI backend is implied.
+
 The centralized Tailwind `essential:`, `business:`, `product:`, `content:` and `intelligence:` variants
 scope layout and existing semantic utilities to the root identity. Component
 tokens remain exclusively in the Material theme. No extra UI framework,

@@ -712,3 +712,56 @@ test('Intelligence has its own supporting pane, energy focus and working project
   await page.reload();
   await expect(preset).toHaveValue('intelligence');
 });
+
+test('Intelligence filters are reversible, keyboard operable and keep totals independent', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark', contrast: 'more', reducedMotion: 'reduce' });
+  await page.goto(demo);
+  const preset = page.getByRole('combobox', { name: 'Application preset' });
+  await preset.selectOption('intelligence');
+  const search = page.getByRole('searchbox', { name: 'Search projects' });
+  const filters = page.getByRole('listbox', { name: 'Filter by status' });
+  const status = page.getByRole('status').filter({ hasText: 'of 3 projects' });
+  const active = filters.getByRole('option', { name: 'In progress' });
+  const planned = filters.getByRole('option', { name: 'Planned' });
+  const completed = filters.getByRole('option', { name: 'Completed' });
+  await expect(filters).toBeVisible();
+  await expect(status).toHaveText('3 of 3 projects');
+  await active.focus();
+  await active.press('Space');
+  await expect(active).toHaveAttribute('aria-selected', 'true');
+  await expect(status).toHaveText('1 of 3 projects');
+  expect((await active.boundingBox())!.height).toBeGreaterThanOrEqual(48);
+  await search.fill('API');
+  await expect(status).toHaveText('0 of 3 projects');
+  await expect(page.getByText('No matching projects')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(search).toBeFocused();
+  await expect(status).toHaveText('3 of 3 projects');
+  await expect(active).toHaveAttribute('aria-selected', 'false');
+  await planned.click();
+  await expect(page.getByRole('heading', { name: 'API integration' })).toBeVisible();
+  await expect(status).toHaveText('1 of 3 projects');
+  await completed.click();
+  await expect(planned).toHaveAttribute('aria-selected', 'false');
+  await expect(completed).toHaveAttribute('aria-selected', 'true');
+  await completed.click();
+  await expect(completed).toHaveAttribute('aria-selected', 'false');
+  await expect(status).toHaveText('3 of 3 projects');
+  await expect(page.getByRole('complementary', { name: 'Project overview' })).toBeVisible();
+  await planned.click();
+  await preset.selectOption('business');
+  await expect(page.getByRole('combobox', { name: 'Filter by status' })).toHaveValue('planned');
+  await preset.selectOption('intelligence');
+  await expect(planned).toHaveAttribute('aria-selected', 'true');
+  await expect(status).toHaveText('1 of 3 projects');
+  const axe = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations).toEqual([]);
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.evaluate(() => (document.documentElement.style.fontSize = '200%'));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

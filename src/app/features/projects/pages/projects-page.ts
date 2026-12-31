@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { MatButton } from '@angular/material/button';
+import { MatChipListbox, MatChipOption } from '@angular/material/chips';
 import { MatIcon } from '@angular/material/icon';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -34,6 +35,8 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
   imports: [
     NgTemplateOutlet,
     MatButton,
+    MatChipListbox,
+    MatChipOption,
     MatIcon,
     MatFormField,
     MatLabel,
@@ -62,7 +65,7 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
       <ng-template #completionPanel>
         <div
           [attr.data-has-progress]="completedProjects() > 0"
-          class="space-y-2 medium:min-w-48 design-energy-meter design-tonal-progress product:rounded-xl product:bg-tertiary-container product:p-4 product:text-on-tertiary-container product:medium:p-6 intelligence:rounded-lg intelligence:bg-surface-container intelligence:p-4"
+          class="space-y-2 medium:min-w-48 design-energy-meter design-tonal-progress product:rounded-xl product:bg-tertiary-container product:p-4 product:text-on-tertiary-container product:medium:p-6 intelligence:rounded-lg"
         >
           <p class="type-label-lg">Projects completed</p>
           <p
@@ -113,7 +116,7 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
       >
         <div class="min-w-0 space-y-6 compact:space-y-4 intelligence:space-y-4">
           <div
-            class="grid gap-3 medium:grid-cols-2 business:expanded:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] business:expanded:items-center intelligence:rounded-xl intelligence:bg-surface-container-low intelligence:p-3 intelligence:medium:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] design-intelligence-search"
+            class="grid gap-3 medium:grid-cols-2 business:expanded:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] business:expanded:items-center intelligence:rounded-xl intelligence:p-1 intelligence:grid-cols-1 design-intelligence-search"
           >
             <mat-form-field class="w-full" floatLabel="always">
               <mat-label>Search projects</mat-label>
@@ -126,29 +129,48 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
                 autocomplete="off"
               />
             </mat-form-field>
-            <mat-form-field class="w-full">
-              <mat-label>Filter by status</mat-label>
-              <select
-                #status
-                matNativeControl
-                [value]="filter()"
-                (change)="setFilter(status.value)"
-              >
-                <option value="all">All statuses</option>
-                @for (status of statuses; track status.value) {
-                  <option [value]="status.value">{{ status.label }}</option>
-                }
-              </select>
-            </mat-form-field>
+            @if (!intelligence()) {
+              <mat-form-field class="w-full">
+                <mat-label>Filter by status</mat-label>
+                <select #status matNativeControl (change)="setFilter(status.value)">
+                  <option value="all" [selected]="filter() === 'all'">All statuses</option>
+                  @for (status of statuses; track status.value) {
+                    <option [value]="status.value" [selected]="filter() === status.value">
+                      {{ status.label }}
+                    </option>
+                  }
+                </select>
+              </mat-form-field>
+            }
             @if (business()) {
               <div class="design-touch-actions medium:col-span-2 expanded:col-span-1">
                 <ng-container *ngTemplateOutlet="newProjectAction" />
               </div>
             }
           </div>
-          <p id="projects-list" class="type-label-lg text-on-surface-variant">
-            {{ filteredProjects().length }} of {{ projects().length }} projects
-          </p>
+          @if (intelligence()) {
+            @defer (when intelligence()) {
+              <mat-chip-listbox
+                aria-label="Filter by status"
+                [value]="filter() === 'all' ? null : filter()"
+                (change)="setFilter($event.value)"
+              >
+                @for (status of statuses; track status.value) {
+                  <mat-chip-option [value]="status.value">{{ status.label }}</mat-chip-option>
+                }
+              </mat-chip-listbox>
+            }
+          }
+          <div class="flex flex-wrap items-center justify-between gap-2 design-touch-actions">
+            <p id="projects-list" role="status" class="type-label-lg text-on-surface-variant">
+              {{ filteredProjects().length }} of {{ projects().length }} projects
+            </p>
+            @if (intelligence() && (query() || filter() !== 'all')) {
+              <button matButton type="button" (click)="clearFilters(); search.focus()">
+                Clear filters
+              </button>
+            }
+          </div>
           @if (filteredProjects().length) {
             @if (business()) {
               <div class="hidden expanded:block">
@@ -182,9 +204,11 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
               title="No matching projects"
               description="Try a different search or status."
             >
-              <button matButton="outlined" type="button" (click)="clearFilters()">
-                Clear filters
-              </button>
+              @if (!intelligence()) {
+                <button matButton="outlined" type="button" (click)="clearFilters()">
+                  Clear filters
+                </button>
+              }
             </app-empty-state>
           } @else {
             <app-empty-state title="No projects yet" description="Create a project to get started.">
@@ -262,7 +286,7 @@ export class ProjectsPage {
     );
   });
 
-  protected setFilter(value: string): void {
+  protected setFilter(value: string | null | undefined): void {
     const status = projectStatuses.find((option) => option.value === value)?.value;
     this.filter.set(status ?? 'all');
   }
