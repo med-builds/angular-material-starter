@@ -47,7 +47,10 @@ describe('Starter', () => {
     const submit = await loader.getHarness(MatButtonHarness.with({ text: 'Validate' }));
     await submit.click();
     expect(await field.getTextErrors()).toContain('Enter a project name.');
-    await input.setValue('New app');
+    await input.setValue('   ');
+    await submit.click();
+    expect(await field.getTextErrors()).toContain('Enter a non-blank project name.');
+    await input.setValue('  New app  ');
     expect(await field.getTextErrors()).toEqual([]);
     await submit.click();
     expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain(

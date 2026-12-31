@@ -1,4 +1,5 @@
 import { DOCUMENT, inject, Service } from '@angular/core';
+import { EMPTY, filter, fromEvent, map, Observable } from 'rxjs';
 
 export type StorageArea = 'local' | 'session';
 
@@ -34,6 +35,24 @@ export class BrowserStorage {
       return true;
     } catch {
       return false;
+    }
+  }
+
+  /** Changes made by other documents sharing this storage area. */
+  changes(key: string, area: StorageArea = 'local'): Observable<string | null> {
+    try {
+      const view = this.document.defaultView;
+      const storage = this.storage(area);
+      if (!view || !storage) return EMPTY;
+
+      return fromEvent<StorageEvent>(view, 'storage').pipe(
+        filter(
+          (event) => event.storageArea === storage && (event.key === key || event.key === null),
+        ),
+        map(() => this.get(key, area)),
+      );
+    } catch {
+      return EMPTY;
     }
   }
 

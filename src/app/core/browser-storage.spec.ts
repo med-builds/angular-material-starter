@@ -24,6 +24,27 @@ describe('BrowserStorage', () => {
     expect(storage.get(TEST_KEY)).toBeNull();
   });
 
+  it('observes only matching changes and reads the latest value, including removal', () => {
+    const storage = TestBed.inject(BrowserStorage);
+    const values: (string | null)[] = [];
+    const subscription = storage.changes(TEST_KEY).subscribe((value) => values.push(value));
+    const dispatch = (key: string | null, storageArea: Storage) =>
+      window.dispatchEvent(new StorageEvent('storage', { key, storageArea }));
+
+    storage.set(TEST_KEY, 'latest');
+    dispatch(TEST_KEY, sessionStorage);
+    dispatch('unrelated', localStorage);
+    expect(values).toEqual([]);
+    dispatch(TEST_KEY, localStorage);
+    storage.remove(TEST_KEY);
+    dispatch(null, localStorage);
+    expect(values).toEqual(['latest', null]);
+
+    subscription.unsubscribe();
+    dispatch(TEST_KEY, localStorage);
+    expect(values).toEqual(['latest', null]);
+  });
+
   it('returns safe results when there is no browser window', () => {
     TestBed.configureTestingModule({
       providers: [{ provide: DOCUMENT, useValue: { defaultView: null } }],
@@ -32,6 +53,7 @@ describe('BrowserStorage', () => {
     expect(storage.get(TEST_KEY)).toBeNull();
     expect(storage.set(TEST_KEY, 'value')).toBe(false);
     expect(storage.remove(TEST_KEY)).toBe(false);
+    expect(storage.changes(TEST_KEY).subscribe().closed).toBe(true);
   });
 
   it('handles browser storage access denied by privacy settings', () => {
@@ -57,6 +79,7 @@ describe('BrowserStorage', () => {
       expect(storage.get(TEST_KEY, area)).toBeNull();
       expect(storage.set(TEST_KEY, 'value', area)).toBe(false);
       expect(storage.remove(TEST_KEY, area)).toBe(false);
+      expect(storage.changes(TEST_KEY, area).subscribe().closed).toBe(true);
     }
   });
 

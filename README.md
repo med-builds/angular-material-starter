@@ -82,8 +82,9 @@ Pages use their feature's UI, data-access and models. Presentational UI uses
 models and shared UI; it does not inject data services. Features never import
 from other features. Core and shared never import from features. Routes and
 pages load through the Angular router's built-in lazy loading. Home demonstrates
-a working Signal Forms field with Material validation and a local validation
-result; it does not persist project data or use a backend.
+a working Signal Forms field with required and non-blank Material validation
+and a trimmed local validation result; it does not persist project data or use
+a backend.
 
 ## App-wide configuration
 
@@ -201,8 +202,12 @@ this.storage.remove('draft-step', 'session');
 ```
 
 Reads return a string or `null`; writes and removals return whether they
-succeeded. Browser privacy restrictions, unavailable storage on the server,
-and quota errors do not crash the app. A failed write never claims persistence.
+succeeded. `changes(key, area)` observes native storage events from other
+documents (not the document making the write), including removal and clearing.
+Use Angular's `takeUntilDestroyed()` to scope a subscription to its consumer.
+It does not maintain a second cache or broadcast messages. Browser privacy
+restrictions, unavailable storage on the server, and quota errors do not crash
+the app. A failed write never claims persistence.
 Use feature-owned serialization and validation for structured values; do not
 store secrets, authentication tokens or sensitive personal data. There is no
 global clear, storage cache, or state-management framework.
@@ -210,7 +215,8 @@ global clear, storage cache, or state-management framework.
 ## Color scheme
 
 System is the default. The optional shell setting offers System, Light and Dark,
-persisting the preference when local storage is available. All three use the
+persisting the preference when local storage is available and synchronizing
+it across open tabs through native storage events. All three use the
 same Material tokens, including high contrast. `data-theme` controls the color
 scheme independently of `data-design` (Expressive). For a system-only app,
 remove the shell selector and its `ThemePreference` injection; CSS follows
@@ -356,6 +362,8 @@ Official references: [Angular style guide](https://angular.dev/style-guide),
 [Angular resources](https://angular.dev/guide/signals/resource),
 [Lazy service injection](https://angular.dev/guide/di/lazy-loading-services),
 [Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API),
+[Native storage event](https://developer.mozilla.org/en-US/docs/Web/API/Window/storage_event),
+[Angular subscription cleanup](https://angular.dev/api/core/rxjs-interop/takeUntilDestroyed),
 [Angular error handling](https://angular.dev/best-practices/error-handling),
 [Angular route input binding](https://angular.dev/api/router/withComponentInputBinding),
 [Angular router scrolling](https://angular.dev/api/router/withInMemoryScrolling),

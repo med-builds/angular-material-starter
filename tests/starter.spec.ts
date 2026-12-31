@@ -58,6 +58,34 @@ test('theme follows OS, remembers explicit choice and stays independent of Expre
   await expect(action).not.toHaveCSS('background-color', normal);
 });
 
+test('theme preference stays synchronized across tabs without reloading', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  const other = await context.newPage();
+  await other.goto('/');
+  const theme = page.getByRole('combobox', { name: 'Theme' });
+  const otherTheme = other.getByRole('combobox', { name: 'Theme' });
+
+  await theme.selectOption('dark');
+  await expect(otherTheme).toHaveValue('dark');
+  await expect(other.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await otherTheme.selectOption('light');
+  await expect(theme).toHaveValue('light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  await other.evaluate(() => sessionStorage.setItem('color-scheme', 'dark'));
+  await other.evaluate(() => localStorage.setItem('unrelated', 'dark'));
+  await expect(theme).toHaveValue('light');
+
+  await other.evaluate(() => localStorage.removeItem('color-scheme'));
+  await expect(theme).toHaveValue('system');
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/);
+  await other.close();
+});
+
 test('Signal Forms validates without backend calls', async ({ page }) => {
   const apiCalls: string[] = [];
   page.on('request', (request) => {
@@ -73,7 +101,12 @@ test('Signal Forms validates without backend calls', async ({ page }) => {
   await expect(input).toHaveAccessibleDescription('Enter a project name.');
   expect(await input.evaluate((el: HTMLInputElement) => el.validity.valueMissing)).toBe(true);
 
-  await input.fill('New starter');
+  await input.fill('   ');
+  await submit.click();
+  await expect(page.getByText('Enter a non-blank project name.')).toBeVisible();
+  await expect(input).toBeFocused();
+
+  await input.fill('  New starter  ');
   await expect(page.getByText('Enter a project name.')).not.toBeVisible();
   await submit.click();
   await expect(page.getByRole('status')).toHaveText('Validated locally: New starter');
