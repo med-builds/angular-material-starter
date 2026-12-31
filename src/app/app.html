@@ -27,27 +27,37 @@
     <span class="mat-font-label-md hidden text-on-surface-variant medium:block"
       >Angular 22 · Material 3</span
     >
-    <button mat-icon-button [matMenuTriggerFor]="appearanceMenu" aria-label="Appearance">
+    <button mat-icon-button popovertarget="appearance-menu" aria-label="Appearance">
       <mat-icon>{{
         theme() === 'dark' ? 'dark_mode' : theme() === 'light' ? 'light_mode' : 'brightness_auto'
       }}</mat-icon>
     </button>
-    <mat-menu #appearanceMenu="matMenu">
-      @for (option of themes; track option.value) {
-        <button
-          mat-menu-item
-          role="menuitemradio"
-          [attr.aria-checked]="theme() === option.value"
-          (click)="setTheme(option.value)"
-        >
-          <mat-icon>{{ option.icon }}</mat-icon>
-          <span>{{ option.label }}</span>
-          @if (theme() === option.value) {
-            <mat-icon class="ml-auto">check</mat-icon>
-          }
-        </button>
-      }
-    </mat-menu>
+    <div
+      id="appearance-menu"
+      popover
+      role="group"
+      aria-label="Appearance options"
+      class="fixed inset-auto top-14 right-3 m-0 w-44 rounded-lg bg-surface-container p-2 text-on-surface shadow-2 medium:top-16"
+    >
+      <div class="grid gap-1">
+        @for (option of themes; track option.value) {
+          <button
+            matButton="text"
+            class="w-full justify-start"
+            [attr.aria-pressed]="theme() === option.value"
+            popovertarget="appearance-menu"
+            popovertargetaction="hide"
+            (click)="setTheme(option.value)"
+          >
+            <mat-icon>{{ option.icon }}</mat-icon>
+            <span>{{ option.label }}</span>
+            @if (theme() === option.value) {
+              <mat-icon iconPositionEnd>check</mat-icon>
+            }
+          </button>
+        }
+      </div>
+    </div>
   </mat-toolbar>
 
   <mat-sidenav-container class="min-h-0 flex-1" (backdropClick)="drawer.close()">

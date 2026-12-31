@@ -23,8 +23,8 @@ npm test -- --watch=false
 - `src/styles.css`: Tailwind layout utilities and token aliases; no Sass imports.
   Compact is the default; use `medium:` (600px), `expanded:` (840px), `large:`
   (1200px) and `xlarge:` (1600px).
-- `src/app/core/design-system.ts`: Material dependency injection defaults. Add only
-  options that a feature actually needs.
+- `src/app/core/design-system.ts`: Shared, typed Material default options. Lazy features opt into the native
+  provider tokens they use; the shell does not import unrelated UI libraries.
 
 Use Material's standalone components directly. Use `mat-font-*` for typography
 and Tailwind for responsive flex/grid and spacing, for example
@@ -49,7 +49,8 @@ References: [Angular CLI and Tailwind](https://angular.dev/guide/tailwind),
 
 The application shell has desktop navigation and a Material mobile drawer,
 route titles and keyboard focus restoration, plus a persisted system/light/dark
-appearance selector. All showcase pages are lazy-loaded routes.
+appearance selector using a native HTML popover with Material buttons. All
+showcase pages are lazy-loaded routes.
 
 - **Overview** — responsive cards and a primary action.
 - **Foundations** — live Material color, typography, shape, elevation and all five breakpoints.
@@ -63,8 +64,10 @@ The showcase uses local example state only; no backend or authentication is
 configured. Keep the shell and design-system files, then replace the example
 routes and features with your application.
 
-`provideDesignSystem()` configures outlined/dynamic form fields, the native date
-adapter, notification duration, dialog maximum width, paginator defaults, and
-tooltip delay. Material retains its own focus management; strong focus
+Shared, typed settings configure outlined/dynamic form fields, notification
+duration, dialog maximum width, paginator defaults, and tooltip delay. The
+forms feature opts into Material’s native date adapter. Each feature installs
+only its required providers; `core/snackbar-defaults.ts` reuses the snackbar
+providers across three features. Material retains its own focus management; strong focus
 indicators are enabled using its public Sass mixin. No additional UI library
 or custom control wrappers are required.

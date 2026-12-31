@@ -1,3 +1,4 @@
+import { By } from '@angular/platform-browser';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { DateAdapter } from '@angular/material/core';
@@ -8,13 +9,12 @@ import { MAT_PAGINATOR_DEFAULT_OPTIONS } from '@angular/material/paginator';
 import { MAT_TOOLTIP_DEFAULT_OPTIONS } from '@angular/material/tooltip';
 import { App } from './app';
 import { routes } from './app.routes';
-import { provideDesignSystem } from './core/design-system';
 
 describe('Starter shell', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), provideDesignSystem()],
+      providers: [provideRouter(routes)],
     }).compileComponents();
   });
 
@@ -40,15 +40,65 @@ describe('Starter shell', () => {
     );
   });
 
-  it('uses the shared form, date and notification defaults', () => {
-    expect(TestBed.inject(MAT_FORM_FIELD_DEFAULT_OPTIONS)).toMatchObject({
+  it('persists the selected appearance and restores it on the next shell', async () => {
+    const key = 'starter-theme';
+    const previous = localStorage.getItem(key);
+    const previousScheme = document.documentElement.style.colorScheme;
+    try {
+      const fixture = TestBed.createComponent(App);
+      fixture.detectChanges();
+      const buttons = fixture.nativeElement.querySelectorAll('#appearance-menu button');
+      expect(buttons).toHaveLength(3);
+      (buttons[2] as HTMLButtonElement).click();
+      await fixture.whenStable();
+      expect(localStorage.getItem(key)).toBe('dark');
+      expect(document.documentElement.style.colorScheme).toBe('dark');
+      fixture.destroy();
+      const restored = TestBed.createComponent(App);
+      restored.detectChanges();
+      const selected = restored.nativeElement.querySelector(
+        '#appearance-menu [aria-pressed="true"]',
+      );
+      expect(selected?.textContent).toContain('Dark');
+    } finally {
+      if (previous === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, previous);
+      document.documentElement.style.colorScheme = previousScheme;
+    }
+  });
+
+  it('uses the shared form and date defaults on the lazy forms route', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/forms');
+    await fixture.whenStable();
+    const injector = fixture.debugElement.query(By.css('app-forms')).injector;
+    expect(injector.get(MAT_FORM_FIELD_DEFAULT_OPTIONS)).toMatchObject({
       appearance: 'outline',
       subscriptSizing: 'dynamic',
     });
-    expect(TestBed.inject(DateAdapter).today()).toBeInstanceOf(Date);
-    expect(TestBed.inject(MAT_SNACK_BAR_DEFAULT_OPTIONS).duration).toBe(5000);
-    expect(TestBed.inject(MAT_DIALOG_DEFAULT_OPTIONS).maxWidth).toContain('560px');
-    expect(TestBed.inject(MAT_PAGINATOR_DEFAULT_OPTIONS).pageSizeOptions).toEqual([10, 25, 50]);
-    expect(TestBed.inject(MAT_TOOLTIP_DEFAULT_OPTIONS).showDelay).toBe(300);
+    expect(injector.get(DateAdapter).today()).toBeInstanceOf(Date);
+    expect(injector.get(MAT_SNACK_BAR_DEFAULT_OPTIONS).duration).toBe(5000);
+  });
+
+  it('uses the shared paginator and form field defaults on the data route', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/data');
+    await fixture.whenStable();
+    const injector = fixture.debugElement.query(By.css('app-data')).injector;
+    expect(injector.get(MAT_PAGINATOR_DEFAULT_OPTIONS).pageSizeOptions).toEqual([10, 25, 50]);
+    expect(injector.get(MAT_FORM_FIELD_DEFAULT_OPTIONS).appearance).toBe('outline');
+  });
+
+  it('uses the shared overlay defaults on the feedback route', async () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/feedback');
+    await fixture.whenStable();
+    const injector = fixture.debugElement.query(By.css('app-feedback')).injector;
+    expect(injector.get(MAT_DIALOG_DEFAULT_OPTIONS).maxWidth).toContain('560px');
+    expect(injector.get(MAT_SNACK_BAR_DEFAULT_OPTIONS).duration).toBe(5000);
+    expect(injector.get(MAT_TOOLTIP_DEFAULT_OPTIONS).showDelay).toBe(300);
   });
 });

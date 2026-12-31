@@ -1,11 +1,16 @@
 import { AfterViewInit, Component, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconButton } from '@angular/material/button';
-import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import {
+  MAT_FORM_FIELD_DEFAULT_OPTIONS,
+  MatFormField,
+  MatLabel,
+  MatPrefix,
+} from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatSelectionList, MatListOption } from '@angular/material/list';
-import { MatPaginator } from '@angular/material/paginator';
+import { MAT_PAGINATOR_DEFAULT_OPTIONS, MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import {
   MatTableDataSource,
@@ -28,6 +33,7 @@ import {
   MatTreeNodePadding,
   MatTreeNodeToggle,
 } from '@angular/material/tree';
+import { formFieldDefaults, paginatorDefaults } from '../../core/design-system';
 
 interface ExampleRow {
   name: string;
@@ -41,6 +47,10 @@ interface ExampleNode {
 
 @Component({
   selector: 'app-data',
+  providers: [
+    { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: formFieldDefaults },
+    { provide: MAT_PAGINATOR_DEFAULT_OPTIONS, useValue: paginatorDefaults },
+  ],
   imports: [
     FormsModule,
     MatIconButton,

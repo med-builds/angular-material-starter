@@ -6,10 +6,16 @@ import { MatChipListbox, MatChipOption } from '@angular/material/chips';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatTooltip } from '@angular/material/tooltip';
+import { MAT_TOOLTIP_DEFAULT_OPTIONS, MatTooltip } from '@angular/material/tooltip';
+import { tooltipDefaults } from '../../core/design-system';
+import { snackbarProviders } from '../../core/snackbar-defaults';
 
 @Component({
   selector: 'app-actions',
+  providers: [
+    ...snackbarProviders,
+    { provide: MAT_TOOLTIP_DEFAULT_OPTIONS, useValue: tooltipDefaults },
+  ],
   imports: [
     MatBadge,
     MatButton,

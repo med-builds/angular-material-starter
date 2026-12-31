@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatAutocomplete, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
@@ -19,7 +20,14 @@ import {
   MatStartDate,
   MatEndDate,
 } from '@angular/material/datepicker';
-import { MatFormField, MatLabel, MatHint, MatError, MatSuffix } from '@angular/material/form-field';
+import {
+  MAT_FORM_FIELD_DEFAULT_OPTIONS,
+  MatFormField,
+  MatLabel,
+  MatHint,
+  MatError,
+  MatSuffix,
+} from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatRadioGroup, MatRadioButton } from '@angular/material/radio';
@@ -32,9 +40,16 @@ import {
   MatTimepickerInput,
   MatTimepickerToggle,
 } from '@angular/material/timepicker';
+import { formFieldDefaults } from '../../core/design-system';
+import { snackbarProviders } from '../../core/snackbar-defaults';
 
 @Component({
   selector: 'app-forms',
+  providers: [
+    ...provideNativeDateAdapter(),
+    { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: formFieldDefaults },
+    ...snackbarProviders,
+  ],
   imports: [
     FormsModule,
     ReactiveFormsModule,

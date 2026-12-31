@@ -2,7 +2,9 @@ import { Component, inject, signal } from '@angular/core';
 import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import {
+  MAT_DIALOG_DEFAULT_OPTIONS,
   MatDialog,
+  MatDialogConfig,
   MatDialogTitle,
   MatDialogContent,
   MatDialogActions,
@@ -14,7 +16,9 @@ import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatTooltip } from '@angular/material/tooltip';
+import { MAT_TOOLTIP_DEFAULT_OPTIONS, MatTooltip } from '@angular/material/tooltip';
+import { dialogDefaults, tooltipDefaults } from '../../core/design-system';
+import { snackbarProviders } from '../../core/snackbar-defaults';
 
 @Component({
   selector: 'app-example-dialog',
@@ -56,6 +60,15 @@ export class ExampleSheet {
 
 @Component({
   selector: 'app-feedback',
+  providers: [
+    MatDialog,
+    {
+      provide: MAT_DIALOG_DEFAULT_OPTIONS,
+      useValue: { ...new MatDialogConfig(), ...dialogDefaults },
+    },
+    ...snackbarProviders,
+    { provide: MAT_TOOLTIP_DEFAULT_OPTIONS, useValue: tooltipDefaults },
+  ],
   imports: [
     MatButton,
     MatIconButton,
