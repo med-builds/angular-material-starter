@@ -1,41 +1,40 @@
-# Optional session authentication
+# Session authentication
 
-The starter targets same-origin Spring Boot-backed web applications. Its
-authentication is **off by default**. The public showcase explicitly enables a [demo-only MSW mock backend](mock-auth.md), not a real identity provider. Only fictitious sample credentials are accepted; no real user accounts are involved.
+The starter targets same-origin applications backed by Spring Boot or an equivalent backend-for-frontend (BFF). The backend owns identity, OAuth/OIDC tokens, session cookies and authorization. Angular reads only a server-confirmed account projection. See [RFC 10017](https://www.rfc-editor.org/rfc/rfc10017.html) for the BFF pattern.
 
-The backend is the OAuth/OpenID Connect client. Keep access and refresh tokens,
-client credentials, and session management on that server; Angular consumes
-only a minimal, server-confirmed identity projection. This is the
-[backend-for-frontend pattern described in RFC 10017](https://datatracker.ietf.org/doc/html/rfc10017).
-Auth0, Keycloak, and other OIDC providers are deployment choices, not frontend
-dependencies.
+Authentication is disabled in the default starter and the Essential and Content fixed presets. Business, Product and Intelligence register the real session contract. The public Vercel demo uses a separate [sample-only mock](mock-auth.md); it is not an identity provider.
 
-## Enable it
+## Enable the session contract
 
-Once a genuine backend implements the contract below, add the following
-provider in `src/app/app.config.ts`:
+After your backend implements the [API contract](#same-origin-api-contract), register the provider in `src/app/app.config.ts` (or in the selected bootstrap configuration):
 
 ```ts
+import { configureApplication } from './core/config/application-config';
 import { provideSessionAuth } from './core/auth/config/session-auth-config';
+import { routes } from './app.routes';
 
-// In appConfig.providers:
-provideSessionAuth({
-  loadAccount: () =>
-    import('./layout/account/account-control').then((m) => m.AccountControl),
-}),
+const config = configureApplication(routes);
+
+export const appConfig = {
+  providers: [
+    ...config.providers,
+    provideSessionAuth({
+      loadAccount: () => import('./layout/account/account-control').then((m) => m.AccountControl),
+    }),
+  ],
+};
 ```
 
-The account control loads only when enabled. Omit the provider to remove
-session requests, account UI and its runtime implementation from the
-production bundle. A feature with its own account UI can call
-`provideSessionAuth()` without an account loader.
+The account control loads only when enabled. The workspace entries already register this provider in `src/presets/workspace.ts`. If you need no auth, omit the provider; the implementation and session requests are then absent from the disabled runtime.
 
-For routes that require a user, configure a functional guard:
+By default, the Sign in action opens the backend's OIDC login route. To use the optional local forms, set `formRoutes: true` in the provider and implement the additional endpoints below. Do not set `sampleAccount: true` for real users.
+
+## Protect a feature route
 
 ```ts
 import { requireSession } from './core/auth/guards/require-session';
 
-// Inside the appropriate routes array:
+// In app.routes.ts (example feature):
 {
   path: 'workspace',
   canActivate: [requireSession],
@@ -44,60 +43,28 @@ import { requireSession } from './core/auth/guards/require-session';
 }
 ```
 
-Keep `/` a public destination with a sign-in action. The guard checks a fresh
-server-provided session, waits for loading, and redirects unavailable or
-anonymous sessions to the public page. **Client route guards do not authorize
-API access**: [Angular explicitly requires server-side authorization](https://angular.dev/guide/routing/route-guards).
-Configure roles and permissions on your backend. Do not template a particular
-business role hierarchy into the starter.
+Keep a public sign-in destination unguarded. `requireSession` revalidates the session, waits for loading, and grants navigation only for an authenticated identity. Other states redirect to the public page, or to `/auth/sign-in` when forms are enabled.
 
-The existing shell retains one public page while disabled. Authentication is
-independent of the standard/Expressive design preset.
+The current sample return flow allows the account page or the public home; explicitly validate any additional internal return paths your app needs. Do not blindly navigate to a query-string return URL.
 
-## Optional account forms
-
-The starter also includes a lazy-loaded form-based authentication feature:
-sign-in, registration, email verification, password recovery/reset, and a
-guarded account page. Enable `formRoutes: true` alongside the account loader
-only if your backend implements the form endpoints below. The default OIDC
-provider redirect is unchanged when this flag is omitted. The public mock
-sets `sampleAccount: true` to show sample-only instructions and validation;
-never enable that flag for actual accounts.
-
-| Method and path                    | Request body          |
-| ---------------------------------- | --------------------- |
-| POST /api/auth/login               | email, password       |
-| POST /api/auth/register            | email, password       |
-| POST /api/auth/verify-email        | email, code           |
-| POST /api/auth/resend-verification | email                 |
-| POST /api/auth/forgot-password     | email                 |
-| POST /api/auth/reset-password      | email, code, password |
-
-All use native Angular XSRF, same-origin cookies and status responses.
-The mock returns 204 on success, 400 for invalid input, 401 for invalid
-credentials, 403 for invalid CSRF, 409 for conflicting/unverified accounts,
-and 422 for invalid verification/reset codes. Real deployments must
-implement genuine delivery, rate limiting, credential verification and
-server-side session revocation; the mock is not a production security model.
-Use the OIDC provider-owned login and account flows instead if using
-Spring Security OAuth2 login.
+**The backend must authorize every protected API request.** Client guards do not enforce server authorization. See [Angular route guards](https://angular.dev/guide/routing/route-guards).
 
 ## Same-origin API contract
 
-| Method and path         | Backend behavior                                                                                                                                                                                                                          |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/auth/session` | Always return the current session status (200 with the JSON below; 401 is also treated as anonymous). Use `Cache-Control: no-store`. Ensure a current XSRF cookie is available, including after authentication/logout.                    |
-| `GET /api/auth/login`   | Browser navigation, not AJAX. Redirect to the server's configured OIDC authorization endpoint and handle the callback server-side. Return to a fixed trusted frontend destination such as `/`.                                            |
-| `POST /api/auth/logout` | Validate the CSRF token, invalidate the backend session, and return 204. Do not redirect the AJAX request to an identity provider. Angular fetches the session again, then returns to the public route only after anonymity is confirmed. |
-| Other `/api/...`        | Spring Security authorizes each request; return 401 for unauthenticated access and 403 for denied access.                                                                                                                                 |
+| Method and path         | Backend behavior                                                                                                                                           |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/auth/session` | Return the session JSON below with `Cache-Control: no-store`. Supply a fresh readable XSRF cookie when needed. A 401 also represents an anonymous session. |
+| `GET /api/auth/login`   | Browser navigation, not AJAX. Redirect to the server's OIDC authorization endpoint and handle the callback server-side. Return to a trusted frontend path. |
+| `POST /api/auth/logout` | Validate XSRF, invalidate the backend session and return 204. Do not redirect the AJAX request to the identity provider.                                   |
+| Other `/api/...`        | Return 401 for unauthenticated access, 403 for denied access; authorize on the server.                                                                     |
 
-Anonymous:
+Anonymous response:
 
 ```json
 { "authenticated": false }
 ```
 
-Authenticated:
+Authenticated response:
 
 ```json
 {
@@ -111,113 +78,54 @@ Authenticated:
 }
 ```
 
-`email` may be omitted. `id` and `displayName` must be nonempty strings;
-`roles` is a string array and is for presentation only. The client parser fails
-closed on malformed responses, discards unneeded properties, and does not
-persist identity data. Failed/unreachable backend calls are unavailable,
-not an invented anonymous or authenticated result. Session/POST requests are
-same-origin, reject redirects and have a bounded timeout. Session reads bypass
-browser cache and Angular transfer cache; the server must also emit no-store.
-On an API 401 while a feature is open, revalidate the session (or navigate
-to the public sign-in destination); never retry unsafe writes blindly.
+The ID and display name must be nonempty strings; `email` is optional and `roles` is a string array for presentation only. The parser drops unneeded properties and rejects malformed responses.
 
-## Spring Security backend integration
+The session service uses `httpResource()` with a 10-second timeout, same-origin mode and credentials, no-store, and no transfer cache. Unexpected redirects and backend failures are unavailable, not invented anonymous/authenticated states. After logout it re-reads the server session; a failed network response alone never proves logout succeeded. If another feature receives a 401, revalidate the session or navigate to sign-in; do not retry an unsafe write blindly.
 
-Use the project's supported Spring Security release and the official
-[OAuth2 login](https://docs.spring.io/spring-security/reference/servlet/oauth2/login/advanced.html),
-[SPA CSRF](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html)
-and [logout](https://docs.spring.io/spring-security/reference/servlet/authentication/logout.html)
-guidance. On releases that support the default SPA integration, use
-`csrf(csrf -> csrf.spa())`; on earlier releases, use the equivalent documented
-`CookieCsrfTokenRepository` and SPA request handler. Never disable CSRF.
+## Optional account forms
 
-Backend setup checklist:
+With `formRoutes: true`, the lazy `features/auth/` routes include sign-in, registration, verification, forgotten password, reset and the guarded account page.
 
-1. Configure a real OAuth2 client registration (authorization code grant with
-   OpenID Connect; use PKCE according to the provider/framework). The issuer,
-   client secret and token handling are backend-only. Register the exact public
-   redirect URI.
-2. Keep the authorization init and callback under the proxied prefix, for example
-   configure Spring's authorization endpoint base URI
-   `/api/auth/authorization` and redirection endpoint `/api/auth/callback/*`.
-   Register `{baseUrl}/api/auth/callback/{registrationId}` and make
-   `/api/auth/login` redirect to the chosen registration server-side. Do not
-   accept unchecked external return URLs.
-3. Permit the session/login and OIDC initiation/callback endpoints, enforce
-   authorization for all remaining protected endpoints, and return 401/403
-   status codes for API requests instead of redirecting a fetch to login.
-4. Use a host-only session cookie with HttpOnly, Secure in HTTPS production
-   and appropriate SameSite (commonly Lax for top-level OIDC callbacks);
-   rotate the session on authentication and invalidate it on logout.
-   The separate `XSRF-TOKEN` cookie must be readable by the browser at path
-   `/` so Angular's existing HttpClient sends `X-XSRF-TOKEN` on relative
-   mutating requests. Materialize or refresh the CSRF token at the session
-   endpoint.
-5. Configure Spring's POST-only logout URL and a status-returning logout
-   success handler with HTTP 204. Local application logout is not necessarily
-   IdP-wide single logout. Configure a separate server-operated flow if
-   OIDC single logout is required.
-6. In the session endpoint, map the verified server identity to the app's
-   account ID and permissions. Do not return OAuth tokens or secrets.
-7. Deploy behind a same-origin gateway routing `/api/**` to Spring Boot,
-   including the OAuth callback. Ensure forwarded host/protocol headers are
-   trusted only from that gateway and URL generation uses the deployed origin.
-   The existing Angular local proxy targets Spring Boot on port 8080.
-   The Vercel showcase uses only explicitly enabled mock auth endpoints; other APIs return 404. Disable and remove the mock when wiring a real backend.
+| POST path                       | JSON body                   |
+| ------------------------------- | --------------------------- |
+| `/api/auth/login`               | `email`, `password`         |
+| `/api/auth/register`            | `email`, `password`         |
+| `/api/auth/verify-email`        | `email`, `code`             |
+| `/api/auth/resend-verification` | `email`                     |
+| `/api/auth/forgot-password`     | `email`                     |
+| `/api/auth/reset-password`      | `email`, `code`, `password` |
 
-For integrations without a same-origin backend (for example a pure SPA), choose
-the provider's official Authorization Code + PKCE SDK and documented storage
-policy in a separate adapter. Do not combine cookie-session auth with an
-unrelated bearer-token interceptor. Never persist credentials, OAuth secrets,
-access tokens or refresh tokens in localStorage/sessionStorage.
+The mock contract returns 204 on success, 400 for invalid input, 401 for invalid credentials, 403 for invalid XSRF, 409 for conflicting/unverified accounts and 422 for invalid codes. Use compatible responses; Angular's default HttpClient supplies the XSRF header on same-origin mutating calls.
 
-## Verification
+Real account systems need actual identity verification, password policy and hashing, code delivery/expiry, abuse controls, anti-enumeration responses and server-side session revocation. These frontend forms and the mock do not implement those guarantees. Use the provider's own login/account flows instead when using Spring Security OAuth2 Login.
 
-Run the standard quality gate and browser suite. The auth fixture at port
-4202 uses the actual account control, service and guards with explicitly
-controlled HTTP test responses only. It tests enabled/disabled states,
-authenticated/anonymous/unavailable identity, guarded navigation, native XSRF
-logout and failure handling. The default starter build remains authentication-free; the public showcase uses the separate mock-auth build. A separate local HTTP contract check verified an actual 303 browser redirect,
-CSRF cookie/header and POST sign-out in Chromium, Firefox and WebKit. It used
-only a disposable test server, not a real identity provider. The backend
-contract and identity provider login/callback are **not**
-a deployed identity system; verify end to end with the actual Spring Boot
-application and configured OIDC provider before shipping authenticated data.
+## Connect Spring Security
 
-## Accessibility
+Use your installed Spring Security version and the official [OAuth2 Login](https://docs.spring.io/spring-security/reference/servlet/oauth2/login/advanced.html), [SPA CSRF](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html) and [logout](https://docs.spring.io/spring-security/reference/servlet/authentication/logout.html) guides.
 
-Auth screens use native Material form controls, not custom inputs. The form
-has an accessible name and description, contextual input types/hints, visible
-48dp action heights (56dp for Expressive primary actions), and allows pasting
-and browser autofill for real-account integrations. Email values already entered
-are carried into subsequent auth screens using router navigation state, avoiding
-retyping or putting real addresses into URLs. Demo credentials and
-verification codes can be filled with one action; demo autofill is intentionally
-disabled to avoid storing real credentials against a public mock.
+1. Configure a confidential backend OIDC client with authorization code and PKCE as supported by the provider/framework. The issuer, secrets and tokens stay on the backend.
+2. Keep login initiation and callback under the proxied prefix. For example, configure authorization base URI `/api/auth/authorization` and redirection endpoint `/api/auth/callback/*`. Register the exact public redirect URI `{baseUrl}/api/auth/callback/{registrationId}`.
+3. Configure public session/login and OIDC initiation/callback endpoints, enforce authorization everywhere necessary and return status codes for API requests. Do not redirect fetch calls to sign-in.
+4. Use a host-only HttpOnly session cookie, Secure in HTTPS production and an appropriate SameSite policy (often Lax for top-level OIDC callbacks). Rotate sessions at sign-in and invalidate them at logout.
+5. Keep CSRF enabled. Use `csrf(csrf -> csrf.spa())` on releases supporting it, or the documented `CookieCsrfTokenRepository` and SPA request handler on earlier versions. The readable `XSRF-TOKEN` cookie uses path `/`; Angular attaches the `X-XSRF-TOKEN` header. Refresh the token on the session endpoint after login/logout.
+6. Implement POST-only logout with a 204 success response. Application logout is not automatically IdP-wide logout; handle any OIDC single logout on the server.
+7. Deploy behind a same-origin gateway that routes `/api/**`, including OIDC callbacks, to the backend. Trust forwarded host/protocol headers only from your gateway. The development proxy targets localhost:8080.
 
-Route changes focus the page heading without opening the mobile keyboard.
-Signal Forms focuses the first invalid input after submission; Material labels,
-hints and errors supply the native accessible associations. Errors expand rather
-than overlap their next field, server feedback is announced, and password display
-uses a named keyboard-operable action. Session changes restore useful focus
-instead of leaving focus on a removed button. The auth pages avoid duplicate
-header sign-in/sign-out controls.
+For a SPA without a same-origin backend, use the identity provider's documented authorization code + PKCE SDK in a separate adapter. Do not mix an unrelated bearer interceptor into this cookie-session design or persist credentials/tokens in browser storage.
 
-The test-only `@axe-core/playwright` suite checks WCAG 2.2 A/AA rule tags,
-320px reflow, light/dark and increased contrast on mobile and desktop, visible
-touch target dimensions, enlarged text, keyboard order, focus and error
-associations. Automated checks supplement, not replace, physical-device
-VoiceOver/TalkBack and other assistive-technology testing. References:
-[WCAG 2.2](https://www.w3.org/TR/WCAG22/),
-[accessible authentication](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum),
-[Angular Signal Forms focus management](https://angular.dev/guide/forms/signals/field-state-management),
-and [web.dev sign-in forms](https://web.dev/articles/sign-in-form-best-practices).
+## Accessibility and verification
 
-The editorial auth composition uses a single Material primary-container panel
-on expanded displays with a plain form alongside; compact screens omit the
-panel. Its geometry is mapped to the existing Expressive shape scale, and
-turning the preset off restores standard M3 corners and type. Submission
-feedback uses the Material button's native progress slot, not a custom loader.
-Visual references: [Awwwards minimal design](https://www.awwwards.com/websites/minimal/),
-[forms and input](https://www.awwwards.com/websites/forms-and-input/) and
-[Google Design's Expressive research](https://design.google/library/expressive-material-design-google-research).
+The forms use native Material controls and stable Signal Forms, with labels, contextual input types, password visibility control, paste/autofill, single verification-code input and visible progress feedback. Real-account emails carry through router state rather than query strings. The mock explicitly accepts fictitious sample details only.
+
+Route changes focus the page heading; submission focuses the first invalid field. Live messages, dynamic error space and named actions expose errors and busy states. The Product preset uses a split form layout on expanded windows; Intelligence uses a quiet single-column composition. All layouts preserve the same form behavior.
+
+```sh
+npm run check
+npm run test:e2e
+```
+
+The `auth-smoke` test fixture (port 4202) exercises the real session service, guard and account control with controlled HTTP responses. The mock tests exercise registration, login, reset and logout through the actual proxy and sample backend. Browser accessibility tests cover keyboard, focus, form errors, reflow, touch targets, theme and contrast. Automated checks supplement actual VoiceOver/TalkBack and device testing.
+
+These checks are not proof that a real Spring Boot implementation or IdP is configured. Test the actual login/callback, sessions, CSRF, expired-session handling, authorization and logout before deploying authenticated features.
+
+[WCAG 2.2](https://www.w3.org/TR/WCAG22/) · [Accessible authentication](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum) · [Signal Forms](https://angular.dev/guide/forms/signals/overview) · [Sign-in forms](https://web.dev/articles/sign-in-form-best-practices).

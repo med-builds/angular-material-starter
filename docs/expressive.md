@@ -1,130 +1,89 @@
 # Material 3 Expressive foundations
 
-The starter implements the **foundation token systems** of Material 3 Expressive
-on stock Angular Material 22.3.6; it is not the native Expressive component
-suite. The default root in `src/index.html` has `data-design="expressive"`.
-Remove that single attribute for standard M3. Classes and feature templates
-work unchanged in either preset. No persistence service, JS animation engine,
-wrappers, or extra runtime dependencies are installed.
+The starter implements an optional foundation layer on stock Angular Material 22.3.x: expanded shapes, emphasized typography, web motion curves and public component token overrides. It is not a native Expressive component suite.
 
-## Sources and ownership
+## Enable or disable Expressive
 
-- [Official M3 Expressive overview](https://m3.material.io/blog/building-with-m3-expressive)
-- [Official shape scale](https://m3.material.io/styles/shape/corner-radius-scale)
-- [Official typography token table](https://m3.material.io/styles/typography/type-scale-tokens)
-- [Official web motion specs](https://m3.material.io/styles/motion/overview/specs)
-- [Angular Material theming](https://material.angular.dev/guide/theming)
-- [Angular Material Expressive support request](https://github.com/angular/components/issues/31206)
-  and [emphasized type token request](https://github.com/angular/components/issues/33557)
-  (both open when checked on 31 December 2026).
-- [Tailwind CSS theme variables](https://tailwindcss.com/docs/theme)
+- In the selectable preview, choose **Appearance → Expressive** or **Standard**. Saved preview preferences take precedence over the initial HTML attribute.
+- In a fixed entry, set appearance with `applyAppearance(document, 'expressive')` or pass it to `bootstrapWorkspace()`. For Standard, use `'standard'`.
+- At the theme level, `data-design="expressive"` on `html` activates the layer; removing it restores the baseline preset tokens. To change the default permanently, update the corresponding initializer as well as the initial attribute in `src/index.html`.
 
-Material owns the existing seven corners, all baseline types, color roles,
-elevation, high contrast and focus indicators. The app supplements three
-corners, 15 emphasized roles and spring approximation timings. The single
-`src/styles/_material-expressive.scss` mixin owns all these value definitions,
-both standard and Expressive motion, reduced-motion behavior, and component
-adaptations. The plain CSS file `src/styles/expressive.css` only exposes utility
-aliases, never redefines the underlying values. Sass and Tailwind CSS remain
-separate stylesheet entries with the same cascade layer
-order (theme, base, material, components, utilities). All changes are on
-`html` so document-level CDK overlays inherit them. The normal stock
-component styles injected by Angular Material are not re-layered or rewritten;
-we affect their supported CSS tokens via public Sass mixins.
+Feature templates remain functional in both modes. Material colors, preset identity, overlays and accessibility preferences are independent of Expressive. Energy is a [separate setting](presets.md#optional-ai-era-energy-layer).
 
-## Shape and typography
+## Token ownership
 
-The shape classes are `rounded-none`, `rounded-xs`, `rounded-sm`,
-`rounded-md`, `rounded-lg`, `rounded-lg-increased`, `rounded-xl`,
-`rounded-xl-increased`, `rounded-2xl` and `rounded-full`. Their
-Expressive radii at 16px root size are 0/4/8/12/16/20/28/32/48/9999px;
-the three additions fall back to 16/28/28px in standard M3.
+| File                                                                   | Responsibility                                                                                     |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| [`src/material-theme.scss`](../src/material-theme.scss)                | Central Material theme and layer order                                                             |
+| [`_material-expressive.scss`](../src/styles/_material-expressive.scss) | Supplemental shapes, emphasized weights/tracking, standard and Expressive motion, public overrides |
+| [`expressive.css`](../src/styles/expressive.css)                       | Tailwind aliases and semantic utilities                                                            |
 
-All 15 `type-{display|headline|title|body|label}-{lg|md|sm}-emphasized`
-utilities reuse the official baseline size, line height and font family, with
-the official web table's emphasized tracking and named weight values
-(500 for display, headline, title-large and body; 700 for title-medium,
-title-small and labels). They revert to the baseline role in stock M3.
-The existing self-hosted Roboto variable font spans weights 100–900. No
-additional fonts are required. The official table distinguishes weight tokens
-from variable font axis treatment; the named weight is used for this Roboto
-implementation. Emphasized text is not a reason to emphasize everything: use
-one or two focal elements per view.
+The Sass and Tailwind CSS entries never import each other. Material owns baseline colors, shapes, elevation, type and accessibility; the optional layer extends those roles. All values live at the root so Material controls, lazy routes and CDK overlays inherit the same configuration.
+
+## Shapes and typography
+
+| Shape utility          | Expressive radius | Standard fallback |
+| ---------------------- | ----------------- | ----------------- |
+| `rounded-none`         | 0                 | Same              |
+| `rounded-xs`           | 4 px              | Same              |
+| `rounded-sm`           | 8 px              | Same              |
+| `rounded-md`           | 12 px             | Same              |
+| `rounded-lg`           | 16 px             | Same              |
+| `rounded-lg-increased` | 20 px             | 16 px             |
+| `rounded-xl`           | 28 px             | Same              |
+| `rounded-xl-increased` | 32 px             | 28 px             |
+| `rounded-2xl`          | 48 px             | 28 px             |
+| `rounded-full`         | 9999 px           | Same              |
+
+Values for the supplemental corners are in rem; the table uses the default 16px root size.
+
+Use the 15 responsive `type-{display|headline|title|body|label}-{lg|md|sm}-emphasized` utilities for selective emphasis. They inherit Material size, family and line height and adjust tracking and weight (500 for display, headline, title-large and body; 700 for title-medium, title-small and labels). Standard mode uses the corresponding baseline role. The exact values are in the Sass partial.
 
 ## Motion
 
-CSS approximations from the official Web conversion table: use
-`motion-fast-spatial`, `motion-default-spatial`, `motion-slow-spatial`
-for movement, scale or shape; use the corresponding `*-effects` classes
-for color, opacity or elevation. Pair with an explicit transition property,
-not `transition-all`. For example:
+The six semantic utilities implement the [Material web spring-to-curve approximations](https://m3.material.io/styles/motion/overview/specs).
+
+| Utility suffix    | Intended property            | Standard / Expressive duration |
+| ----------------- | ---------------------------- | ------------------------------ |
+| `fast-spatial`    | Small movement, scale, shape | 350 / 350 ms                   |
+| `default-spatial` | Movement, scale, shape       | 500 / 500 ms                   |
+| `slow-spatial`    | Larger spatial change        | 750 / 650 ms                   |
+| `fast-effects`    | Color, opacity, elevation    | 150 / 150 ms                   |
+| `default-effects` | Color, opacity, elevation    | 200 / 200 ms                   |
+| `slow-effects`    | Longer effects               | 300 / 300 ms                   |
+
+Choose the transition property explicitly:
 
 ```html
 <div class="transition-transform motion-default-spatial">...</div>
 <div class="transition-colors motion-fast-effects">...</div>
 ```
 
-The six timing functions are also available as `ease-fast-spatial`, etc.
-Use semantic motion utilities for both easing and duration with accessibility
-built in. On reduced-motion preference all six durations snap to 0ms in
-either preset; effects curves have no overshoot. These tokens are CSS
-approximations, not a physics engine or a replacement for Angular Material's
-own internal animations.
+The `motion-*` utilities apply both duration and easing; `ease-*` aliases also expose the functions. Spatial curves may overshoot; effects curves do not. All six durations become 0ms when reduced motion is requested. These are native CSS timings, not a JS physics engine, and do not replace Material's internal motion.
 
-## Stock-component adaptation
+## Adapt stock Material controls
 
-The optional Sass mixin uses only public `mat.card-overrides()` (elevated,
-filled and outlined container shape), `mat.dialog-overrides()` (container
-shape and subhead weight) and `mat.menu-overrides()` (container shape),
-validated against the installed 22.3.6 Sass tokens. Its choice of 20px cards,
-32px dialogs and 16px menus uses the official corner vocabulary; these
-are deliberate application adaptations, not a new native suite or a claim
-that every Expressive component shape/state is present. The existing system
-colors, high contrast and strong focus indicators remain untouched. Stock FABs and ordinary buttons remain unchanged. The opt-in
-`design-primary-action` class uses public `mat.button-overrides()` for a medium
-filled button (56px, title-medium label, rounded-to-medium pressed corner)
-based on the [official button guidelines](https://m3.material.io/components/buttons/overview)
-and [Google's medium button reference tokens](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ButtonMediumTokens.kt).
-The transition uses the central fast spatial tokens and respects reduced
-motion. Only the public host transition is unlayered to match Material’s
-component cascade; no private selectors or important declarations are needed.
-The class is inert with the preset off. This is a token-based
-adaptation of a stock control, not a native Expressive button suite. No `mat.theme-overrides()`
-call is needed because no baseline system token is changed.
+Public Sass mixins apply these app-owned adaptations:
 
-Not shipped: the 35-shape morphing library, connected button groups, split
-buttons, FAB menu, floating toolbar, wavy loading indicators or other
-missing Expressive components. When a real feature needs one, prefer a
-stock Material/native alternative; if insufficient, use stable Angular Aria
-or CDK accessibility primitives in that feature with keyboard/focus tests.
-Do not build a wrapper/component suite speculatively.
+- `mat.card-overrides()`: 20px elevated, filled and outlined card shapes.
+- `mat.dialog-overrides()`: 32px shape and emphasized subhead weight.
+- `mat.menu-overrides()`: 16px shape.
+- `mat.button-overrides()` for the opt-in `design-primary-action`: 56px filled action, title-medium label, rounded-to-medium pressed shape and fast spatial transition. Ordinary buttons and FABs retain their preset behavior.
 
-## Applying Expressive to features
+Use the primary action class selectively; it is inert in Standard. The adaptations follow Material's [button guidance](https://m3.material.io/components/buttons/overview) and [medium button tokens](https://github.com/androidx/androidx/blob/androidx-main/compose/material3/material3/src/commonMain/kotlin/androidx/compose/material3/tokens/ButtonMediumTokens.kt). Focus and high-contrast tokens remain intact.
 
-[Google's Expressive research](https://design.google/library/expressive-material-design-google-research)
-explains why color, size, shape, motion and grouping must work together to
-guide attention. The Projects demo uses a single tonal progress overview,
-a prominent primary action with press feedback, responsive emphasized
-type, and a compact group of contained cards. Text and status labels remain
-explicit. The standard preset preserves the same workflow and semantic color
-roles. Avoid making every element large or adding decorative animation.
+The starter does not ship a new Expressive component library (split buttons, connected groups, FAB menus, floating toolbar, wavy loading indicators or 35-shape morphing library). Use native Material/CDK first. Introduce a stable Angular Aria interaction only for a demonstrated feature need and test keyboard/focus behavior.
 
-## Removal and adoption
+## Remove Expressive from the build
 
-- Runtime/default opt-out: remove the root attribute. No new runtime JS or
-  extra font traffic; optional CSS is still present, but its expressive
-  declarations are inactive and aliases fall back.
-- Build-time removal: remove the attribute, Expressive `@use` and
-  `@include expressive.theme()` call in `src/material-theme.scss` and remove the
-  `src/styles/expressive.css` import in `src/styles.css`. Replace any
-  emphasized/extended-radius class uses with their nearest baseline class
-  (or preserve the used aliases as baseline mappings in `material-tokens.css`
-  without changing templates; keep standard motion if still needed); remove the two
-  unused preset files and preview-only toggle/Expressive-specific tests.
-  That removes the fallback CSS too. Tailwind produces only the utility
-  classes seen in app templates, so the optional aliases not used by apps
-  don't inflate the stylesheet with class definitions.
+Standard mode is sufficient to turn Expressive off without changing templates. To remove its CSS entirely in an adopted application:
 
-Keep the independent smoke fixture while changing the theme or upgrading
-Material/Tailwind. When equivalent feature tests exist, follow the
-[adopter lifecycle in the README](../README.md#internal-design-system-fixture).
+1. Set the default appearance to Standard, remove the Expressive preview choice and stop setting the root `data-design` attribute.
+2. Replace emphasized and extended-corner utility usages with their baseline equivalents, or retain the existing fallback aliases. Remove `design-primary-action` where no longer useful.
+3. The Sass mixin also owns **standard motion** tokens used by Energy and the icon transitions. If keeping those features or any `motion-*` utilities, retain the standard timing and reduced-motion block in a central Sass partial and remove the Expressive-only declarations. Only remove the entire mixin when no timing consumers remain.
+4. Remove the unused Expressive `@use` and mixin include from `src/material-theme.scss`, and the unused `expressive.css` import from `src/styles.css`. Delete the corresponding files only after all imports and utility consumers are removed.
+5. Update the preview controls and Expressive-specific tests to reflect the adopted app. Run the quality gate and browser suite; retain the [smoke fixture](adopting.md#test-only-fixtures) as a design-system canary.
+
+## References
+
+[Material 3 Expressive overview](https://m3.material.io/blog/building-with-m3-expressive) · [Shape scale](https://m3.material.io/styles/shape/corner-radius-scale) · [Typography tokens](https://m3.material.io/styles/typography/type-scale-tokens) · [Motion specs](https://m3.material.io/styles/motion/overview/specs) · [Angular Material theming](https://material.angular.dev/guide/theming) · [Expressive support issue](https://github.com/angular/components/issues/31206) · [Emphasized type tokens issue](https://github.com/angular/components/issues/33557).

@@ -1,73 +1,52 @@
 # Mock authentication backend
 
-The public starter opts into a **demo-only** mock backend, using the same
-Angular session service and optional auth pages that a real same-origin
-backend can implement. It accepts fictitious `example.test` accounts only,
-sends no emails, and provides no authorization for real data. The header
-remains clean; the forms identify the sample-account restriction.
+The optional mock uses the real Angular session service and forms against an isolated HTTP fixture. It accepts fictitious `@example.test` accounts only. No emails are sent, no real accounts are created and no authorization for real data is provided.
 
 ## Run locally
 
-In two terminals:
+Install dependencies with `npm ci`. Start two terminals:
 
 ```sh
 npm run mock:auth       # http://localhost:8080
 npm run start:mock-auth # http://localhost:4200
 ```
 
-- **Sign in:** choose Use demo account, or enter `demo@example.test` and
-  `sample-password`.
-- **Create account:** enter a new example.test address and a made-up password
-  of eight or more characters. Verify with sample code `123456`, then sign in.
-- **Forgot password:** request a reset for the sample address, enter code
-  `123456` and set a new sample password. The reset is single-use.
-- **My account:** inspect server-confirmed sample identity, reset password,
-  and sign out. Direct account navigation requires a session.
-- Use only made-up details. No real accounts, email messages or databases are
-  involved. One registered sample profile is scoped to its browser cookie
-  and expires after one hour. A password digest is a mock fixture, not a
-  production password storage system. A second browser starts independently.
+Open [localhost:4200](http://localhost:4200). The default `npm start` command, without the mock configuration, does not enable these auth routes.
 
-## Library and structure
+## Try the flows
 
-- [Mock Service Worker](https://mswjs.io/) 3 defines HTTP responses once.
-- [@msw/serve](https://mswjs.io/ecosystem/serve) runs those handlers as a real
-  loopback HTTP server without Express, Hono or Fastify.
-- The Vercel functions use MSW's [getResponse adapter](https://mswjs.io/ecosystem/serve/integrations/custom)
-  and documented Web fetch exports.
-- The cookie library handles serialization. HttpOnly cookies represent the
-  browser-specific sample profile and session; the readable XSRF cookie is
-  checked against Angular's native X-XSRF-TOKEN header on every POST.
-  Hosted cookies are Secure. The mock reads actual request headers, not
-  shared process state.
+| Flow           | Sample inputs                                                                                      |
+| -------------- | -------------------------------------------------------------------------------------------------- |
+| Sign in        | `demo@example.test` / `sample-password`, or select **Use demo account**                            |
+| Register       | A new `@example.test` email and invented password (8–128 characters)                               |
+| Verify email   | Code `123456`, then sign in                                                                        |
+| Reset password | Request a code for a verified sample address, enter `123456` and set a new invented password       |
+| Account        | View the sample identity, reset password or sign out; direct account navigation requires a session |
 
-```text
-src/app/features/auth/       # lazy optional auth pages, form model and data access
-src/app/core/auth/           # reusable session service, guard and config
-demo/auth/frontend/          # alternate bootstrap, no mock notice in header
-demo/auth/server/            # MSW handlers, local server, hosted adapter, tests
-api/auth/                    # Vercel function entries
-```
+One registered sample profile is scoped to the browser cookie and lasts up to one hour. Reset state expires after 10 minutes and is consumed on success. A separate browser context starts independently. Never enter real personal details or passwords.
 
-MSW and cookie parsing are **server-only**. The Angular app makes ordinary
-HTTP requests; no browser interception, token storage or mock library in
-the Angular JS bundle. The default starter does not activate the auth routes
-or account control.
+The mock cookies and password digest are deliberately disposable test fixtures, not a secure production identity or password storage implementation. HttpOnly and XSRF handling do not make a mock an authorization system.
+
+## Implementation
+
+| Path                                           | Purpose                                                           |
+| ---------------------------------------------- | ----------------------------------------------------------------- |
+| `src/app/core/auth/`, `src/app/features/auth/` | Shared Angular session service, guard and form feature            |
+| `demo/auth/frontend/`                          | Explicit opt-in bootstrap with form routes and sample identity    |
+| `demo/auth/server/`                            | [MSW](https://mswjs.io/) handlers, HTTP server and contract tests |
+| `api/auth/`                                    | Vercel function entries using the same handlers                   |
+
+[`@msw/serve`](https://mswjs.io/ecosystem/serve) runs the handlers as an actual local HTTP server. The Vercel adapter uses MSW's [Fetch response API](https://mswjs.io/ecosystem/serve/integrations/custom). Cookies are parsed and serialized server-side, with a readable XSRF cookie checked against the Angular request header on each POST. Hosted cookies are Secure.
+
+No mock library runs in the Angular browser bundle, and no browser interception or proprietary mock framework is needed.
 
 ## Enable the hosted demo
 
-Set the non-secret environment variable `STARTER_MOCK_AUTH=true` (Production)
-in the demo Vercel project only and redeploy. The build uses the optional
-mock-auth entry; all mock API functions return 404 unless enabled.
+In the demo Vercel project only, set the non-secret environment variable `STARTER_MOCK_AUTH=true` and redeploy. The build selects the mock-auth entry and API functions; those functions return 404 when disabled.
 
-Disable the flag and redeploy to return to the ordinary auth-disabled starter.
-For a real app, choose the actual backend adapter (see [authentication setup](auth.md)),
-route /api to the real backend and remove the mock function entries, demo
-build/serve configurations, test/scripts, mock folder and exclusive server
-dependencies. Clear demo cookies when migrating the origin. Never enable the
-mock backend for an application with real user data.
+Disable the flag and redeploy to return to the ordinary auth-disabled starter. For a real application, use the [server session contract](auth.md), proxy `/api` to the real backend and remove the demo adapter. Delete the exclusive mock scripts, configurations, tests, Vercel function entries and dependencies only when unused. Clear sample cookies when migrating the origin.
 
-## Test
+## Verify the mock
 
 ```sh
 npm run test:mock-auth
@@ -76,6 +55,4 @@ npm run test:e2e
 npm run build:mock-auth
 ```
 
-The HTTP and browser suites exercise sample login, CSRF, isolated cookies,
-registration, code verification, reset, invalid submissions, guarded account,
-session persistence, and logout through the actual Angular proxy and MSW server.
+Tests cover sample authentication, XSRF, browser-isolated cookies, invalid submissions, registration, verification, reset, guarded access and logout. They verify the demo contract, not production authentication.

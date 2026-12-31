@@ -1,48 +1,38 @@
-# Reusable starter patterns
+# Reusable components and patterns
 
-The starter includes one route and a small feature to show how applications
-are composed. It is not a custom component library. Angular Material already
-provides the primitives below; they inherit the centralized Material 3 theme
-and optional Expressive preset without another setup step.
+Use Angular Material's standalone primitives directly. The starter provides central defaults and two reusable compositions, not a custom component library.
 
-## Reusable code
+## Shared code
 
-| Location                                                       | Responsibility                                                                     |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `src/app/core/design-system/material-defaults.ts`              | Form field defaults and typed dialog/snackbar options                              |
-| `src/app/layout/shell/shell.ts`                                | Accessible shell, skip link and router outlet                                      |
-| `src/app/shared/ui/confirmation-dialog/confirmation-dialog.ts` | Action-specific confirm/cancel content, regular or destructive intent              |
-| `src/app/shared/ui/empty-state/empty-state.ts`                 | Empty/filtered state with a projected native action                                |
-| `src/app/features/projects/`                                   | Removable example of pages, presentation, signals, models, validation and feedback |
-| `tests/fixtures/material/`                                     | Internal test-only examples of common Material controls                            |
+| Source                                                                                 | Responsibility                                                                   |
+| -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| [Material defaults](../src/app/core/design-system/material-defaults.ts)                | Outlined form fields, dynamic subscript sizing and typed dialog/snackbar options |
+| [Shell](../src/app/layout/shell/shell.ts)                                              | Navigation, skip link and router outlet                                          |
+| [Confirmation dialog](../src/app/shared/ui/confirmation-dialog/confirmation-dialog.ts) | Action-specific confirm/cancel content, regular or destructive intent            |
+| [Empty state](../src/app/shared/ui/empty-state/empty-state.ts)                         | Named empty/filtered state and projected action                                  |
+| [Projects](../src/app/features/projects/)                                              | Removable reference feature                                                      |
+| [Material fixture](../tests/fixtures/material/)                                        | Test-only examples of common controls                                            |
 
-There is no custom button, form-control, table, notification, overlay or state
-framework. Import only the standalone primitives actually used. This
-preserves tree shaking and Material's normal accessibility.
+## Select Material controls
 
-## Material primitives at a glance
+| Task           | Use                                                                                                                                                                                                                                                                                                                                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actions        | [Button/FAB](https://material.angular.dev/components/button/overview); label the action and use semantic variants.                                                                                                                                                                                                                                                                                          |
+| Forms          | [Form field](https://material.angular.dev/components/form-field/overview), [Input](https://material.angular.dev/components/input/overview); Signal Forms with existing defaults.                                                                                                                                                                                                                            |
+| Choices        | [Select](https://material.angular.dev/components/select/overview), [Chip listbox](https://material.angular.dev/components/chips/overview), [Checkbox](https://material.angular.dev/components/checkbox/overview), [Radio](https://material.angular.dev/components/radio/overview), [Slide toggle](https://material.angular.dev/components/slide-toggle/overview). Prefer native selection when appropriate. |
+| Dates          | Native date input or [Datepicker](https://material.angular.dev/components/datepicker/overview). Use `provideNativeDateAdapter()` for a calendar feature.                                                                                                                                                                                                                                                    |
+| Lists and data | [List](https://material.angular.dev/components/list/overview), [Card](https://material.angular.dev/components/card/overview), [Table](https://material.angular.dev/components/table/overview), [Sort](https://material.angular.dev/components/sort/overview), [Paginator](https://material.angular.dev/components/paginator/overview).                                                                      |
+| Navigation     | [Toolbar](https://material.angular.dev/components/toolbar/overview), [Sidenav](https://material.angular.dev/components/sidenav/overview), [Tabs](https://material.angular.dev/components/tabs/overview), [Menu](https://material.angular.dev/components/menu/overview).                                                                                                                                     |
+| Feedback       | [Dialog](https://material.angular.dev/components/dialog/overview), [Snackbar](https://material.angular.dev/components/snack-bar/overview), [Progress bar](https://material.angular.dev/components/progress-bar/overview), [Spinner](https://material.angular.dev/components/progress-spinner/overview).                                                                                                     |
+| Context        | [Tooltip](https://material.angular.dev/components/tooltip/overview), [Icon](https://material.angular.dev/components/icon/overview), [Badge](https://material.angular.dev/components/badge/overview). Do not rely on icons or tooltips alone for accessible labels.                                                                                                                                          |
 
-| Task                       | Official Material API                                                                                                                                                                                                                                                                                                                 | Configuration                                                                                                |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Actions                    | [Button and FAB](https://material.angular.dev/components/button/overview)                                                                                                                                                                                                                                                             | Use stock variants, clear labels and the central semantic action tokens.                                     |
-| Text input and validation  | [Form field](https://material.angular.dev/components/form-field/overview), [Input](https://material.angular.dev/components/input/overview)                                                                                                                                                                                            | `provideDesignSystem()` in the relevant feature route; Signal Forms.                                         |
-| Choices                    | [Select](https://material.angular.dev/components/select/overview), [Checkbox](https://material.angular.dev/components/checkbox/overview), [Radio](https://material.angular.dev/components/radio/overview), [Slide toggle](https://material.angular.dev/components/slide-toggle/overview)                                              | Stock defaults; accessible labels; use a native select where possible.                                       |
-| Dates                      | Native date input or [Datepicker](https://material.angular.dev/components/datepicker/overview)                                                                                                                                                                                                                                        | Use `matInput type="date"` for simple date fields; scope `provideNativeDateAdapter()` to a calendar feature. |
-| Lists and data             | [List](https://material.angular.dev/components/list/overview), [Card](https://material.angular.dev/components/card/overview), [Table](https://material.angular.dev/components/table/overview), [Sort](https://material.angular.dev/components/sort/overview), [Paginator](https://material.angular.dev/components/paginator/overview) | Use real data and built-in sort/pagination; do not make a generic data-table wrapper.                        |
-| Navigation                 | [Toolbar](https://material.angular.dev/components/toolbar/overview), [Sidenav](https://material.angular.dev/components/sidenav/overview), [Tabs](https://material.angular.dev/components/tabs/overview), [Menu](https://material.angular.dev/components/menu/overview)                                                                | Use the stock primitives with router links and real destinations.                                            |
-| Confirmations and feedback | [Dialog](https://material.angular.dev/components/dialog/overview), [Snackbar](https://material.angular.dev/components/snack-bar/overview), [Progress bar](https://material.angular.dev/components/progress-bar/overview), [Progress spinner](https://material.angular.dev/components/progress-spinner/overview)                       | Use centralized overlay options and accessible status text.                                                  |
-| Supplemental help          | [Tooltip](https://material.angular.dev/components/tooltip/overview), [Icon](https://material.angular.dev/components/icon/overview), [Badge](https://material.angular.dev/components/badge/overview)                                                                                                                                   | Never use a tooltip or icon as the only accessible label; self-host icon assets if needed.                   |
-
-The browser fixture renders the everyday choice, native date input, navigation, table and
-pagination primitives with real interaction. Native date inputs avoid an extra calendar overlay. If a custom calendar is required, verify keyboard dismissal against the installed Material version: on the tested Chromium build, Material 22.3.6 date selection worked but Escape did not dismiss the calendar consistently, so the starter intentionally uses the browser-native input. The fixture is not imported by the production page. Follow the links for additional native APIs; do not install
-or eagerly import all components.
+Use `provideDesignSystem()` from the central defaults in the relevant form route. The tested [Signal Forms sample](../tests/fixtures/material/signal-form.ts) demonstrates validation and focus. The Material fixture uses native dates; verify keyboard selection/dismissal of a Material datepicker before choosing it. For additional defaults, use the documented component DI token only where needed; dialog default-options providers must merge with `new MatDialogConfig()` to preserve built-in defaults.
 
 ## Confirm and notify
 
-Use the shared confirmation content, with an explicit verb, target and consequence.
-Use destructive intent only where the user's action removes or loses data.
-Safe cancellation receives focus by default; Escape cancels. The confirmation
-data is plain text, not executable markup.
+Use a specific verb, target and consequence. Destructive actions use error roles and an alert dialog; cancellation is focused first, and Escape cancels. Content is plain text.
+
+Example inside a feature page (adjust relative imports to its path):
 
 ```ts
 import { injectAsync } from '@angular/core';
@@ -74,29 +64,20 @@ protected async removeDraft(): Promise<void> {
     ...dialogDefaults,
     ...confirmationOptions(data),
   }).afterClosed())) {
-    // Remove the draft through the feature's own data-access layer.
+    // Remove the draft through this feature's own data-access layer.
     const snackBar = await this.loadSnackBar();
     snackBar.open('Draft discarded.', 'Dismiss', snackBarDefaults);
   }
 }
 ```
 
-This uses Angular 22's [native lazy service injection](https://angular.dev/guide/di/lazy-loading-services).
-The options are applied per operation, rather than installing root providers
-that force dialog or snackbar code into the initial bundle. Per-operation
-configuration preserves Material's native defaults. Use an informational
-timeout only for nonessential feedback; do not time-limit an essential undo
-or decision. See the [accessible dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+The options are applied per operation, so the app does not eagerly load overlay services. Restore focus to a useful remaining control when deleting the triggering element. Use timed snackbars for nonessential feedback only; do not time-limit a required decision or undo.
 
-## Empty, loading and error states
+See [Angular lazy injection](https://angular.dev/guide/di/lazy-loading-services), the [Projects page](../src/app/features/projects/pages/projects-page.ts) and the [accessible dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
 
-Render a real data state, not an artificial loading delay. Use the shared
-empty-state content for a meaningful title, description and direct Material
-action. For loading use the native progress component with a text label.
-For an error, provide concise recovery information and a native Retry button.
-With `httpResource()`, branch on its loading/error state and retain previous
-data where appropriate; only use an initial loading view when data is absent.
-See [Angular HTTP resources](https://angular.dev/guide/http/http-resource).
+## Present empty, loading and error states
+
+Render the actual data state. Use the shared empty state for an actionable empty list, native progress with a label for loading, and a concise explanation and Retry action for recoverable errors.
 
 ```html
 <app-empty-state title="No results" description="Try a different search.">
@@ -104,8 +85,6 @@ See [Angular HTTP resources](https://angular.dev/guide/http/http-resource).
 </app-empty-state>
 ```
 
-Use [optional recipes](recipes.md) for non-sensitive browser storage,
-user-controlled theme preference, icon fonts and deployment topology.
-Authentication, authorization, real API contracts, localization, and other
-product-specific features should be configured when their requirements
-are known, not guessed by a starter.
+Keep a live result count for meaningful filter changes. Use `httpResource()` for reactive reads; retain previous results when appropriate and show an initial loading view only when data is absent. See [Angular HTTP resources](https://angular.dev/guide/http/http-resource).
+
+[Optional recipes](recipes.md) cover icon fonts, theme preference, lazy service injection and deployment.
