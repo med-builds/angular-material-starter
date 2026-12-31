@@ -10,7 +10,7 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
   template: `
     <div class="grid gap-2">
       @for (project of projects(); track project.id) {
-        <mat-card appearance="filled" class="gap-3 p-5">
+        <mat-card appearance="filled" class="gap-3 p-5 compact:gap-2 compact:p-3">
           <div class="flex flex-col gap-3 medium:flex-row medium:items-center">
             <div class="min-w-0 flex-1 space-y-2">
               <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -26,7 +26,7 @@ import { Project, ProjectStatus, projectStatuses } from '../../models/project';
                 {{ project.description || 'No description' }}
               </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            <div class="design-touch-actions flex flex-wrap items-center gap-2">
               <button
                 matButton="tonal"
                 type="button"

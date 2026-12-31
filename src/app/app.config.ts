@@ -1,18 +1,5 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import { configureApplication } from './core/config/application-config';
 import { routes } from './app.routes';
 
-export const appConfig: ApplicationConfig = {
-  providers: [
-    provideBrowserGlobalErrorListeners(),
-    // Opt in with provideSessionAuth({ loadAccount: ... }) after connecting the session API. See docs/auth.md.
-    provideRouter(
-      routes,
-      withComponentInputBinding(),
-      withInMemoryScrolling({
-        scrollPositionRestoration: 'enabled',
-        anchorScrolling: 'enabled',
-      }),
-    ),
-  ],
-};
+// Opt in with provideSessionAuth({ loadAccount: ... }) after connecting the session API.
+export const appConfig = configureApplication(routes);

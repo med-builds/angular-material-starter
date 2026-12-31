@@ -19,6 +19,8 @@ import type {
   ConfirmationData,
   ConfirmationDialog as ConfirmationDialogComponent,
 } from '../../../shared/ui/confirmation-dialog/confirmation-dialog';
+import { STARTER_PRESET } from '../../../core/presets/starter-preset';
+import { ProjectTable } from '../ui/project-table/project-table';
 import { ProjectList } from '../ui/project-list/project-list';
 import { ProjectsStore } from '../data-access/projects-store';
 import { Project, ProjectDraft, ProjectStatus, projectStatuses } from '../models/project';
@@ -26,17 +28,37 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
 
 @Component({
   selector: 'app-projects-page',
-  imports: [MatButton, MatFormField, MatLabel, MatInput, MatProgressBar, ProjectList, EmptyState],
+  imports: [
+    MatButton,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatProgressBar,
+    ProjectList,
+    ProjectTable,
+    EmptyState,
+  ],
   template: `
-    <section class="space-y-6" aria-labelledby="projects-heading">
+    <section class="space-y-6 compact:space-y-4 design-density" aria-labelledby="projects-heading">
       <header
-        class="space-y-4 rounded-2xl bg-primary-container p-5 text-on-primary-container medium:p-8"
+        class="space-y-4"
+        [class]="
+          preset() === 'product'
+            ? 'rounded-2xl bg-primary-container p-5 text-on-primary-container medium:p-8'
+            : business()
+              ? 'rounded-lg bg-surface-container p-4'
+              : ''
+        "
       >
         <div class="flex flex-col gap-5 medium:flex-row medium:items-center medium:justify-between">
           <div class="space-y-2">
             <h1
               id="projects-heading"
-              class="type-headline-lg-emphasized medium:type-display-sm-emphasized"
+              [class]="
+                preset() === 'product'
+                  ? 'type-headline-lg-emphasized medium:type-display-sm-emphasized'
+                  : 'type-headline-md-emphasized'
+              "
             >
               Projects
             </h1>
@@ -83,11 +105,23 @@ import type { ProjectEditor as ProjectEditorComponent } from '../ui/project-edit
           </select>
         </mat-form-field>
       </div>
-      <p class="type-label-lg text-on-surface-variant">
+      <p id="projects-list" class="type-label-lg text-on-surface-variant">
         {{ filteredProjects().length }} of {{ projects().length }} projects
       </p>
       @if (filteredProjects().length) {
+        @if (business()) {
+          <div class="hidden expanded:block">
+            @defer (when business()) {
+              <app-project-table
+                [projects]="filteredProjects()"
+                (editProject)="openEditor($event)"
+                (deleteProject)="confirmDelete($event)"
+              />
+            }
+          </div>
+        }
         <app-project-list
+          [class]="business() ? 'expanded:hidden' : ''"
           [projects]="filteredProjects()"
           (editProject)="openEditor($event)"
           (deleteProject)="confirmDelete($event)"
@@ -121,6 +155,8 @@ export class ProjectsPage {
     { read: ElementRef },
   );
 
+  protected readonly preset = inject(STARTER_PRESET);
+  protected readonly business = computed(() => this.preset() === 'business');
   protected readonly statuses = projectStatuses;
   protected readonly projects = this.store.projects;
   protected readonly completedProjects = computed(

@@ -89,6 +89,15 @@
                 "demo/auth/frontend/styles.css",
                 "node_modules/@fontsource-variable/roboto/index.css"
               ]
+            },
+            "essential": {
+              "browser": "src/presets/essential/main.ts"
+            },
+            "business": {
+              "browser": "src/presets/business/main.ts"
+            },
+            "product": {
+              "browser": "src/presets/product/main.ts"
             }
           },
           "defaultConfiguration": "production"
@@ -110,6 +119,15 @@
             },
             "mock-auth": {
               "buildTarget": "angular-material-starter:build:development,mock-auth"
+            },
+            "essential": {
+              "buildTarget": "angular-material-starter:build:development,essential"
+            },
+            "business": {
+              "buildTarget": "angular-material-starter:build:development,business"
+            },
+            "product": {
+              "buildTarget": "angular-material-starter:build:development,product"
             }
           },
           "defaultConfiguration": "development",

@@ -1,6 +1,15 @@
 import { NgComponentOutlet } from '@angular/common';
-import { Component, Type, Injector, afterNextRender, inject, signal } from '@angular/core';
+import {
+  Component,
+  Type,
+  Injector,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink, RouterOutlet, isActive } from '@angular/router';
+import { PRESET_PREVIEW, STARTER_PRESET } from '../../core/presets/starter-preset';
 import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config';
 
 @Component({
@@ -16,7 +25,8 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
     <header>
       <div
         class="mx-auto flex min-h-16 items-center justify-between gap-4 px-6"
-        [class.max-w-4xl]="!authPage()"
+        [class.max-w-4xl]="!authPage() && !business()"
+        [class.max-w-7xl]="business()"
         [class.max-w-6xl]="authPage()"
       >
         @if (authPage()) {
@@ -29,7 +39,7 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
         } @else {
           <span class="type-title-lg text-on-surface">Starter</span>
         }
-        @if (accountLoader && !authPage()) {
+        @if (accountLoader && preset() !== 'essential' && !authPage()) {
           @if (account(); as control) {
             <ng-container *ngComponentOutlet="control" />
           } @else if (accountLoadFailed()) {
@@ -42,16 +52,44 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
         }
       </div>
     </header>
-    <main
-      #main
-      id="main-content"
-      tabindex="-1"
-      class="mx-auto bg-surface p-6 text-on-surface"
-      [class.max-w-4xl]="!authPage()"
+    <div
+      class="mx-auto"
+      [class.max-w-4xl]="!authPage() && !business()"
       [class.max-w-6xl]="authPage()"
+      [class.max-w-7xl]="business()"
+      [class.expanded:flex]="business()"
     >
-      <router-outlet (activate)="focusPage(main)" />
-    </main>
+      @if (business()) {
+        <nav
+          aria-label="Project navigation"
+          class="flex flex-wrap gap-1 px-6 pt-2 expanded:w-52 expanded:shrink-0 expanded:flex-col expanded:pt-6"
+        >
+          <a
+            routerLink="/"
+            fragment="projects-heading"
+            class="flex min-h-12 items-center rounded-full px-4 type-label-lg text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
+            >Overview</a
+          >
+          <a
+            routerLink="/"
+            fragment="projects-list"
+            class="flex min-h-12 items-center rounded-full px-4 type-label-lg text-on-surface hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-primary"
+            >Projects</a
+          >
+        </nav>
+      }
+      <main
+        #main
+        id="main-content"
+        tabindex="-1"
+        class="min-w-0 flex-1 bg-surface p-6 text-on-surface"
+      >
+        @if (preview && !authPage()) {
+          <div class="mb-6"><ng-container *ngComponentOutlet="preview" /></div>
+        }
+        <router-outlet (activate)="focusPage(main)" />
+      </main>
+    </div>
   `,
 })
 export class Shell {
@@ -63,6 +101,9 @@ export class Shell {
     fragment: 'ignored',
     matrixParams: 'ignored',
   });
+  protected readonly preset = inject(STARTER_PRESET);
+  protected readonly preview = inject(PRESET_PREVIEW);
+  protected readonly business = computed(() => this.preset() === 'business' && !this.authPage());
   protected readonly accountLoader = inject(SESSION_AUTH_CONFIG)?.loadAccount;
   protected readonly account = signal<Type<unknown> | null>(null);
   protected readonly accountLoadFailed = signal(false);

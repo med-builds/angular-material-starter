@@ -5,7 +5,7 @@ backends. Stock Material 3 controls with an optional Material 3 Expressive
 foundation preset, Tailwind CSS v4, standalone, zoneless, OnPush by
 default, Vitest and strict templates. No UI wrappers or app-specific infrastructure.
 
-[Live starter](https://angular-material-starter.vercel.app/) · [Reusable components](docs/components.md) · [Optional authentication](docs/auth.md) · [Mock backend](docs/mock-auth.md) · [Optional recipes](docs/recipes.md)
+[Live starter](https://angular-material-starter.vercel.app/) · [Application presets](docs/presets.md) · [Reusable components](docs/components.md) · [Optional authentication](docs/auth.md) · [Mock backend](docs/mock-auth.md) · [Optional recipes](docs/recipes.md)
 
 ## Start
 
@@ -19,7 +19,12 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The single page is the removable Projects demo. Replace it with your first feature when adopting the starter. Change the name and generate
+The public demo has three independent application presets (Essential, Business,
+Product) and appearance choices (Standard, Expressive, Compact). Compare them on
+the same working Projects feature. Adopters can build or serve a selected
+entry using Angular CLI configurations; see [presets](docs/presets.md).
+
+The single page in the default build is the removable Projects demo. Replace it with your first feature when adopting the starter. Change the name and generate
 your brand's palette using the official schematic:
 
 ```sh

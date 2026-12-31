@@ -28,6 +28,25 @@
     }
   }
 
+  // Compact is a separate appearance choice; only desktop pointer workflows
+  // opt into smaller field/table dimensions. Touch controls remain unchanged.
+  @media (min-width: 52.5rem) and (hover: hover) and (pointer: fine) {
+    html[data-density='compact'] .design-density {
+      @include mat.form-field-overrides(
+        (
+          container-height: 48px,
+          container-vertical-padding: 12px,
+        )
+      );
+      @include mat.table-overrides(
+        (
+          header-container-height: 48px,
+          row-item-container-height: 48px,
+        )
+      );
+    }
+  }
+
   // Visible controls in touch-oriented forms meet the 48dp target, not only
   // Material's invisible hit area. Expressive primary actions remain 56dp.
   .design-touch-actions {
