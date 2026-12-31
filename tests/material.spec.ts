@@ -366,3 +366,25 @@ for (const colorScheme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('everyday native controls and pagination work in the internal fixture', async ({ page }) => {
+  await page.goto(fixture);
+  await page.getByRole('checkbox', { name: 'Email updates' }).check();
+  await page.getByRole('switch', { name: 'Compact view' }).click();
+  await page.getByRole('radio', { name: 'Weekly' }).check();
+  await page.getByRole('combobox', { name: 'Visibility' }).click();
+  await page.getByRole('option', { name: 'Team' }).click();
+  await expect(page.getByTestId('preferences-value')).toHaveText(
+    'Updates on · Compact · weekly · team',
+  );
+  const date = page.getByLabel('Start date');
+  await date.fill('2026-01-15');
+  await expect(date).toHaveValue('2026-01-15');
+  await page.getByRole('tab', { name: 'Data' }).click();
+  await expect(page.getByRole('cell', { name: 'Website' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Review' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Next page' }).click();
+  await expect(page.getByRole('cell', { name: 'Review' })).toBeVisible();
+  await page.getByRole('button', { name: 'Previous page' }).click();
+  await expect(page.getByRole('cell', { name: 'Website' })).toBeVisible();
+});

@@ -82,9 +82,7 @@ disabled storage, and the high-contrast media query.
 
 ## Material components and icons
 
-Import public standalone controls as needed. The tested [Signal Forms example](../tests/fixtures/material/signal-form.ts) demonstrates the default form-field provider, local validation, focus, and submission. Add the provider from core in your lazy form route. Configure defaults only in the
-scope that uses them; for a dialog merge with `new MatDialogConfig()`, because
-the provider replaces rather than merges defaults. A date feature can use
+Import public standalone controls as needed. The tested [Signal Forms example](../tests/fixtures/material/signal-form.ts) demonstrates the default form-field provider, local validation, focus, and submission. Add the provider from core in your lazy form route. See [common component configurations](components.md) for the ready-to-use dialog and snackbar options and shared compositions. For additional DI options configure only the scope that uses them; a dialog default-options provider must merge with `new MatDialogConfig()` because the provider replaces rather than merges defaults. A date feature can use
 `provideNativeDateAdapter()`. Use stock Material controls, not wrappers.
 
 For Material Symbols Outlined, install a self-hosted font only when needed:

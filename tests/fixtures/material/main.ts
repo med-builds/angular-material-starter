@@ -3,32 +3,17 @@ import { Component, DOCUMENT, inject, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { MatButton } from '@angular/material/button';
 import { MatCard } from '@angular/material/card';
-import {
-  MatDialog,
-  MatDialogActions,
-  MatDialogClose,
-  MatDialogContent,
-  MatDialogTitle,
-} from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { SignalForm } from './signal-form';
-import { provideDesignSystem } from '../../../src/app/core/design-system';
-
-@Component({
-  selector: 'app-smoke-dialog',
-  imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose, MatButton],
-  template: `
-    <h2 mat-dialog-title>Confirm</h2>
-    <mat-dialog-content>Check the dialog's surface and text.</mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button matButton mat-dialog-close>Cancel</button>
-      <button matButton="filled" mat-dialog-close>Continue</button>
-    </mat-dialog-actions>
-  `,
-})
-class SmokeDialog {}
+import {
+  ConfirmationDialog,
+  confirmationOptions,
+} from '../../../src/app/shared/ui/confirmation-dialog';
+import { EverydayControls } from './everyday-controls';
+import { provideDesignSystem, dialogDefaults } from '../../../src/app/core/design-system';
 
 @Component({
   selector: 'app-root',
@@ -42,6 +27,7 @@ class SmokeDialog {}
     MatMenuItem,
     MatMenuTrigger,
     SignalForm,
+    EverydayControls,
   ],
   template: `
     <main class="mx-auto max-w-4xl space-y-4 p-6">
@@ -90,6 +76,7 @@ class SmokeDialog {}
         </div>
       </mat-card>
       <app-signal-form class="block" />
+      <app-everyday-controls class="block" />
       <section
         class="space-y-4 rounded-xl bg-surface-container-low p-4"
         aria-labelledby="foundation-heading"
@@ -162,7 +149,15 @@ class MaterialSmoke {
   }
 
   protected open(): void {
-    this.dialog.open(SmokeDialog);
+    this.dialog.open(ConfirmationDialog, {
+      ...dialogDefaults,
+      ...confirmationOptions({
+        title: 'Confirm',
+        message: "Check the dialog's surface and text.",
+        confirmLabel: 'Continue',
+        intent: 'normal',
+      }),
+    });
   }
 }
 

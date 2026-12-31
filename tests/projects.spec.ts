@@ -27,7 +27,8 @@ test('projects demo creates, edits, filters and confirms deletion', async ({ pag
   await editor.getByRole('button', { name: 'Create project' }).click();
   await expect(editor).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Demo launch' })).toBeVisible();
-  await expect(page.getByRole('status')).toHaveText('Project created.');
+  await expect(page.locator('mat-snack-bar-container').getByText('Project created.')).toBeVisible();
+  await page.locator('mat-snack-bar-container').getByRole('button', { name: 'Dismiss' }).click();
   await expect(page.getByText('4 of 4 projects')).toBeVisible();
   await expect(page.getByRole('progressbar', { name: 'Project completion' })).toHaveAttribute(
     'aria-valuenow',
@@ -48,7 +49,8 @@ test('projects demo creates, edits, filters and confirms deletion', async ({ pag
   await edit.getByRole('combobox', { name: 'Status' }).selectOption('done');
   await edit.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByRole('heading', { name: 'Launch complete' })).toBeVisible();
-  await expect(page.getByRole('status')).toHaveText('Project updated.');
+  await expect(page.locator('mat-snack-bar-container').getByText('Project updated.')).toBeVisible();
+  await page.locator('mat-snack-bar-container').getByRole('button', { name: 'Dismiss' }).click();
   await expect(page.getByRole('progressbar', { name: 'Project completion' })).toHaveAttribute(
     'aria-valuenow',
     '50',
@@ -68,7 +70,8 @@ test('projects demo creates, edits, filters and confirms deletion', async ({ pag
   await expect(page.getByRole('heading', { name: 'Launch complete' })).toHaveCount(0);
   await expect(page.getByText('3 of 3 projects')).toBeVisible();
   await expect(page.getByRole('button', { name: 'New project' })).toBeFocused();
-  await expect(page.getByRole('status')).toHaveText('Project deleted.');
+  await expect(page.locator('mat-snack-bar-container').getByText('Project deleted.')).toBeVisible();
+  await page.locator('mat-snack-bar-container').getByRole('button', { name: 'Dismiss' }).click();
   expect(apiCalls).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -177,3 +180,20 @@ for (const colorScheme of ['light', 'dark'] as const) {
     });
   }
 }
+
+test('both empty states guide the next useful action', async ({ page }) => {
+  await page.goto('/');
+  const search = page.getByRole('searchbox', { name: 'Search projects' });
+  await search.fill('no matching name');
+  await expect(page.getByRole('heading', { name: 'No matching projects' })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  for (const name of ['Website refresh', 'API integration', 'Accessibility review']) {
+    await page.getByRole('button', { name: 'Delete ' + name }).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Delete project' }).click();
+    await expect(page.getByRole('heading', { name, exact: true })).toHaveCount(0);
+    await page.locator('mat-snack-bar-container').getByRole('button', { name: 'Dismiss' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'No projects yet' })).toBeVisible();
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await expect(page.getByRole('dialog', { name: 'New project' })).toBeVisible();
+});

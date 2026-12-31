@@ -5,7 +5,7 @@ backends. Stock Material 3 controls with an optional Material 3 Expressive
 foundation preset, Tailwind CSS v4, standalone, zoneless, OnPush by
 default, Vitest and strict templates. No UI wrappers or app-specific infrastructure.
 
-[Live starter](https://angular-material-starter.vercel.app/) · [Optional recipes](docs/recipes.md)
+[Live starter](https://angular-material-starter.vercel.app/) · [Reusable components](docs/components.md) · [Optional recipes](docs/recipes.md)
 
 ## Start
 
@@ -52,7 +52,7 @@ src/app/
 ├── app.ts / app.config.ts / app.routes.ts
 ├── core/                   # app-wide services and Material defaults
 ├── layout/                 # minimal shell
-├── shared/ui/              # reusable feature-independent presentation
+├── shared/ui/              # confirmation dialog and empty-state compositions
 └── features/
     └── projects/
         ├── projects.routes.ts
@@ -66,7 +66,7 @@ Every feature owns its pages, data access, models and presentational UI.
 Pages use feature-local code plus core and shared. UI uses its own models/UI
 and shared, **not** data access or core services. Features cannot import
 another feature, directly or through a re-export or lazy import. Core/shared
-cannot depend on features or layout. Root wiring is the entry point.
+cannot depend on features or layout. Root wiring is the entry point. The starter includes two shared compositions that are useful across apps and exercised by the demo: action-specific confirmation and empty states. Use native Material primitives for all other controls; see [the common component guide](docs/components.md).
 
 The rules are checked by `ng lint` using an extension-aware TypeScript resolver
 and [JS Boundaries](https://www.jsboundaries.dev/docs/). Unknown app folders are
@@ -145,7 +145,7 @@ and Material’s light-dark() CSS tokens). No separate dark CSS bundle or legacy
 animations package. These are compatibility floors, not claims that every
 minimum-version browser was tested.
 
-The form-field provider (outlined, dynamic hints) is centralized in core.
+Form-field defaults (outlined, dynamic hints), responsive dialog options and informational snackbar options are centralized in core.
 Register it in a lazy feature route that contains forms, as the test fixture
 demonstrates. The single Projects demo registers the defaults only at its lazy route.
 For apps requiring defaults everywhere, register the same provider at a common
@@ -216,13 +216,14 @@ features/projects/
 ├── models/project.ts         # types and status labels
 ├── data-access/projects-store.ts # @Service, signals, immutable updates
 ├── ui/project-editor.ts      # lazily imported Material dialog + Signal Forms
+├── ui/project-list.ts        # input/output-only presentation
 └── pages/projects-page.ts    # computed filtering and coordination
 ```
 
 All styling uses Material tokens through existing Tailwind utilities. The page
 imports Material primitives directly; no wrapped controls, local theme or new
 dependency. The overview uses tonal containment, emphasized type and a medium
-primary action with shape feedback in Expressive mode. Dialogs preserve keyboard focus, and the list announces changes. Delete confirmation names the project, uses the central Material error color variant, describes the consequence and focuses Cancel first.
+primary action with shape feedback in Expressive mode. Dialogs preserve keyboard focus. The shared confirmation names the target, uses the central Material error color variant for destructive actions, describes the consequence and focuses Cancel first. Successful mutations use native snackbars. Dialog and snackbar services are resolved via Angular 22 `injectAsync()` only when needed.
 
 Replace the root lazy feature in `app.routes.ts`, remove the entire
 `features/projects/` directory and adapt `tests/projects.spec.ts` and the
@@ -235,8 +236,7 @@ Vercel deployment.
 
 The component fixture is only served for development and browser tests via
 `ng serve --configuration material-smoke` (the Playwright config runs it on
-port 4201). It demonstrates controls, Signal Forms, theme presets and
-accessibility independently; none of its files ship in the production app.
+port 4201). It demonstrates common native controls (forms, selection, native date input, menus, tabs, table and pagination), Signal Forms, theme presets and accessibility independently; none of its files ship in the production app.
 The Vercel demo retains the existing `STARTER_SHOWCASE=true` setting solely
 to run hosted browser checks, not to publish any separate showcase.
 
@@ -297,14 +297,15 @@ complete Expressive foundations, the total increase is 2,570 bytes of CSS;
 JavaScript and the 46,612-byte Latin Roboto WOFF2 are unchanged.
 That earlier minimal startup measurement did not include the current single-page Projects feature.
 The fixture and optional theme preference are absent from the app bundle.
-The single-page build has 285.99 kB initial JS/CSS (74.94 kB estimated compressed).
-Because Projects is now the landing route, its two lazy chunks are also requested
-on startup: 295.85 kB raw (59.29 kB estimated compressed). The combined first-page
-JS/CSS is about 581.84 kB raw (134.23 kB estimated compressed), excluding the
-46.61 kB Latin Roboto font. The 3.03 kB editor chunk is requested only on demand.
+The structured single-page build keeps the overlay components and services
+out of first navigation. The initial JS/CSS is 295.36 kB (78.08 kB estimated
+compressed); including the lazy root feature and its shared chunks, first-page
+JS/CSS is about 537.35 kB (127.92 kB estimated compressed), compared with
+581.84 kB before deferring the overlay services. The Latin Roboto font is
+unchanged (46.61 kB); editor, confirmation and snackbar code load on demand.
 The test-only component fixture is not published.
 
-Local release verification: fresh cached `npm ci --offline`, formatting,
+Earlier baseline release verification: fresh cached `npm ci --offline`, formatting,
 lint (including positive and forbidden cross-feature/core/UI import probes),
 12 Vitest tests (including optional recipe tests), stylesheet and template
 governance probes, 16 Chromium tests, and a production build passed. The

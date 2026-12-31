@@ -5,7 +5,8 @@ Angular, Material, Tailwind and other dependencies first.
 
 - Use stable Angular 22, TypeScript 6.0, native APIs and Material/CDK first.
   Keep default standalone, zoneless and OnPush; use `@Service()`, `inject()`,
-  native signals, Signal Forms, and `httpResource()` where appropriate.
+  native signals, Signal Forms, and `httpResource()` where appropriate. Use
+  `injectAsync()` for genuinely deferred auto-provided services.
 - Keep Material Sass and Tailwind CSS separate. Use stock Material 3 controls;
   the optional Expressive foundation (shape, emphasized type and web motion)
   is enabled by the root attribute, not native Expressive component support.
@@ -19,6 +20,8 @@ Angular, Material, Tailwind and other dependencies first.
 - Features own pages, UI, models and data access; lint enforces dependency
   direction. UI never imports data services. Share stable feature-neutral
   patterns after their second genuine consumer; do not force duplication.
+  Reuse the starter confirmation and empty-state compositions, and native
+  Material primitives and central overlay options. See docs/components.md.
 - Copy the tested BrowserStorage recipe into core only when a real feature
   needs non-sensitive state. Never store credentials.
 - Use relative `/api/...` paths; Angular dev proxy and production gateway
