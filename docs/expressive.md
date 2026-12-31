@@ -21,8 +21,12 @@ wrappers, or extra runtime dependencies are installed.
 
 Material owns the existing seven corners, all baseline types, color roles,
 elevation, high contrast and focus indicators. The app supplements three
-corners, 15 emphasized roles and spring approximation timings. Sass and plain
-Tailwind CSS remain separate stylesheet entries with the same cascade layer
+corners, 15 emphasized roles and spring approximation timings. The single
+`src/styles/_material-expressive.scss` mixin owns all these value definitions,
+both standard and Expressive motion, reduced-motion behavior, and component
+adaptations. The plain CSS file `src/styles/expressive.css` only exposes utility
+aliases, never redefines the underlying values. Sass and Tailwind CSS remain
+separate stylesheet entries with the same cascade layer
 order (theme, base, material, components, utilities). All changes are on
 `html` so document-level CDK overlays inherit them. The normal stock
 component styles injected by Angular Material are not re-layered or rewritten;
@@ -92,8 +96,8 @@ Do not build a wrapper/component suite speculatively.
 - Runtime/default opt-out: remove the root attribute. No new runtime JS or
   extra font traffic; optional CSS is still present, but its expressive
   declarations are inactive and aliases fall back.
-- Build-time removal: remove the attribute, Expressive `@use` and scoped
-  mixin call in `src/material-theme.scss` and remove the
+- Build-time removal: remove the attribute, Expressive `@use` and
+  `@include expressive.theme()` call in `src/material-theme.scss` and remove the
   `src/styles/expressive.css` import in `src/styles.css`. Replace any
   emphasized/extended-radius class uses with their nearest baseline class
   (or preserve the used aliases as baseline mappings in `material-tokens.css`

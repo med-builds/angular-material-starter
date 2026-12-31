@@ -7,9 +7,13 @@ Angular, Material, Tailwind and other dependencies first.
   Keep default standalone, zoneless and OnPush; use `@Service()`, `inject()`,
   native signals, Signal Forms, and `httpResource()` where appropriate.
 - Keep Material Sass and Tailwind CSS separate. Use stock Material 3 controls;
-  the isolated Expressive-inspired shape/type preset is opt-in CSS, not native
-  Expressive support. No wrappers, private Material selectors, or decorative CSS.
-  Stylelint enforces stylesheet governance.
+  the optional Expressive foundation (shape, emphasized type and web motion)
+  is enabled by the root attribute, not native Expressive component support.
+  `src/material-theme.scss` and its Sass partials own design token values and
+  Material overrides. Tailwind CSS exposes aliases and layout; no feature-local
+  theme, token redefinitions, literal inline styles or Material wrappers.
+  Stylelint and ESLint enforce stylesheet and template governance. Use an
+  exceptional local stylesheet via `styleUrl` and existing tokens, not inline CSS.
 - Self-host fonts; no external font stylesheet. Keep optional capabilities in
   short recipes until needed. Never add speculative services or dependencies.
 - Features own pages, UI, models and data access; lint enforces dependency

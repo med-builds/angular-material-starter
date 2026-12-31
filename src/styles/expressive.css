@@ -14,38 +14,6 @@
   --ease-slow-effects: var(--app-motion-slow-effects-easing);
 }
 
-/* Standard spring approximation. Expressive overrides only changed tokens. */
-@layer theme {
-  html {
-    --app-motion-fast-spatial-easing: cubic-bezier(0.27, 1.06, 0.18, 1);
-    --app-motion-fast-spatial-duration: 350ms;
-    --app-motion-default-spatial-easing: cubic-bezier(0.27, 1.06, 0.18, 1);
-    --app-motion-default-spatial-duration: 500ms;
-    --app-motion-slow-spatial-easing: cubic-bezier(0.27, 1.06, 0.18, 1);
-    --app-motion-slow-spatial-duration: 750ms;
-    --app-motion-fast-effects-easing: cubic-bezier(0.31, 0.94, 0.34, 1);
-    --app-motion-fast-effects-duration: 150ms;
-    --app-motion-default-effects-easing: cubic-bezier(0.34, 0.8, 0.34, 1);
-    --app-motion-default-effects-duration: 200ms;
-    --app-motion-slow-effects-easing: cubic-bezier(0.34, 0.88, 0.34, 1);
-    --app-motion-slow-effects-duration: 300ms;
-  }
-}
-
-/* Accessibility wins over either design preset (no spatial movement). */
-@layer utilities {
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      --app-motion-fast-spatial-duration: 0ms;
-      --app-motion-default-spatial-duration: 0ms;
-      --app-motion-slow-spatial-duration: 0ms;
-      --app-motion-fast-effects-duration: 0ms;
-      --app-motion-default-effects-duration: 0ms;
-      --app-motion-slow-effects-duration: 0ms;
-    }
-  }
-}
-
 @utility type-display-lg-emphasized {
   font: var(--mat-sys-display-large);
   font-weight: var(--app-expressive-display-large-weight, var(--mat-sys-display-large-weight));

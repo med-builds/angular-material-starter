@@ -40,7 +40,7 @@ deliberately. See [GitHub template behavior](https://docs.github.com/en/reposito
 | Concern                      | Owner                                                                      |
 | ---------------------------- | -------------------------------------------------------------------------- |
 | Runtime and build            | Angular CLI, stable Angular 22 and supported TypeScript 6.0                |
-| Material tokens and controls | `src/material-theme.scss` and generated `src/_theme-colors.scss`           |
+| Material tokens and controls | `src/material-theme.scss` (generated palette + optional foundation mixin)  |
 | Layout                       | `src/styles.css` → `src/styles/material-tokens.css` (Tailwind v4)          |
 | Component defaults           | `src/app/core/design-system.ts`                                            |
 | Non-sensitive browser state  | Optional tested [storage recipe](docs/recipes/browser-storage.ts)          |
@@ -77,14 +77,35 @@ as guides and add layers when actually needed.
 
 ## Material 3 design system
 
+One design system, two independent stylesheet build entries. Edit a value
+at its owner; the Tailwind files only expose those values as utility names.
+
+```text
+src/material-theme.scss               # central entry for the Material theme
+  _theme-colors.scss                  # generated brand palettes (never hand-edit)
+  styles/_material-expressive.scss    # optional shape, type, motion, overrides
+src/styles.css                        # Tailwind entry, no system token values
+  styles/material-tokens.css          # Material aliases and layout breakpoints
+  styles/expressive.css               # optional aliases and semantic utilities
+src/app/core/design-system.ts         # centralized Material behavioral defaults
+```
+
+Material owns the baseline colors, typography, shape, and elevation tokens.
+The optional Sass foundation owns all supplemental shape, emphasized type,
+standard/Expressive motion values, reduced-motion behavior and component
+overrides. Plain CSS maps those same tokens with live `var()` references.
+Tailwind alone owns layout/spacing utilities and responsive breakpoints (which
+must be compile-time constants). The scope is the root `html` element, so
+components, lazy features and CDK overlays inherit the same values.
+
 - The Material Sass entry and Tailwind CSS entry never import one another.
 - Material's generated tonal palettes and `mat.theme()` own colors, shapes,
   elevations and typography; `mat.strong-focus-indicators()` and generated
   high-contrast colors use official mixins.
 - System light/dark follows the OS via `color-scheme: light dark`. No manual
   theme preference service or shell selector. See the optional recipe.
-- Tailwind clears its default color, radius, shadow, text-size and breakpoint
-  scales. Production scans only application templates, not documentation or test
+- Tailwind clears its default color, radius, shadow, typography (font family,
+  weight, size, tracking and line height), and breakpoint scales. Production scans only application templates, not documentation or test
   fixtures. Utilities map to `--mat-sys-*`; use M3's 15 typography roles and
   window breakpoints 37.5/52.5/75/100rem (600/840/1200/1600px at 16px).
 - No `mat.system-classes()`, hardcoded feature colors, `.mat-mdc-*`,
@@ -102,8 +123,13 @@ as guides and add layers when actually needed.
 - `npm run lint:styles` enforces the no-private-selectors, no-`::ng-deep`,
   and token-only color conventions for CSS/SCSS, including literal colors
   in Sass include arguments. The generated palette is the only exception.
-  Positive/negative probes run in the gate. Arbitrary utility values inside
-  templates still require code review.
+  It also prevents feature-local token definitions and theme/mixin declarations,
+  and prevents Tailwind mappings from declaring Material or Expressive token
+  values or hardcoding their visual aliases. ESLint rejects inline component styles and literal template styling
+  while allowing genuinely dynamic bindings (such as a calculated column width).
+  27 positive/negative governance probes run in the gate. Feature stylesheets, when necessary,
+  use `styleUrl` so Stylelint can check them. Arbitrary utility values inside
+  templates still require code review: do not hardcode design values there.
 - Roboto is bundled from the versioned Fontsource package as a global style entry. The production build
   and runtime do not contact Google Fonts. Icon fonts are optional, self-hosted,
   and added by the feature that uses them (see recipes).
@@ -238,9 +264,10 @@ Production bundle stats: `npm run build -- --stats-json`. Angular's initial budg
 used by the first page (do not hide startup costs by moving code to chunks).
 
 Bundle profile (Dec 31, 2026, Angular 22.3.4 / Material 22.3.6):
-the initial JS/CSS is 253.12 kB raw (66.86 kB estimated compressed),
-compared with 250.15 kB raw (66.47 kB estimated compressed) before the
-complete Expressive foundations. The raw increase is 2,965 bytes of CSS;
+the initial JS/CSS is 252.72 kB raw (66.82 kB estimated compressed),
+down from 253.12 kB before centralizing the motion values and locking out
+independent typography scales. Compared to the 250.15 kB build before the
+complete Expressive foundations, the total increase is 2,570 bytes of CSS;
 JavaScript and the 46,612-byte Latin Roboto WOFF2 are unchanged.
 Home additionally requests 469 bytes of lazy JS.
 The separate not-found route loads its Material button only when visited.
@@ -248,8 +275,8 @@ The fixture and optional theme preference are absent from the app bundle.
 
 Local release verification: fresh cached `npm ci --offline`, formatting,
 lint (including positive and forbidden cross-feature/core/UI import probes),
-12 Vitest tests (including optional recipe tests), ten stylesheet governance
-probes, 16 Chromium tests, and a production build passed. The
+12 Vitest tests (including optional recipe tests), stylesheet and template
+governance probes, 16 Chromium tests, and a production build passed. The
 browser fixture verifies light/dark × normal/high contrast, outlined label
 notches, dialog focus trapping/return, keyboard menus, Signal Forms and M3
 breakpoints, all 10 shape and 15 emphasized typography styles, six motion
@@ -265,7 +292,9 @@ WebKit 27.2 (48 passing cases overall). A disposable copy was rebranded
 using the Material palette schematic, then the optional Expressive styles
 and root attribute were removed; the check/build still passed and the
 production CSS contained no Expressive or motion preset custom properties.
-No production feature code needed to change.
+No production feature code needed to change. After centralizing token ownership
+and strengthening typography lockout, all 48 browser cases and 27 styling
+governance probes passed again.
 
 ## Official documentation
 

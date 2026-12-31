@@ -3,6 +3,10 @@
   --radius-*: initial;
   --shadow-*: initial;
   --text-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --tracking-*: initial;
+  --leading-*: initial;
   --breakpoint-*: initial;
 
   --breakpoint-medium: 37.5rem;

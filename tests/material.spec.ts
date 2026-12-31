@@ -110,7 +110,8 @@ test('M3 breakpoint and default Tailwind token lockout', async ({ page }) => {
   await page.evaluate(() => {
     const el = document.createElement('div');
     el.id = 'token-lockout';
-    el.className = 'bg-gray-200 text-red-500 text-3xl rounded-3xl';
+    el.className =
+      'bg-gray-200 text-red-500 text-3xl rounded-3xl font-sans font-bold tracking-widest leading-loose';
     document.querySelector('main')!.append(el);
   });
   const sample = page.locator('#token-lockout');
@@ -119,8 +120,12 @@ test('M3 breakpoint and default Tailwind token lockout', async ({ page }) => {
   expect(await sample.evaluate((el) => getComputedStyle(el).color)).toBe(
     await page.getByRole('main').evaluate((el) => getComputedStyle(el).color),
   );
-  expect(await sample.evaluate((el) => getComputedStyle(el).fontSize)).toBe(
-    await page.getByRole('main').evaluate((el) => getComputedStyle(el).fontSize),
+  const typography = (el: HTMLElement) => {
+    const { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing } = getComputedStyle(el);
+    return { fontFamily, fontSize, fontWeight, lineHeight, letterSpacing };
+  };
+  expect(await sample.evaluate(typography)).toEqual(
+    await page.getByRole('main').evaluate(typography),
   );
 });
 

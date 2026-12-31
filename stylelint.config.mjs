@@ -69,10 +69,55 @@ const sassColors = stylelint.createPlugin(sassRule, (enabled) => async (root, re
   }
 });
 
+const materialTokenNamespace = '/^--(?:mat-|mdc-|app-expressive-|app-motion-)/';
+
 export default {
   ignoreFiles: ['src/_theme-colors.scss'],
   plugins: [sassColors],
-  overrides: [{ files: ['**/*.scss'], customSyntax: 'postcss-scss' }],
+  overrides: [
+    { files: ['**/*.scss'], customSyntax: 'postcss-scss' },
+    {
+      // Tailwind consumes design tokens; it never defines Material/app token values.
+      files: ['src/**/*.css', 'src/app/**/*.scss', 'tests/fixtures/**/*.css'],
+      rules: {
+        'property-disallowed-list': [
+          [materialTokenNamespace],
+          { message: 'Define design token values only in the central Material theme.' },
+        ],
+      },
+    },
+    {
+      files: ['src/styles.css', 'src/styles/**/*.css'],
+      rules: {
+        'declaration-property-value-allowed-list': [
+          {
+            '/^--(?:color-|radius-|shadow-|text-|ease-|duration-|font-|tracking-|leading-)/': [
+              'initial',
+              '/^var\\(\\s*--(?:mat-sys-|app-expressive-|app-motion-)/',
+            ],
+          },
+          { message: 'Visual Tailwind tokens must reference the central Material theme.' },
+        ],
+      },
+    },
+    {
+      // Feature-local CSS can solve layout, but must not declare a second theme.
+      files: ['src/app/**/*.{css,scss}', 'tests/fixtures/**/*.css'],
+      rules: {
+        'property-disallowed-list': [
+          [
+            materialTokenNamespace,
+            '/^--(?:color-|radius-|shadow-|text-|breakpoint-|font-|tracking-|leading-|ease-|duration-|spacing(?:$|-))/',
+          ],
+          { message: 'Use the centralized design system instead of redefining its tokens.' },
+        ],
+        'at-rule-disallowed-list': [
+          ['theme', 'utility', 'custom-variant', 'include'],
+          { message: 'Global utilities and Sass overrides belong in the central theme files.' },
+        ],
+      },
+    },
+  ],
   rules: {
     'selector-class-pattern': [
       '^(?!mat-mdc-).+$',

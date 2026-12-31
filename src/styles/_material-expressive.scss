@@ -1,8 +1,42 @@
 @use '@angular/material' as mat;
 
-// Application-owned Expressive tokens; the base 7 corners and 15 type roles
-// still come from mat.theme. See docs/expressive.md for sources.
+// The optional foundation is the only authority for app-owned design token values.
+// Angular Material still owns the baseline system roles.
 @mixin theme() {
+  // Standard motion applies to both presets; only differing values are overridden.
+  --app-motion-fast-spatial-easing: cubic-bezier(0.27, 1.06, 0.18, 1);
+  --app-motion-fast-spatial-duration: 350ms;
+  --app-motion-default-spatial-easing: cubic-bezier(0.27, 1.06, 0.18, 1);
+  --app-motion-default-spatial-duration: 500ms;
+  --app-motion-slow-spatial-easing: cubic-bezier(0.27, 1.06, 0.18, 1);
+  --app-motion-slow-spatial-duration: 750ms;
+  --app-motion-fast-effects-easing: cubic-bezier(0.31, 0.94, 0.34, 1);
+  --app-motion-fast-effects-duration: 150ms;
+  --app-motion-default-effects-easing: cubic-bezier(0.34, 0.8, 0.34, 1);
+  --app-motion-default-effects-duration: 200ms;
+  --app-motion-slow-effects-easing: cubic-bezier(0.34, 0.88, 0.34, 1);
+  --app-motion-slow-effects-duration: 300ms;
+
+  &[data-design='expressive'] {
+    @include -expressive-overrides();
+  }
+
+  // Equal selector specificity ensures reduced motion wins in either preset.
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &[data-design='expressive'] {
+      --app-motion-fast-spatial-duration: 0ms;
+      --app-motion-default-spatial-duration: 0ms;
+      --app-motion-slow-spatial-duration: 0ms;
+      --app-motion-fast-effects-duration: 0ms;
+      --app-motion-default-effects-duration: 0ms;
+      --app-motion-slow-effects-duration: 0ms;
+    }
+  }
+}
+
+// Expressive additions and public Material adaptations for the root opt-in.
+@mixin -expressive-overrides() {
   --app-expressive-corner-large-increased: 1.25rem;
   --app-expressive-corner-extra-large-increased: 2rem;
   --app-expressive-corner-extra-extra-large: 3rem;

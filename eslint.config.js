@@ -66,6 +66,15 @@ module.exports = defineConfig([
       ],
     },
     rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "Decorator[expression.callee.name='Component'] > CallExpression > ObjectExpression > Property[key.name='styles']",
+          message:
+            'Use Tailwind/token classes. If a local stylesheet is necessary, use styleUrl so Stylelint checks it.',
+        },
+      ],
       'boundaries/no-unknown-files': 'error',
       'boundaries/no-unknown-dependencies': 'error',
       'boundaries/dependencies': [
@@ -131,6 +140,11 @@ module.exports = defineConfig([
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
-    rules: {},
+    rules: {
+      '@angular-eslint/template/no-inline-styles': [
+        'error',
+        { allowBindToStyle: 'dynamic', allowNgStyle: 'dynamic' },
+      ],
+    },
   },
 ]);

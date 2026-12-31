@@ -21,9 +21,7 @@
 
     @include mat.strong-focus-indicators();
 
-    &[data-design='expressive'] {
-      @include expressive.theme();
-    }
+    @include expressive.theme();
 
     @media (prefers-contrast: more) {
       @include brand.high-contrast-overrides(color-scheme);
