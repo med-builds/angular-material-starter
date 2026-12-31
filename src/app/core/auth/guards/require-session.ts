@@ -6,9 +6,10 @@ import { AuthSession } from '../data-access/auth-session';
 
 // Apply to protected feature routes only. Keep the public sign-in destination
 // unguarded. Spring Security must authorize every protected API independently.
-export const requireSession: CanActivateFn = () => {
+export const requireSession: CanActivateFn = (_route, state) => {
   const router = inject(Router);
-  if (!inject(SESSION_AUTH_CONFIG)) return router.createUrlTree(['/']);
+  const config = inject(SESSION_AUTH_CONFIG);
+  if (!config) return router.createUrlTree(['/']);
 
   const auth = inject(AuthSession);
   auth.refresh();
@@ -17,6 +18,12 @@ export const requireSession: CanActivateFn = () => {
   return auth.stateChanges.pipe(
     filter(() => auth.state().kind !== 'loading'),
     take(1),
-    map(() => (auth.state().kind === 'authenticated' ? true : router.createUrlTree(['/']))),
+    map(() =>
+      auth.state().kind === 'authenticated'
+        ? true
+        : config.formRoutes
+          ? router.createUrlTree(['/auth', 'sign-in'], { queryParams: { returnUrl: state.url } })
+          : router.createUrlTree(['/']),
+    ),
   );
 };

@@ -6,6 +6,7 @@ import { createAuthHandlers } from './handlers.mjs';
 import hostedSession from '../../../api/auth/session.mjs';
 import hostedLogin from '../../../api/auth/login.mjs';
 import hostedLogout from '../../../api/auth/logout.mjs';
+import hostedRegister from '../../../api/auth/register.mjs';
 
 let server;
 let origin;
@@ -18,120 +19,141 @@ after(async () => {
   await new Promise((resolve) => server.close(resolve));
 });
 
-const setCookies = (response) =>
-  response.headers.getSetCookie().map((value) => parseSetCookie(value));
-const cookieHeader = (cookies) =>
-  stringifyCookie(Object.fromEntries(cookies.map(({ name, value }) => [name, value])));
+function client() {
+  const jar = {};
+  async function request(action, body, includeCsrf = true) {
+    const headers = { cookie: stringifyCookie(jar) };
+    if (body !== undefined) headers['content-type'] = 'application/json';
+    if (includeCsrf && jar['XSRF-TOKEN']) headers['X-XSRF-TOKEN'] = jar['XSRF-TOKEN'];
+    const response = await fetch(origin + '/api/auth/' + action, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers,
+      redirect: 'manual',
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    for (const value of response.headers.getSetCookie()) {
+      const c = parseSetCookie(value);
+      if (c.maxAge === 0) delete jar[c.name];
+      else jar[c.name] = c.value;
+    }
+    return response;
+  }
+  return { request, jar };
+}
+const sample = { email: 'demo@example.test', password: 'sample-password' };
 
-test('anonymous session is uncached and obtains a readable CSRF cookie', async () => {
-  const response = await fetch(origin + '/api/auth/session');
-  assert.equal(response.status, 200);
+test('anonymous session issues CSRF, GET login opens sign-in UI without creating a session', async () => {
+  const c = client();
+  const response = await c.request('session');
   assert.deepEqual(await response.json(), { authenticated: false });
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  const [csrf] = setCookies(response);
-  assert.equal(csrf.name, 'XSRF-TOKEN');
-  assert.match(csrf.value, /^[a-f0-9]{48}$/);
-  assert.equal(csrf.httpOnly, undefined);
-  assert.equal(csrf.path, '/');
+  assert.match(c.jar['XSRF-TOKEN'], /^[a-f0-9]{48}$/);
+  const redirect = await c.request('login');
+  assert.equal(redirect.status, 303);
+  assert.equal(redirect.headers.get('location'), '/auth/sign-in');
+  assert.equal(c.jar['starter-demo-session'], undefined);
 });
 
-test('login redirects to the demo, uses separate cookies, and never shares identity between browsers', async () => {
-  const response = await fetch(origin + '/api/auth/login', { redirect: 'manual' });
-  assert.equal(response.status, 303);
-  assert.equal(response.headers.get('location'), '/');
-  const cookies = setCookies(response);
-  const marker = cookies.find(({ name }) => name === 'starter-demo-session');
+test('sample login validates credentials and CSRF, persists isolated identity, logs out', async () => {
+  const c = client();
+  await c.request('session');
+  assert.equal((await c.request('login', sample, false)).status, 403);
+  assert.equal((await c.request('login', { ...sample, password: 'incorrect' })).status, 401);
+  assert.equal((await c.request('login', { ...sample, email: 'real@example.com' })).status, 400);
+  const login = await c.request('login', sample);
+  assert.equal(login.status, 204);
+  const marker = login.headers
+    .getSetCookie()
+    .map(parseSetCookie)
+    .find((c) => c.name === 'starter-demo-session');
   assert.equal(marker.httpOnly, true);
-  assert.equal(marker.sameSite, 'lax');
-  assert.equal(marker.maxAge, 3600);
-  const session = await fetch(origin + '/api/auth/session', {
-    headers: { cookie: cookieHeader(cookies) },
-  });
-  assert.deepEqual(await session.json(), {
+  assert.deepEqual(await (await c.request('session')).json(), {
     authenticated: true,
-    user: { id: 'demo-user', displayName: 'Demo user', roles: [] },
+    user: { id: 'demo-user', displayName: 'Demo user', email: sample.email, roles: [] },
   });
-  const unrelated = await fetch(origin + '/api/auth/session');
-  assert.deepEqual(await unrelated.json(), { authenticated: false });
+  assert.deepEqual(await (await client().request('session')).json(), { authenticated: false });
+  assert.equal((await c.request('logout')).status, 405);
+  assert.equal((await c.request('logout', {}, false)).status, 403);
+  assert.equal((await c.request('logout', {})).status, 204);
+  assert.deepEqual(await (await c.request('session')).json(), { authenticated: false });
 });
 
-test('logout is POST-only, requires matching CSRF, then clears both cookies', async () => {
-  const login = await fetch(origin + '/api/auth/login', { redirect: 'manual' });
-  const cookies = setCookies(login);
-  const cookie = cookieHeader(cookies);
-  const csrf = cookies.find(({ name }) => name === 'XSRF-TOKEN').value;
-
-  assert.equal((await fetch(origin + '/api/auth/logout', { headers: { cookie } })).status, 405);
+test('registration, verification and reset are browser-scoped with code and password checks', async () => {
+  const c = client();
+  const registration = { email: 'new@example.test', password: 'sample-new-password' };
+  await c.request('session');
+  assert.equal((await c.request('register', registration)).status, 204);
+  assert.equal((await c.request('register', registration)).status, 409);
+  assert.equal((await c.request('login', registration)).status, 409);
   assert.equal(
-    (await fetch(origin + '/api/auth/logout', { method: 'POST', headers: { cookie } })).status,
-    403,
+    (await c.request('verify-email', { email: registration.email, code: '000000' })).status,
+    422,
   );
   assert.equal(
-    (
-      await fetch(origin + '/api/auth/logout', {
-        method: 'POST',
-        headers: { cookie, 'X-XSRF-TOKEN': 'a'.repeat(48) },
-      })
-    ).status,
-    403,
+    (await c.request('verify-email', { email: registration.email, code: '123456' })).status,
+    204,
   );
-  assert.deepEqual(
-    await (await fetch(origin + '/api/auth/session', { headers: { cookie } })).json(),
-    { authenticated: true, user: { id: 'demo-user', displayName: 'Demo user', roles: [] } },
-  );
-
-  const logout = await fetch(origin + '/api/auth/logout', {
-    method: 'POST',
-    headers: { cookie, 'X-XSRF-TOKEN': csrf },
-  });
-  assert.equal(logout.status, 204);
-  const expired = setCookies(logout);
-  assert.deepEqual(
-    expired.map(({ name, maxAge }) => ({ name, maxAge })),
-    [
-      { name: 'starter-demo-session', maxAge: 0 },
-      { name: 'XSRF-TOKEN', maxAge: 0 },
-    ],
-  );
-  assert.deepEqual(await (await fetch(origin + '/api/auth/session')).json(), {
-    authenticated: false,
-  });
+  assert.equal((await c.request('login', registration)).status, 204);
+  assert.equal((await c.request('logout', {})).status, 204);
+  await c.request('session');
+  const other = client();
+  await other.request('session');
+  assert.equal((await other.request('login', registration)).status, 401);
+  assert.equal((await c.request('forgot-password', { email: registration.email })).status, 204);
+  const reset = { email: registration.email, code: '123456', password: 'sample-reset-password' };
+  assert.equal((await c.request('reset-password', { ...reset, code: '000000' })).status, 422);
+  assert.equal((await c.request('reset-password', reset)).status, 204);
+  assert.equal((await c.request('reset-password', reset)).status, 422);
+  assert.equal((await c.request('login', registration)).status, 401);
+  assert.equal((await c.request('login', reset)).status, 204);
 });
 
-test('other APIs remain unhandled, and the hosted adapter defaults to off', async () => {
+test('unrelated APIs stay unhandled; hosted functions are explicitly opt-in and use Secure cookies', async () => {
   assert.equal((await fetch(origin + '/api/projects')).status, 404);
-  assert.equal((await fetch(origin + '/api/auth/unknown')).status, 404);
-
+  assert.equal((await client().request('unknown')).status, 404);
   const old = process.env.STARTER_MOCK_AUTH;
   try {
     delete process.env.STARTER_MOCK_AUTH;
-    const disabled = await hostedSession.fetch(
-      new Request('https://example.test/api/auth/session'),
+    assert.equal(
+      (await hostedSession.fetch(new Request('https://example.test/api/auth/session'))).status,
+      404,
     );
-    assert.equal(disabled.status, 404);
+    assert.equal(
+      (
+        await hostedRegister.fetch(
+          new Request('https://example.test/api/auth/register', { method: 'POST' }),
+        )
+      ).status,
+      404,
+    );
     process.env.STARTER_MOCK_AUTH = 'true';
-    const login = await hostedLogin.fetch(new Request('https://example.test/api/auth/login'));
-    assert.equal(login.status, 303);
-    const cookies = setCookies(login);
-    assert.equal(cookies.length, 2);
-    assert.ok(cookies.every(({ secure }) => secure === true));
-    const session = await hostedSession.fetch(
-      new Request('https://example.test/api/auth/session', {
-        headers: { cookie: cookieHeader(cookies) },
+    const result = await hostedSession.fetch(new Request('https://example.test/api/auth/session'));
+    const [csrf] = result.headers.getSetCookie().map(parseSetCookie);
+    assert.equal(csrf.secure, true);
+    const login = await hostedLogin.fetch(
+      new Request('https://example.test/api/auth/login', {
+        method: 'POST',
+        headers: {
+          cookie: stringifyCookie({ [csrf.name]: csrf.value }),
+          'X-XSRF-TOKEN': csrf.value,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(sample),
       }),
     );
-    assert.equal((await session.json()).authenticated, true);
+    assert.equal(login.status, 204);
+    const cookies = login.headers.getSetCookie().map(parseSetCookie);
+    assert.ok(cookies.every((c) => c.secure));
     const logout = await hostedLogout.fetch(
       new Request('https://example.test/api/auth/logout', {
         method: 'POST',
         headers: {
-          cookie: cookieHeader(cookies),
-          'X-XSRF-TOKEN': cookies.find(({ name }) => name === 'XSRF-TOKEN').value,
+          cookie: stringifyCookie(Object.fromEntries(cookies.map((c) => [c.name, c.value]))),
+          'X-XSRF-TOKEN': cookies.find((c) => c.name === 'XSRF-TOKEN').value,
         },
       }),
     );
     assert.equal(logout.status, 204);
-    assert.equal(setCookies(logout).length, 2);
   } finally {
     if (old === undefined) delete process.env.STARTER_MOCK_AUTH;
     else process.env.STARTER_MOCK_AUTH = old;

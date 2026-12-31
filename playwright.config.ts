@@ -14,6 +14,16 @@ export default defineConfig({
   },
   webServer: [
     {
+      command: 'npm run mock:auth',
+      url: 'http://localhost:8080/api/auth/session',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: 'npm run start:mock-auth -- --host 127.0.0.1 --port 4203 --prebundle=false',
+      url: 'http://127.0.0.1:4203',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
       command: 'npm start -- --host 127.0.0.1 --port 4200 --prebundle=false',
       url: baseURL,
       reuseExistingServer: !process.env.CI,

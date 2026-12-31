@@ -7,6 +7,8 @@ import {
 
 // The core may be used without a shell or with any feature-owned account UI.
 export interface SessionAuthConfig {
+  formRoutes?: boolean;
+  sampleAccount?: boolean;
   loadAccount?: () => Promise<Type<unknown>>;
 }
 

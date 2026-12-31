@@ -57,6 +57,16 @@ export class AuthSession {
     this.session.reload();
   }
 
+  whenSettled(): Promise<AuthState> {
+    return firstValueFrom(
+      this.stateChanges.pipe(
+        filter(() => this.state().kind !== 'loading'),
+        take(1),
+        map(() => this.state()),
+      ),
+    );
+  }
+
   async signOut(): Promise<boolean> {
     if (this.state().kind !== 'authenticated' || this.logoutPending()) return false;
     this.logoutFailed.set(false);
@@ -83,13 +93,7 @@ export class AuthSession {
       this.logoutPending.set(false);
     }
 
-    const remaining = await firstValueFrom(
-      this.stateChanges.pipe(
-        filter(() => this.state().kind !== 'loading'),
-        take(1),
-        map(() => this.state()),
-      ),
-    );
+    const remaining = await this.whenSettled();
     const signedOut = remaining.kind === 'anonymous';
     this.logoutFailed.set(!signedOut);
     return signedOut;

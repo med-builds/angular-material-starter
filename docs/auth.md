@@ -1,7 +1,7 @@
 # Optional session authentication
 
 The starter targets same-origin Spring Boot-backed web applications. Its
-authentication is **off by default**. The public showcase explicitly enables a [demo-only MSW mock backend](mock-auth.md), not a real identity provider. No credentials or real user accounts are involved.
+authentication is **off by default**. The public showcase explicitly enables a [demo-only MSW mock backend](mock-auth.md), not a real identity provider. Only fictitious sample credentials are accepted; no real user accounts are involved.
 
 The backend is the OAuth/OpenID Connect client. Keep access and refresh tokens,
 client credentials, and session management on that server; Angular consumes
@@ -53,6 +53,34 @@ business role hierarchy into the starter.
 
 The existing shell retains one public page while disabled. Authentication is
 independent of the standard/Expressive design preset.
+
+## Optional account forms
+
+The starter also includes a lazy-loaded form-based authentication feature:
+sign-in, registration, email verification, password recovery/reset, and a
+guarded account page. Enable `formRoutes: true` alongside the account loader
+only if your backend implements the form endpoints below. The default OIDC
+provider redirect is unchanged when this flag is omitted. The public mock
+sets `sampleAccount: true` to show sample-only instructions and validation;
+never enable that flag for actual accounts.
+
+| Method and path                    | Request body          |
+| ---------------------------------- | --------------------- |
+| POST /api/auth/login               | email, password       |
+| POST /api/auth/register            | email, password       |
+| POST /api/auth/verify-email        | email, code           |
+| POST /api/auth/resend-verification | email                 |
+| POST /api/auth/forgot-password     | email                 |
+| POST /api/auth/reset-password      | email, code, password |
+
+All use native Angular XSRF, same-origin cookies and status responses.
+The mock returns 204 on success, 400 for invalid input, 401 for invalid
+credentials, 403 for invalid CSRF, 409 for conflicting/unverified accounts,
+and 422 for invalid verification/reset codes. Real deployments must
+implement genuine delivery, rate limiting, credential verification and
+server-side session revocation; the mock is not a production security model.
+Use the OIDC provider-owned login and account flows instead if using
+Spring Security OAuth2 login.
 
 ## Same-origin API contract
 

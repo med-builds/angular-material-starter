@@ -1,3 +1,3 @@
-/* Only the explicitly enabled mock demo scans its own notice template. */
+/* The mock entry shares the regular app design system. */
 @import '../../../src/styles.css';
 @source './';

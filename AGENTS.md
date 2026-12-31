@@ -27,7 +27,8 @@ Angular, Material, Tailwind and other dependencies first.
   Authentication is opt-in via docs/auth.md: backend-owned OIDC and session,
   same-origin API and native XSRF. No token storage or simulated production identity.
   The explicitly enabled mock-auth demo (docs/mock-auth.md) uses MSW handlers
-  and MSW Serve only; never confuse the demo cookie with real authorization.
+  and MSW Serve only; optional lazy auth forms accept sample identities only.
+  Never confuse the demo cookie with real authorization.
 - Copy the tested BrowserStorage recipe into core only when a real feature
   needs non-sensitive state. Never store credentials.
 - Use relative `/api/...` paths; Angular dev proxy and production gateway

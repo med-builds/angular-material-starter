@@ -1,3 +1,5 @@
+import { inject } from '@angular/core';
+import { SESSION_AUTH_CONFIG } from './core/auth/config/session-auth-config';
 import { Routes } from '@angular/router';
 import { Shell } from './layout/shell/shell';
 
@@ -11,6 +13,11 @@ export const routes: Routes = [
         pathMatch: 'full',
         loadChildren: () =>
           import('./features/projects/projects.routes').then((m) => m.projectsRoutes),
+      },
+      {
+        path: 'auth',
+        canMatch: [() => inject(SESSION_AUTH_CONFIG)?.formRoutes === true],
+        loadChildren: () => import('./features/auth/auth.routes').then((m) => m.authRoutes),
       },
       { path: '**', redirectTo: '/' },
     ],

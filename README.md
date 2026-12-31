@@ -217,7 +217,7 @@ session contract without tokens in the browser. Enable it only with a real
 backend by registering `provideSessionAuth({ loadAccount: ... })` as shown
 in [the authentication guide](docs/auth.md). The optional account UI loads
 on demand; protected routes can use the functional `requireSession` guard.
-The normal starter build does not request session data or import the auth implementation. The explicitly enabled [mock-auth demo](docs/mock-auth.md) exercises the exact same auth package without credentials or real user accounts. Authentication is independent of the Expressive theme.
+The normal starter build does not request session data or import the auth implementation. The explicitly enabled [mock-auth demo](docs/mock-auth.md) uses sample credentials only and demonstrates sign-in, registration, verification, recovery, password reset and guarded account pages; no real user accounts. Authentication is independent of the Expressive theme.
 
 ## Projects demo (removable)
 

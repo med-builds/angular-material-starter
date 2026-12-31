@@ -8,7 +8,10 @@ bootstrapApplication(App, {
   providers: [
     ...appConfig.providers,
     provideSessionAuth({
-      loadAccount: () => import('./demo-account/demo-account').then((m) => m.DemoAccount),
+      formRoutes: true,
+      sampleAccount: true,
+      loadAccount: () =>
+        import('../../../src/app/layout/account/account-control').then((m) => m.AccountControl),
     }),
   ],
 }).catch(console.error);
