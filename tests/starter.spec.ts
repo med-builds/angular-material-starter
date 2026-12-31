@@ -108,3 +108,20 @@ test('M3 breakpoint and default Tailwind token lockout', async ({ page }) => {
     await page.getByRole('main').evaluate((el) => getComputedStyle(el).fontSize),
   );
 });
+
+test('theme works when browser storage is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get: () => {
+        throw new DOMException('Storage disabled', 'SecurityError');
+      },
+    });
+  });
+  await page.goto('/');
+  const theme = page.getByRole('combobox', { name: 'Theme' });
+  await expect(theme).toHaveValue('system');
+  await theme.selectOption('dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(theme).toHaveValue('system');
+});

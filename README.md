@@ -58,6 +58,7 @@ src/
     ├── app.config.ts
     ├── app.routes.ts
     ├── core/
+    │   ├── browser-storage.ts
     │   ├── design-system.ts
     │   └── theme-preference.ts
     ├── layout/
@@ -128,6 +129,25 @@ signal queries when those features need them. Use `@switch` with
 
 For a large or rarely used dependency, consider stable `injectAsync()` or
 `@defer` only when measured loading or feature requirements justify it.
+The unit suite exercises `injectAsync()` with an auto-provided service,
+confirming on-demand resolution and singleton reuse. For a future report-export
+feature, the idiomatic pattern is:
+
+```ts
+// Inside a component, for a real, separately defined @Service() ReportExporter.
+private readonly getExporter = injectAsync(() =>
+  import('./data-access/report-exporter').then((m) => m.ReportExporter),
+);
+
+async exportReport() {
+  const exporter = await this.getExporter();
+  await exporter.exportReport();
+}
+```
+
+This is a future-feature example, not an extra service in the starter.
+Keep small services needed on initial render eagerly injected; delaying the
+theme preference would add latency and a possible color-scheme flash.
 Angular Aria is stable in v22; use native elements or Material/CDK first,
 then Angular Aria for custom widgets when needed. Do not pre-install it.
 Experimental platform navigation and developer-preview error boundaries
@@ -160,6 +180,31 @@ Combined browser requirements: Chrome/Edge 123+, Safari 17.5+ and Firefox 128+
 (Tailwind v4 requires Firefox 128, even though `light-dark()` alone works earlier).
 No Tailwind config file, legacy animations package, alternate component library,
 or manual theme manager.
+
+## Browser storage
+
+`core/browser-storage.ts` is the only production-code access to Web Storage.
+It is an auto-provided Angular `@Service()` using `DOCUMENT` for browser
+context. Features inject it directly; theme preferences already use it.
+
+```ts
+private readonly storage = inject(BrowserStorage);
+
+// Retained across sessions:
+this.storage.set('display-density', 'compact');
+const density = this.storage.get('display-density');
+
+// Isolated to the current browser tab/session:
+this.storage.set('draft-step', '2', 'session');
+this.storage.remove('draft-step', 'session');
+```
+
+Reads return a string or `null`; writes and removals return whether they
+succeeded. Browser privacy restrictions, unavailable storage on the server,
+and quota errors do not crash the app. A failed write never claims persistence.
+Use feature-owned serialization and validation for structured values; do not
+store secrets, authentication tokens or sensitive personal data. There is no
+global clear, storage cache, or state-management framework.
 
 ## Color scheme
 
@@ -309,6 +354,7 @@ Official references: [Angular style guide](https://angular.dev/style-guide),
 [Dependent signal state](https://angular.dev/guide/signals/linked-signal),
 [Angular resources](https://angular.dev/guide/signals/resource),
 [Lazy service injection](https://angular.dev/guide/di/lazy-loading-services),
+[Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API),
 [Angular error handling](https://angular.dev/best-practices/error-handling),
 [Angular route input binding](https://angular.dev/api/router/withComponentInputBinding),
 [Angular router scrolling](https://angular.dev/api/router/withInMemoryScrolling),

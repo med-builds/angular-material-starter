@@ -1,4 +1,5 @@
 import { DOCUMENT, inject, signal, Service } from '@angular/core';
+import { BrowserStorage } from './browser-storage';
 
 export type ColorScheme = 'system' | 'light' | 'dark';
 
@@ -7,6 +8,7 @@ const STORAGE_KEY = 'color-scheme';
 @Service()
 export class ThemePreference {
   private readonly document = inject(DOCUMENT);
+  private readonly storage = inject(BrowserStorage);
   private readonly selected = signal<ColorScheme>(this.readPreference());
   readonly scheme = this.selected.asReadonly();
 
@@ -18,21 +20,12 @@ export class ThemePreference {
     if (scheme !== 'system' && scheme !== 'light' && scheme !== 'dark') return;
     this.selected.set(scheme);
     this.apply(scheme);
-    try {
-      this.document.defaultView?.localStorage.setItem(STORAGE_KEY, scheme);
-    } catch {
-      // The selected theme still works when storage is unavailable.
-    }
+    this.storage.set(STORAGE_KEY, scheme);
   }
 
   private readPreference(): ColorScheme {
-    try {
-      const value = this.document.defaultView?.localStorage.getItem(STORAGE_KEY);
-      if (value === 'light' || value === 'dark') return value;
-    } catch {
-      // System preference is the safe default.
-    }
-    return 'system';
+    const value = this.storage.get(STORAGE_KEY);
+    return value === 'light' || value === 'dark' ? value : 'system';
   }
 
   private apply(scheme: ColorScheme): void {
