@@ -1,5 +1,5 @@
-// Browser-only test entry. Never included in the production application.
-import { Component, inject } from '@angular/core';
+// Independent browser verification/preview entry. Never imported by the starter.
+import { Component, DOCUMENT, inject } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { MatButton } from '@angular/material/button';
 import {
@@ -43,7 +43,24 @@ class SmokeDialog {}
   ],
   template: `
     <main class="mx-auto max-w-4xl space-y-4 p-6">
-      <h1 class="type-headline-md">Material verification</h1>
+      <header class="space-y-2">
+        <h1 class="type-headline-md">Design system preview</h1>
+        <p class="type-body-md text-on-surface-variant">
+          Interactive Material 3 controls. This preview is separate from the starter application.
+        </p>
+        <label class="type-body-md flex items-center gap-3">
+          Color scheme
+          <select
+            #mode
+            class="min-h-12 rounded-md border border-outline bg-surface px-3 text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
+            (change)="setColorScheme(mode.value)"
+          >
+            <option value="system">System</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+      </header>
       <div class="rounded-lg bg-surface-container p-4 text-on-surface">
         <mat-form-field class="w-full">
           <mat-label>Project name</mat-label>
@@ -64,6 +81,12 @@ class SmokeDialog {}
 })
 class MaterialSmoke {
   private readonly dialog = inject(MatDialog);
+  private readonly document = inject(DOCUMENT);
+  protected setColorScheme(mode: string): void {
+    this.document.documentElement.style.colorScheme =
+      mode === 'light' || mode === 'dark' ? mode : '';
+  }
+
   protected open(): void {
     this.dialog.open(SmokeDialog);
   }

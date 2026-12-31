@@ -12,6 +12,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
         .first()
         .getByRole('textbox', { name: 'Project name' });
       await page.keyboard.press('Tab');
+      await expect(page.getByRole('combobox', { name: 'Color scheme' })).toBeFocused();
+      await page.keyboard.press('Tab');
       await expect(input).toBeFocused();
       await input.fill('Example');
       const normal = page.getByRole('button', { name: 'Open dialog' });
@@ -98,4 +100,18 @@ test('M3 breakpoint and default Tailwind token lockout', async ({ page }) => {
   expect(await sample.evaluate((el) => getComputedStyle(el).fontSize)).toBe(
     await page.getByRole('main').evaluate((el) => getComputedStyle(el).fontSize),
   );
+});
+
+test('preview-only theme selector exercises the same Material tokens', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto(fixture);
+  const theme = page.getByRole('combobox', { name: 'Color scheme' });
+  const body = page.locator('body');
+  const dark = await body.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await theme.selectOption('light');
+  await expect(body).not.toHaveCSS('background-color', dark);
+  await theme.selectOption('dark');
+  await expect(body).toHaveCSS('background-color', dark);
+  await theme.selectOption('system');
+  await expect(body).toHaveCSS('background-color', dark);
 });

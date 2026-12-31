@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npm run check",
+  "buildCommand": "npm run check && if [ \"$STARTER_SHOWCASE\" = \"true\" ]; then npm run build:preview; fi",
   "outputDirectory": "dist/angular-material-starter/browser",
   "routes": [
     {
@@ -16,6 +16,11 @@
     {
       "src": "/api(?:/.*)?$",
       "status": 404
+    },
+    {
+      "src": "/design-system/?$",
+      "dest": "/design-system/index.html",
+      "check": true
     },
     {
       "handle": "filesystem"

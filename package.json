@@ -11,7 +11,8 @@
     "format:check": "prettier --check src tests playwright.config.ts README.md AGENTS.md vercel.json eslint.config.js angular.json docs tsconfig.material-smoke.json",
     "check": "npm run format:check && npm run lint && npm test -- --watch=false && npm run build",
     "test:e2e": "playwright test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "build:preview": "ng build --configuration material-smoke,material-preview"
   },
   "private": true,
   "packageManager": "npm@11.21.3",

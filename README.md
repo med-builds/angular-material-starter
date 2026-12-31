@@ -5,7 +5,7 @@ backends. Stock Material 3, Tailwind CSS v4, standalone, zoneless, OnPush by
 default, Vitest and strict templates. No UI wrappers, app-specific infrastructure
 or custom Expressive implementation.
 
-[Live starter](https://angular-material-starter.vercel.app/) · [Optional recipes](docs/recipes.md)
+[Live starter](https://angular-material-starter.vercel.app/) · [Interactive component preview](https://angular-material-starter.vercel.app/design-system/) · [Optional recipes](docs/recipes.md)
 
 ## Start
 
@@ -157,6 +157,18 @@ The public Vercel demo has no backend. It is not a Spring Boot deployment.
 The demo explicitly returns 404 for API paths before its SPA fallback. Replace
 that demo-only route with a real backend proxy before shipping an API-backed
 app. See the optional deployment notes.
+
+## Optional public preview
+
+The development browser fixture can also be hosted separately at
+`/design-system/`: run the normal quality/build check, then
+`npm run build:preview`. It builds an optimized, source-map-free fixture
+into its own directory without changing the starter bundle. Only the
+public demo project sets the non-secret production build variable
+`STARTER_SHOWCASE=true`; copied apps do not include the preview by default.
+The optional preview demonstrates Material controls, Signal Forms and a
+preview-only light/dark/system selector. It does not add runtime code to
+the core application.
 
 ## Quality gates and verification
 
