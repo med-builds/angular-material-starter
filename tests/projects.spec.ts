@@ -1,0 +1,92 @@
+import { expect, test } from '@playwright/test';
+
+test('projects demo creates, edits, filters and confirms deletion', async ({ page }) => {
+  const apiCalls: string[] = [];
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/api/')) apiCalls.push(request.url());
+  });
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Open projects' }).click();
+  await expect(page).toHaveTitle('Projects | Starter');
+  await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Projects' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+
+  await page.getByRole('button', { name: 'New project' }).click();
+  const editor = page.getByRole('dialog', { name: 'New project' });
+  await expect(editor).toBeVisible();
+  const name = editor.getByRole('textbox', { name: 'Project name' });
+  await editor.getByRole('button', { name: 'Create project' }).click();
+  await expect(editor.getByText('Enter a project name.')).toBeVisible();
+  await expect(name).toBeFocused();
+  await name.fill('   ');
+  await editor.getByRole('button', { name: 'Create project' }).click();
+  await expect(editor.getByText('Enter a non-blank project name.')).toBeVisible();
+  await name.fill('  Demo launch  ');
+  await editor.getByRole('textbox', { name: 'Description' }).fill('Ship the first release');
+  await editor.getByRole('combobox', { name: 'Status' }).selectOption('active');
+  await editor.getByRole('button', { name: 'Create project' }).click();
+  await expect(editor).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Demo launch' })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Project created.');
+  await expect(page.getByText('4 of 4 projects')).toBeVisible();
+
+  await page.getByRole('searchbox', { name: 'Search projects' }).fill('launch');
+  await expect(page.getByText('1 of 4 projects')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Filter by status' }).selectOption('done');
+  await expect(page.getByRole('heading', { name: 'No matching projects' })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.getByText('4 of 4 projects')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Edit Demo launch' }).click();
+  const edit = page.getByRole('dialog', { name: 'Edit project' });
+  await expect(edit.getByRole('textbox', { name: 'Project name' })).toHaveValue('Demo launch');
+  await edit.getByRole('textbox', { name: 'Project name' }).fill('Launch complete');
+  await edit.getByRole('combobox', { name: 'Status' }).selectOption('done');
+  await edit.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByRole('heading', { name: 'Launch complete' })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Project updated.');
+
+  await page.getByRole('button', { name: 'Delete Launch complete' }).click();
+  const deletion = page.getByRole('dialog', { name: 'Delete project?' });
+  await deletion.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('heading', { name: 'Launch complete' })).toBeVisible();
+  await page.getByRole('button', { name: 'Delete Launch complete' }).click();
+  await deletion.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Launch complete' })).toHaveCount(0);
+  await expect(page.getByText('3 of 3 projects')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'New project' })).toBeFocused();
+  await expect(page.getByRole('status')).toHaveText('Project deleted.');
+  expect(apiCalls).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
+test('projects direct links, mobile dark mode and session semantics', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.emulateMedia({ colorScheme: 'dark', contrast: 'more', reducedMotion: 'reduce' });
+  await page.goto('/projects');
+  await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole('button', { name: 'New project' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New project' });
+  await expect(dialog.getByRole('textbox', { name: 'Project name' })).toBeFocused();
+  await expect
+    .poll(async () => {
+      const bounds = await dialog.boundingBox();
+      return Math.abs((bounds?.x ?? 0) + (bounds?.width ?? 0) / 2 - 160);
+    })
+    .toBeLessThan(1);
+  await dialog.getByRole('textbox', { name: 'Project name' }).fill('Mobile example');
+  await dialog.getByRole('button', { name: 'Create project' }).click();
+  await expect(page.getByRole('heading', { name: 'Mobile example' })).toBeVisible();
+  await page.getByRole('link', { name: 'Starter home' }).click();
+  await page.getByRole('link', { name: 'Open projects' }).click();
+  await expect(page.getByRole('heading', { name: 'Mobile example' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Mobile example' })).toHaveCount(0);
+  await expect(page.getByText('3 of 3 projects')).toBeVisible();
+});

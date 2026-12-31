@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { isActive, Router, RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-shell',
@@ -12,13 +12,24 @@ import { Router, RouterLink, RouterOutlet } from '@angular/router';
       >Skip to main content</a
     >
     <header>
-      <div class="mx-auto flex min-h-16 max-w-4xl items-center px-6">
+      <div class="mx-auto flex min-h-16 max-w-4xl items-center justify-between gap-4 px-6">
         <a
           routerLink="/"
           aria-label="Starter home"
           class="type-title-lg flex min-h-12 items-center rounded-md text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
           >Starter</a
         >
+        <nav aria-label="Main navigation">
+          <a
+            routerLink="/projects"
+            [attr.aria-current]="projectsActive() ? 'page' : null"
+            [class.bg-primary-container]="projectsActive()"
+            [class.text-on-primary-container]="projectsActive()"
+            [class.text-on-surface]="!projectsActive()"
+            class="type-label-lg flex min-h-12 items-center rounded-full px-4 focus-visible:outline-2 focus-visible:outline-primary"
+            >Projects</a
+          >
+        </nav>
       </div>
     </header>
     <main
@@ -33,6 +44,7 @@ import { Router, RouterLink, RouterOutlet } from '@angular/router';
 })
 export class Shell {
   private readonly router = inject(Router);
+  protected readonly projectsActive = isActive('/projects', this.router);
 
   protected focusPage(main: HTMLElement): void {
     if (this.router.currentNavigation()?.previousNavigation) {

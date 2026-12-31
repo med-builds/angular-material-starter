@@ -19,7 +19,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Replace the minimal Home page with your first feature. Change the name and generate
+Home links to the removable Projects demo. Replace it with your first feature when adopting the starter. Change the name and generate
 your brand's palette using the official schematic:
 
 ```sh
@@ -201,6 +201,34 @@ The demo explicitly returns 404 for API paths before its SPA fallback. Replace
 that demo-only route with a real backend proxy before shipping an API-backed
 app. See the optional deployment notes.
 
+## Projects demo (removable)
+
+The app includes a working, lazy-loaded reference feature at `/projects`
+([live demo](https://angular-material-starter.vercel.app/projects)). It supplies
+three clearly labeled local examples, searchable and filterable by status, with
+create/edit/delete, validation, confirmation dialogs and an empty state.
+Changes persist while navigating within the running app but reset on reload;
+there is no backend, storage service, fake HTTP call or external API.
+
+```
+features/projects/
+├── projects.routes.ts        # lazy page + centralized form-field defaults
+├── models/project.ts         # types and status labels
+├── data-access/projects-store.ts # @Service, signals, immutable updates
+├── ui/project-editor.ts      # lazily imported Material dialog + Signal Forms
+└── pages/projects-page.ts    # computed filtering and coordination
+```
+
+All styling uses Material tokens through existing Tailwind utilities. The page
+imports Material primitives directly; no wrapped controls, local theme or new
+dependency. Dialogs preserve keyboard focus, and the list announces changes.
+
+To remove the demo, delete the `projects` route in `app.routes.ts`, the Projects
+navigation link and route-active signal in `layout/shell.ts`, the Home demo
+section (and its RouterLink import), the entire `features/projects/` folder,
+and `tests/projects.spec.ts`. No design-system or app configuration changes
+are necessary. The isolated design-system preview is independent of the demo.
+
 ## Optional public preview
 
 The development browser fixture can also be hosted separately at
@@ -263,15 +291,19 @@ Production bundle stats: `npm run build -- --stats-json`. Angular's initial budg
 500 kB warning / 1 MB error; report both the initial bundle and lazy chunks
 used by the first page (do not hide startup costs by moving code to chunks).
 
-Bundle profile (Dec 31, 2026, Angular 22.3.4 / Material 22.3.6):
-the initial JS/CSS is 252.72 kB raw (66.82 kB estimated compressed),
+Bundle profile before the Projects demo (Dec 31, 2026, Angular 22.3.4 / Material 22.3.6):
+the initial JS/CSS was 252.72 kB raw (66.82 kB estimated compressed),
 down from 253.12 kB before centralizing the motion values and locking out
 independent typography scales. Compared to the 250.15 kB build before the
 complete Expressive foundations, the total increase is 2,570 bytes of CSS;
 JavaScript and the 46,612-byte Latin Roboto WOFF2 are unchanged.
-Home additionally requests 469 bytes of lazy JS.
+That minimal Home additionally requested 469 bytes of lazy JS.
 The separate not-found route loads its Material button only when visited.
 The fixture and optional theme preference are absent from the app bundle.
+With the demo the initial JS/CSS is 294.23 kB (77.42 kB estimated compressed);
+Projects route and editor code are lazy-loaded. The initial bundle contains
+shared Angular framework/router code and the root shell, not Projects services
+or components. The Latin font payload is unchanged.
 
 Local release verification: fresh cached `npm ci --offline`, formatting,
 lint (including positive and forbidden cross-feature/core/UI import probes),
