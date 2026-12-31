@@ -77,6 +77,8 @@ test('Signal Forms validates without backend calls', async ({ page }) => {
   await expect(page.getByText('Enter a project name.')).not.toBeVisible();
   await submit.click();
   await expect(page.getByRole('status')).toHaveText('Validated locally: New starter');
+  await input.fill('Changed name');
+  await expect(page.getByRole('status')).toHaveText('');
   expect(apiCalls).toEqual([]);
 });
 

@@ -88,20 +88,54 @@ result; it does not persist project data or use a backend.
 `app.config.ts` wires the framework's built-in providers:
 
 - Angular CLI's browser global error listeners and the default error handler.
-- The official HTTP client (default Fetch backend, standard XSRF protection).
-  No base URL, authorization interceptor, third-party client, network request
-  or API service is created by the starter.
 - Router input binding, anchor scrolling, back/forward scroll restoration and
   lazy feature routing. Give each feature route a descriptive title. The last
   wildcard route displays a lazy not-found page. The shell has a keyboard
   skip link and focuses main content after the first routed page change.
 - Universal Material outlined, dynamic-subscript form fields.
 
+Angular already provides `HttpClient` with Fetch and standard XSRF protection.
+No empty `provideHttpClient()` call, base URL, interceptor, API service or
+network request is needed. Add the provider with actual features only when a
+product needs custom HTTP behavior.
+
 TypeScript 6 and Angular 22 enable strict typing and strict templates by default.
 Keep the CLI's standalone, zoneless, OnPush and compiler defaults rather than
 repeating them. Use the existing Prettier and Vitest configuration;
 `npm run check` performs formatting verification, tests and a production build.
 The generated palette is excluded from formatting and never hand-edited.
+
+## Angular 22 native patterns
+
+The starter follows stable, public Angular 22 APIs instead of rebuilding them.
+
+| Applied in the starter     | Native API                                                                                                           |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Component runtime          | Implicit standalone, zoneless and OnPush                                                                             |
+| Root service and injection | `@Service()`, `inject()`, `DOCUMENT`                                                                                 |
+| State                      | `signal`, readonly state and `linkedSignal` for a validation result that resets on edit                              |
+| Forms                      | `form`, `FormField`, `FormRoot`, built-in validation, submission state and invalid-field focus                       |
+| Routing                    | Lazy routes, route titles, `currentNavigation()`, component input binding and built-in scroll restoration            |
+| HTTP                       | Default `HttpClient`; regression tests prove `httpResource` cancels stale reads and mutations retain XSRF protection |
+| Templates and tests        | `@if`, `@for`, Vitest, `TestBed.tick()`, and Material/CDK harnesses                                                  |
+
+Use `computed` for derived state; `linkedSignal` for writable state that must
+reset with its source. Prefer `httpResource` for real HTTP reads and `resource`
+for other cancellable asynchronous reads. Use explicit `HttpClient` mutations.
+Prefer actual feature-local signals, `input()`, `output()`, `model()` and
+signal queries when those features need them. Use `@switch` with
+`@default never;` for exhaustive union handling when appropriate.
+
+For a large or rarely used dependency, consider stable `injectAsync()` or
+`@defer` only when measured loading or feature requirements justify it.
+Angular Aria is stable in v22; use native elements or Material/CDK first,
+then Angular Aria for custom widgets when needed. Do not pre-install it.
+Experimental platform navigation and developer-preview error boundaries
+are deliberately excluded from the reusable baseline.
+
+See the [Angular 22 release guide](https://angular.dev/events/v22) and
+[official Angular agent skills](https://angular.dev/ai/agent-skills) for future
+projects. No artificial data sources or showcase components are required.
 
 ## Design system
 
@@ -271,6 +305,10 @@ command with `--force`.
 
 Official references: [Angular style guide](https://angular.dev/style-guide),
 [Angular HTTP setup](https://angular.dev/guide/http/setup),
+[Angular services](https://angular.dev/guide/di/creating-and-using-services),
+[Dependent signal state](https://angular.dev/guide/signals/linked-signal),
+[Angular resources](https://angular.dev/guide/signals/resource),
+[Lazy service injection](https://angular.dev/guide/di/lazy-loading-services),
 [Angular error handling](https://angular.dev/best-practices/error-handling),
 [Angular route input binding](https://angular.dev/api/router/withComponentInputBinding),
 [Angular router scrolling](https://angular.dev/api/router/withInMemoryScrolling),

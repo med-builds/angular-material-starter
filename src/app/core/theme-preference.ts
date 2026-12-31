@@ -1,11 +1,10 @@
-import { DOCUMENT } from '@angular/common';
-import { Injectable, inject, signal } from '@angular/core';
+import { DOCUMENT, inject, signal, Service } from '@angular/core';
 
 export type ColorScheme = 'system' | 'light' | 'dark';
 
 const STORAGE_KEY = 'color-scheme';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class ThemePreference {
   private readonly document = inject(DOCUMENT);
   private readonly selected = signal<ColorScheme>(this.readPreference());

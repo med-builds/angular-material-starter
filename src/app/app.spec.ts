@@ -1,4 +1,5 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, httpResource } from '@angular/common/http';
+import { ApplicationRef, Injector, signal } from '@angular/core';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -52,6 +53,8 @@ describe('Starter', () => {
     expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain(
       'Validated locally: New app',
     );
+    await input.setValue('Edited app');
+    expect(fixture.nativeElement.querySelector('[role="status"]').textContent.trim()).toBe('');
   });
 
   it('renders unmatched URLs with a page title', async () => {
@@ -67,17 +70,48 @@ describe('Starter', () => {
     expect(TestBed.inject(Router).componentInputBindingEnabled).toBe(true);
   });
 
-  it('provides the built-in HTTP client without a service wrapper', () => {
-    const client = TestBed.inject(HttpClient);
-    const http = TestBed.inject(HttpTestingController);
-    let result: { ready: boolean } | undefined;
+  it('uses stable httpResource for reactive reads and cancels stale requests', async () => {
+    const backend = TestBed.inject(HttpTestingController);
+    const id = signal(1);
+    const project = httpResource<{ name: string }>(() => `/api/projects/${id()}`, {
+      injector: TestBed.inject(Injector),
+    });
 
-    client.get<{ ready: boolean }>('/api/example').subscribe((value) => (result = value));
-    const request = http.expectOne('/api/example');
-    expect(request.request.method).toBe('GET');
-    request.flush({ ready: true });
-    expect(result).toEqual({ ready: true });
-    http.verify();
+    TestBed.tick();
+    const first = backend.expectOne('/api/projects/1');
+    expect(project.isLoading()).toBe(true);
+
+    id.set(2);
+    TestBed.tick();
+    expect(first.cancelled).toBe(true);
+    const second = backend.expectOne('/api/projects/2');
+    second.flush({ name: 'Current project' });
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(project.hasValue()).toBe(true);
+    expect(project.value()).toEqual({ name: 'Current project' });
+    backend.verify();
+  });
+
+  it('injects the default HTTP client for mutations with standard XSRF protection', () => {
+    document.cookie = 'XSRF-TOKEN=starter-test; path=/';
+    try {
+      const client = TestBed.inject(HttpClient);
+      const backend = TestBed.inject(HttpTestingController);
+      let result: { saved: boolean } | undefined;
+      client
+        .post<{ saved: boolean }>('/api/example', { name: 'New project' })
+        .subscribe((value) => (result = value));
+
+      const request = backend.expectOne('/api/example');
+      expect(request.request.method).toBe('POST');
+      expect(request.request.headers.get('X-XSRF-TOKEN')).toBe('starter-test');
+      request.flush({ saved: true });
+      expect(result).toEqual({ saved: true });
+      backend.verify();
+    } finally {
+      document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/';
+    }
   });
 
   it('provides outlined and dynamic form field defaults at the root', () => {

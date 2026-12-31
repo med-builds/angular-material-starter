@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { MatToolbar } from '@angular/material/toolbar';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { ThemePreference } from '../core/theme-preference';
 
 @Component({
@@ -48,10 +48,11 @@ import { ThemePreference } from '../core/theme-preference';
 })
 export class Shell {
   protected readonly theme = inject(ThemePreference);
-  private hasActivated = false;
+  private readonly router = inject(Router);
 
   protected focusPage(main: HTMLElement): void {
-    if (this.hasActivated) main.focus({ preventScroll: true });
-    this.hasActivated = true;
+    if (this.router.currentNavigation()?.previousNavigation) {
+      main.focus({ preventScroll: true });
+    }
   }
 }
