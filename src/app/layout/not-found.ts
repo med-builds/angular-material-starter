@@ -7,7 +7,7 @@ import { RouterLink } from '@angular/router';
   imports: [MatButton, RouterLink],
   template: `
     <section class="space-y-4">
-      <h1 class="type-headline-md-emphasized">Page not found</h1>
+      <h1 class="type-headline-md">Page not found</h1>
       <p class="type-body-md text-on-surface-variant">This page does not exist.</p>
       <a matButton="filled" routerLink="/">Back to home</a>
     </section>

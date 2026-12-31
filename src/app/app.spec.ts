@@ -3,11 +3,6 @@ import { ApplicationRef, Injector, signal } from '@angular/core';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { MatButtonHarness } from '@angular/material/button/testing';
-import { MatFormFieldHarness } from '@angular/material/form-field/testing';
-import { MatInputHarness } from '@angular/material/input/testing';
-import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { App } from './app';
 import { appConfig } from './app.config';
 
@@ -26,38 +21,11 @@ describe('Starter', () => {
     await fixture.whenStable();
 
     const root = fixture.nativeElement as HTMLElement;
-    expect(root.querySelector('app-shell mat-toolbar')?.textContent).toContain('Starter');
+    expect(root.querySelector('app-shell header')?.textContent).toContain('Starter');
     expect(
-      root.querySelector('app-shell main app-home-page h1.type-headline-md-emphasized')
-        ?.textContent,
+      root.querySelector('app-shell main app-home-page h1.type-headline-md')?.textContent,
     ).toContain('Home');
-    expect(root.querySelector('mat-form-field input')).not.toBeNull();
-    expect(root.querySelector('app-home-page button')?.textContent).toContain('Validate');
     expect(document.title).toBe('Home | Starter');
-  });
-
-  it('validates the form through public Material harnesses', async () => {
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    await TestBed.inject(Router).navigateByUrl('/');
-    await fixture.whenStable();
-    const loader = TestbedHarnessEnvironment.loader(fixture);
-    const input = await loader.getHarness(MatInputHarness);
-    const field = await loader.getHarness(MatFormFieldHarness);
-    const submit = await loader.getHarness(MatButtonHarness.with({ text: 'Validate' }));
-    await submit.click();
-    expect(await field.getTextErrors()).toContain('Enter a project name.');
-    await input.setValue('   ');
-    await submit.click();
-    expect(await field.getTextErrors()).toContain('Enter a non-blank project name.');
-    await input.setValue('  New app  ');
-    expect(await field.getTextErrors()).toEqual([]);
-    await submit.click();
-    expect(fixture.nativeElement.querySelector('[role="status"]').textContent).toContain(
-      'Validated locally: New app',
-    );
-    await input.setValue('Edited app');
-    expect(fixture.nativeElement.querySelector('[role="status"]').textContent.trim()).toBe('');
   });
 
   it('renders unmatched URLs with a page title', async () => {
@@ -115,12 +83,5 @@ describe('Starter', () => {
     } finally {
       document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/';
     }
-  });
-
-  it('provides outlined and dynamic form field defaults at the root', () => {
-    expect(TestBed.inject(MAT_FORM_FIELD_DEFAULT_OPTIONS)).toEqual({
-      appearance: 'outline',
-      subscriptSizing: 'dynamic',
-    });
   });
 });

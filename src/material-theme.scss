@@ -1,6 +1,5 @@
 @use '@angular/material' as mat;
 @use './theme-colors' as brand;
-@use './styles/material-expressive' as expressive;
 
 html {
   color-scheme: light dark;
@@ -11,27 +10,15 @@ html {
         primary: brand.$primary-palette,
         tertiary: brand.$tertiary-palette,
       ),
-      typography: Roboto,
+      typography: 'Roboto Variable',
       density: 0,
     )
   );
 
   @include mat.strong-focus-indicators();
 
-  &[data-theme='light'] {
-    color-scheme: light;
-  }
-
-  &[data-theme='dark'] {
-    color-scheme: dark;
-  }
-
   @media (prefers-contrast: more) {
     @include brand.high-contrast-overrides(color-scheme);
-  }
-
-  &[data-design='expressive'] {
-    @include expressive.theme();
   }
 }
 
