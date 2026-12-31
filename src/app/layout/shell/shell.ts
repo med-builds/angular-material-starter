@@ -1,11 +1,11 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, Type, Injector, afterNextRender, inject, signal } from '@angular/core';
-import { Router, RouterOutlet, isActive } from '@angular/router';
+import { Router, RouterLink, RouterOutlet, isActive } from '@angular/router';
 import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, NgComponentOutlet],
+  imports: [RouterOutlet, RouterLink, NgComponentOutlet],
   template: `
     <a
       href="#main-content"
@@ -15,7 +15,16 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
     >
     <header>
       <div class="mx-auto flex min-h-16 max-w-4xl items-center justify-between gap-4 px-6">
-        <span class="type-title-lg text-on-surface">Starter</span>
+        @if (authPage()) {
+          <a
+            routerLink="/"
+            aria-label="Starter home"
+            class="inline-flex min-h-12 items-center rounded-sm type-title-lg text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >Starter</a
+          >
+        } @else {
+          <span class="type-title-lg text-on-surface">Starter</span>
+        }
         @if (accountLoader && !authPage()) {
           @if (account(); as control) {
             <ng-container *ngComponentOutlet="control" />

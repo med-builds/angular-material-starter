@@ -6,9 +6,7 @@ import { AuthSession } from '../../../../core/auth/data-access/auth-session';
   selector: 'app-account',
   imports: [MatButton, RouterLink],
   template: `
-    <section
-      class="design-touch-actions mx-auto max-w-md rounded-xl bg-surface-container-low p-4 medium:p-8"
-    >
+    <section class="design-touch-actions mx-auto max-w-sm medium:pt-8">
       <h1 tabindex="-1" data-route-focus class="type-headline-md-emphasized">My account</h1>
       @let state = auth.state();
       @switch (state.kind) {
@@ -25,7 +23,7 @@ import { AuthSession } from '../../../../core/auth/data-access/auth-session';
               </div>
             }
           </dl>
-          <div class="mt-6 flex flex-wrap gap-2">
+          <div class="mt-6 flex flex-col gap-2">
             <a
               matButton="outlined"
               routerLink="/auth/forgot-password"
@@ -45,7 +43,6 @@ import { AuthSession } from '../../../../core/auth/data-access/auth-session';
       @if (auth.signOutFailed()) {
         <p role="alert" class="mt-4 text-error">Sign-out could not be confirmed. Try again.</p>
       }
-      <a matButton class="mt-4" routerLink="/">Back to home</a>
     </section>
   `,
 })

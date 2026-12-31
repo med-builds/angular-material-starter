@@ -1,0 +1,240 @@
+<section class="design-touch-actions mx-auto max-w-sm medium:pt-8">
+  <h1 id="auth-heading" tabindex="-1" data-route-focus class="type-headline-md-emphasized">
+    {{ copy().title }}
+  </h1>
+  @if (copy().description) {
+    <p id="auth-description" class="mt-2 type-body-md text-on-surface-variant">
+      {{ copy().description }}
+    </p>
+  }
+
+  @if (sampleAccount) {
+    <div class="mt-3 flex flex-wrap items-center justify-between gap-x-2">
+      <p id="sample-notice" class="type-body-sm text-on-surface-variant">
+        @if (mode() === 'register') {
+          Use an example.test email and a made-up password.
+        } @else if (mode() === 'sign-in') {
+          Sample credentials only.
+        } @else {
+          Sample accounts only; no email is sent.
+        }
+      </p>
+      @if (mode() === 'sign-in') {
+        <button matButton type="button" (click)="fillSample()">Use sample account</button>
+      }
+    </div>
+  }
+
+  @if (completed() === 'verified') {
+    <p role="status" class="mt-3 type-body-md text-on-surface">
+      Email verified. You can now sign in.
+    </p>
+  } @else if (completed() === 'reset') {
+    <p role="status" class="mt-3 type-body-md text-on-surface">
+      Password reset. Sign in with your new password.
+    </p>
+  }
+  @if (auth.state().kind === 'unavailable') {
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p role="alert" class="type-body-md text-error">Authentication is unavailable.</p>
+      <button matButton type="button" (click)="auth.refresh()">Retry</button>
+    </div>
+  }
+  <p role="status" aria-atomic="true" class="sr-only">
+    {{
+      authForm().submitting()
+        ? 'Submitting.'
+        : resending()
+          ? 'Requesting a new code.'
+          : auth.state().kind === 'loading'
+            ? 'Checking session.'
+            : ''
+    }}
+  </p>
+
+  <form
+    [formRoot]="authForm"
+    [attr.id]="'auth-' + mode()"
+    aria-labelledby="auth-heading"
+    [attr.aria-describedby]="
+      (copy().description ? 'auth-description' : '') + (sampleAccount ? ' sample-notice' : '') ||
+      null
+    "
+    [attr.aria-busy]="busy()"
+    class="mt-5 flex flex-col gap-3"
+  >
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Email address</mat-label>
+      <input
+        matInput
+        type="email"
+        [id]="'auth-' + mode() + '-email'"
+        autocapitalize="none"
+        spellcheck="false"
+        inputmode="email"
+        [attr.enterkeyhint]="needsPassword() || needsCode() ? 'next' : 'go'"
+        [autocomplete]="sampleAccount ? 'off' : 'username'"
+        [formField]="authForm.email"
+        [attr.aria-invalid]="
+          authForm.email().touched() && authForm.email().invalid() ? 'true' : null
+        "
+      />
+      @if (authForm.email().errors()[0]; as error) {
+        <mat-error>{{ error.message }}</mat-error>
+      }
+    </mat-form-field>
+
+    @if (needsCode()) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{
+          mode() === 'reset-password' ? 'Reset code' : 'Verification code'
+        }}</mat-label>
+        <input
+          matInput
+          [id]="'auth-' + mode() + '-code'"
+          type="text"
+          inputmode="numeric"
+          [attr.enterkeyhint]="needsPassword() ? 'next' : 'go'"
+          autocomplete="one-time-code"
+          [formField]="authForm.code"
+          [attr.aria-invalid]="
+            authForm.code().touched() && authForm.code().invalid() ? 'true' : null
+          "
+        />
+        <mat-hint>6-digit code</mat-hint>
+        @if (authForm.code().errors()[0]; as error) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      </mat-form-field>
+      <div class="flex flex-wrap items-center justify-between gap-x-2">
+        @if (sampleAccount) {
+          <button matButton type="button" (click)="fillSampleCode()">Use code 123456</button>
+        }
+        <button
+          matButton
+          type="button"
+          [disabled]="busy() || authForm.email().invalid() || !sessionReady()"
+          [disabledInteractive]="true"
+          (click)="resend()"
+        >
+          Resend code
+        </button>
+      </div>
+      @if (resent()) {
+        <p role="status" class="type-body-sm text-on-surface-variant">
+          {{
+            sampleAccount
+              ? 'Sample code refreshed. Use 123456.'
+              : 'If eligible, a new code has been requested.'
+          }}
+        </p>
+      }
+    }
+
+    @if (needsPassword()) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ mode() === 'reset-password' ? 'New password' : 'Password' }}</mat-label>
+        <input
+          matInput
+          [id]="'auth-' + mode() + '-password'"
+          [type]="showPassword() ? 'text' : 'password'"
+          autocapitalize="none"
+          spellcheck="false"
+          [attr.enterkeyhint]="needsConfirmation() ? 'next' : 'go'"
+          [autocomplete]="
+            sampleAccount ? 'off' : mode() === 'sign-in' ? 'current-password' : 'new-password'
+          "
+          [formField]="authForm.password"
+          [attr.aria-invalid]="
+            authForm.password().touched() && authForm.password().invalid() ? 'true' : null
+          "
+        />
+        <button
+          matButton
+          matSuffix
+          type="button"
+          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          [attr.aria-controls]="
+            'auth-' +
+            mode() +
+            '-password' +
+            (needsConfirmation() ? ' auth-' + mode() + '-confirm-password' : '')
+          "
+          (click)="$event.stopPropagation(); togglePassword()"
+        >
+          {{ showPassword() ? 'Hide' : 'Show' }}
+        </button>
+        @if (needsConfirmation()) {
+          <mat-hint>At least 8 characters</mat-hint>
+        }
+        @if (authForm.password().errors()[0]; as error) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      </mat-form-field>
+      @if (needsConfirmation()) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Confirm password</mat-label>
+          <input
+            matInput
+            [id]="'auth-' + mode() + '-confirm-password'"
+            [type]="showPassword() ? 'text' : 'password'"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="go"
+            [autocomplete]="sampleAccount ? 'off' : 'new-password'"
+            [formField]="authForm.confirmPassword"
+            [attr.aria-invalid]="
+              authForm.confirmPassword().touched() && authForm.confirmPassword().invalid()
+                ? 'true'
+                : null
+            "
+          />
+          @if (authForm.confirmPassword().errors()[0]; as error) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        </mat-form-field>
+      }
+    }
+
+    <p
+      role="alert"
+      aria-atomic="true"
+      [class.sr-only]="!errorMessage()"
+      class="type-body-md text-error"
+    >
+      {{ errorMessage() }}
+    </p>
+
+    @if (mode() === 'sign-in') {
+      <a
+        matButton
+        routerLink="/auth/forgot-password"
+        [state]="{ email: authForm.email().value() }"
+        class="self-end"
+      >
+        Forgot password?
+      </a>
+    }
+    <button
+      matButton="filled"
+      class="design-primary-action w-full"
+      type="submit"
+      [disabledInteractive]="true"
+      [disabled]="busy() || !sessionReady()"
+    >
+      {{ copy().action }}
+    </button>
+  </form>
+
+  <div class="mt-3 flex flex-wrap items-center justify-center">
+    @if (mode() === 'sign-in') {
+      <a matButton routerLink="/auth/register" [state]="{ email: authForm.email().value() }"
+        >Create account</a
+      >
+    } @else {
+      <a matButton routerLink="/auth/sign-in" [state]="{ email: authForm.email().value() }"
+        >Back to sign in</a
+      >
+    }
+  </div>
+</section>

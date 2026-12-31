@@ -5,7 +5,7 @@ test('sample sign-in, guarded account, persistent session and logout use actual 
   page,
 }) => {
   await page.goto(origin + '/auth/account');
-  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await expect(page.getByText('Demo auth · no real account')).toHaveCount(0);
   await page.getByRole('button', { name: 'Use sample account' }).click();
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -16,7 +16,7 @@ test('sample sign-in, guarded account, persistent session and logout use actual 
   await page.getByRole('main').getByRole('button', { name: 'Sign out' }).click();
   await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
   await page.goto(origin + '/auth/account');
-  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
 });
 test('registration, email verification, password recovery and repeat login', async ({ page }) => {
   await page.goto(origin + '/auth/register');
@@ -27,7 +27,7 @@ test('registration, email verification, password recovery and repeat login', asy
   await expect(page.getByText('Passwords do not match.')).toBeVisible();
   await page.getByLabel('Confirm password').fill('sample-registration');
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Verify your email' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Verify email' })).toBeVisible();
   await page.getByRole('button', { name: 'Resend code' }).click();
   await expect(page.getByText('Sample code refreshed. Use 123456.')).toBeVisible();
   await page.getByLabel('Verification code').fill('000000');
@@ -43,9 +43,9 @@ test('registration, email verification, password recovery and repeat login', asy
   await page.getByRole('link', { name: 'Sign in' }).click();
   await page.getByRole('link', { name: 'Forgot password?' }).click();
   await page.getByLabel('Email address').fill('new@example.test');
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await expect(page.getByRole('heading', { name: 'Choose a new password' })).toBeVisible();
-  await page.getByLabel('Verification code').fill('123456');
+  await page.getByRole('button', { name: 'Send code' }).click();
+  await expect(page.getByRole('heading', { name: 'Reset password' })).toBeVisible();
+  await page.getByLabel('Reset code').fill('123456');
   await page.getByLabel('New password', { exact: true }).fill('sample-new-password');
   await page.getByLabel('Confirm password').fill('sample-new-password');
   await page.getByRole('button', { name: 'Reset password' }).click();

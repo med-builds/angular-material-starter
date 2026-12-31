@@ -13,7 +13,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
-import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { SESSION_AUTH_CONFIG } from '../../../../core/auth/config/session-auth-config';
@@ -29,261 +29,13 @@ import { AuthMode, AuthInput, authCopy } from '../../models/auth';
     MatFormField,
     MatHint,
     MatLabel,
+    MatSuffix,
     MatInput,
     FormField,
     FormRoot,
     RouterLink,
   ],
-  template: `
-    <div class="design-touch-actions mx-auto max-w-md">
-      <section class="rounded-xl bg-surface-container-low p-4 medium:p-8">
-        <h1 id="auth-heading" tabindex="-1" data-route-focus class="type-headline-md-emphasized">
-          {{ copy().title }}
-        </h1>
-        <p id="auth-description" class="mt-2 type-body-md text-on-surface-variant">
-          {{ copy().description }}
-        </p>
-        @if (sampleAccount) {
-          <p
-            class="mt-4 rounded-lg bg-secondary-container p-3 type-body-sm text-on-secondary-container"
-          >
-            Sample accounts only. Use example.test addresses and made-up passwords; no real email is
-            sent.
-          </p>
-          @if (mode() === 'sign-in') {
-            <button matButton type="button" class="mt-2" (click)="fillSample()">
-              Use sample account
-            </button>
-          }
-          @if (needsCode()) {
-            <p class="mt-3 type-body-md">Sample code: <strong>123456</strong></p>
-            <button matButton type="button" class="mt-1" (click)="fillSampleCode()">
-              Use sample code
-            </button>
-          }
-        }
-        @if (completed() === 'verified') {
-          <p
-            role="status"
-            class="mt-4 rounded-lg bg-primary-container p-3 type-body-md text-on-primary-container"
-          >
-            Email verified. You can now sign in.
-          </p>
-        } @else if (completed() === 'reset') {
-          <p
-            role="status"
-            class="mt-4 rounded-lg bg-primary-container p-3 type-body-md text-on-primary-container"
-          >
-            Password reset. Sign in with your new password.
-          </p>
-        }
-        @if (auth.state().kind === 'unavailable') {
-          <p role="alert" class="mt-4 text-error">Authentication is unavailable.</p>
-          <button matButton type="button" (click)="auth.refresh()">Retry</button>
-        }
-        <p role="status" aria-atomic="true" class="sr-only">
-          {{
-            authForm().submitting()
-              ? 'Submitting. Please wait.'
-              : resending()
-                ? 'Requesting a new code.'
-                : auth.state().kind === 'loading'
-                  ? 'Checking session.'
-                  : sampleFilled()
-                    ? 'Sample details filled.'
-                    : ''
-          }}
-        </p>
-        <form
-          [formRoot]="authForm"
-          [attr.id]="'auth-' + mode()"
-          aria-labelledby="auth-heading"
-          aria-describedby="auth-description"
-          [attr.aria-busy]="authForm().submitting() || resending()"
-          class="mt-6 flex flex-col gap-4"
-        >
-          <mat-form-field class="w-full" subscriptSizing="dynamic">
-            <mat-label>Email address</mat-label>
-            <input
-              matInput
-              type="email"
-              [id]="'auth-' + mode() + '-email'"
-              autocapitalize="none"
-              spellcheck="false"
-              inputmode="email"
-              [attr.enterkeyhint]="needsPassword() || needsCode() ? 'next' : 'go'"
-              [autocomplete]="sampleAccount ? 'off' : 'username'"
-              [formField]="authForm.email"
-              [attr.aria-invalid]="
-                authForm.email().touched() && authForm.email().invalid() ? 'true' : null
-              "
-            />
-            @if (authForm.email().errors()[0]; as error) {
-              <mat-error>{{ error.message }}</mat-error>
-            }
-          </mat-form-field>
-          @if (needsCode()) {
-            <mat-form-field class="w-full" subscriptSizing="dynamic">
-              <mat-label>Verification code</mat-label>
-              <input
-                matInput
-                [id]="'auth-' + mode() + '-code'"
-                type="text"
-                inputmode="numeric"
-                [attr.enterkeyhint]="needsPassword() ? 'next' : 'go'"
-                autocomplete="one-time-code"
-                [formField]="authForm.code"
-                [attr.aria-invalid]="
-                  authForm.code().touched() && authForm.code().invalid() ? 'true' : null
-                "
-              />
-              <mat-hint>6-digit code. You can paste it.</mat-hint>
-              @if (authForm.code().errors()[0]; as error) {
-                <mat-error>{{ error.message }}</mat-error>
-              }
-            </mat-form-field>
-          }
-          @if (needsPassword()) {
-            <mat-form-field class="w-full" subscriptSizing="dynamic">
-              <mat-label>{{ mode() === 'reset-password' ? 'New password' : 'Password' }}</mat-label>
-              <input
-                matInput
-                [id]="'auth-' + mode() + '-password'"
-                [type]="showPassword() ? 'text' : 'password'"
-                autocapitalize="none"
-                spellcheck="false"
-                [attr.enterkeyhint]="needsConfirmation() ? 'next' : 'go'"
-                [autocomplete]="
-                  sampleAccount ? 'off' : mode() === 'sign-in' ? 'current-password' : 'new-password'
-                "
-                [formField]="authForm.password"
-                [attr.aria-invalid]="
-                  authForm.password().touched() && authForm.password().invalid() ? 'true' : null
-                "
-              />
-              @if (needsConfirmation()) {
-                <mat-hint>At least 8 characters.</mat-hint>
-              }
-              @if (authForm.password().errors()[0]; as error) {
-                <mat-error>{{ error.message }}</mat-error>
-              }
-            </mat-form-field>
-            @if (needsConfirmation()) {
-              <mat-form-field class="w-full" subscriptSizing="dynamic">
-                <mat-label>Confirm password</mat-label>
-                <input
-                  matInput
-                  [id]="'auth-' + mode() + '-confirm-password'"
-                  [type]="showPassword() ? 'text' : 'password'"
-                  autocapitalize="none"
-                  spellcheck="false"
-                  enterkeyhint="go"
-                  [autocomplete]="sampleAccount ? 'off' : 'new-password'"
-                  [formField]="authForm.confirmPassword"
-                  [attr.aria-invalid]="
-                    authForm.confirmPassword().touched() && authForm.confirmPassword().invalid()
-                      ? 'true'
-                      : null
-                  "
-                />
-                @if (authForm.confirmPassword().errors()[0]; as error) {
-                  <mat-error>{{ error.message }}</mat-error>
-                }
-              </mat-form-field>
-            }
-            <button
-              matButton
-              type="button"
-              class="self-start"
-              [attr.aria-controls]="
-                'auth-' +
-                mode() +
-                '-password' +
-                (needsConfirmation() ? ' auth-' + mode() + '-confirm-password' : '')
-              "
-              (click)="showPassword.update((v) => !v)"
-            >
-              {{ showPassword() ? 'Hide password' : 'Show password' }}
-            </button>
-          }
-          <p
-            role="alert"
-            aria-atomic="true"
-            [class.sr-only]="!errorMessage()"
-            [class.rounded-md]="!!errorMessage()"
-            [class.bg-error-container]="!!errorMessage()"
-            [class.p-3]="!!errorMessage()"
-            class="type-body-md text-on-error-container"
-          >
-            {{ errorMessage() }}
-          </p>
-          @if (mode() === 'sign-in') {
-            <a
-              matButton
-              routerLink="/auth/forgot-password"
-              [state]="{ email: authForm.email().value() }"
-              class="self-end"
-              >Forgot password?</a
-            >
-          }
-          @if (needsCode()) {
-            <button
-              matButton
-              type="button"
-              class="self-start"
-              [disabled]="
-                resending() ||
-                authForm.email().invalid() ||
-                authForm().submitting() ||
-                auth.state().kind === 'loading' ||
-                auth.state().kind === 'unavailable'
-              "
-              [disabledInteractive]="true"
-              (click)="resend()"
-            >
-              Resend code
-            </button>
-            @if (resent()) {
-              <p role="status" class="type-body-sm text-on-surface-variant">
-                {{
-                  sampleAccount
-                    ? 'Sample code refreshed. Use 123456.'
-                    : 'If eligible, a new code has been requested.'
-                }}
-              </p>
-            }
-          }
-          <button
-            matButton="filled"
-            class="design-primary-action w-full"
-            type="submit"
-            [disabledInteractive]="true"
-            [disabled]="
-              resending() ||
-              authForm().submitting() ||
-              auth.state().kind === 'loading' ||
-              auth.state().kind === 'unavailable'
-            "
-          >
-            {{ copy().action }}
-          </button>
-        </form>
-        <div class="mt-4 flex flex-wrap items-center justify-center gap-1">
-          @if (mode() === 'sign-in') {
-            <span class="type-body-sm text-on-surface-variant">New here?</span
-            ><a matButton routerLink="/auth/register" [state]="{ email: authForm.email().value() }"
-              >Create account</a
-            >
-          } @else {
-            <a matButton routerLink="/auth/sign-in" [state]="{ email: authForm.email().value() }"
-              >Back to sign in</a
-            >
-          }
-        </div>
-      </section>
-      <a matButton routerLink="/" class="mt-4">Back to home</a>
-    </div>
-  `,
+  templateUrl: './auth-form.html',
 })
 export class AuthForm {
   readonly mode = input<AuthMode>('sign-in');
@@ -312,10 +64,10 @@ export class AuthForm {
     return false;
   });
   protected readonly resending = signal(false);
-  protected readonly sampleFilled = linkedSignal(() => {
-    this.mode();
-    return false;
-  });
+  protected readonly sessionReady = computed(
+    () => !['loading', 'unavailable'].includes(this.auth.state().kind),
+  );
+  protected readonly busy = computed(() => this.resending() || this.authForm().submitting());
   protected readonly resent = linkedSignal(() => {
     this.mode();
     return false;
@@ -379,6 +131,9 @@ export class AuthForm {
       },
     },
   );
+  protected togglePassword(): void {
+    this.showPassword.update((v) => !v);
+  }
   protected fillSample(): void {
     this.model.set({
       email: 'demo@example.test',
@@ -386,7 +141,6 @@ export class AuthForm {
       confirmPassword: '',
       code: '',
     });
-    this.sampleFilled.set(true);
     this.authForm.email().focusBoundControl();
   }
   protected fillSampleCode(): void {
@@ -394,13 +148,7 @@ export class AuthForm {
     this.authForm.code().focusBoundControl();
   }
   protected async resend(): Promise<void> {
-    if (
-      this.resending() ||
-      this.authForm().submitting() ||
-      this.authForm.email().invalid() ||
-      ['loading', 'unavailable'].includes(this.auth.state().kind)
-    )
-      return;
+    if (this.busy() || this.authForm.email().invalid() || !this.sessionReady()) return;
     this.resending.set(true);
     this.resent.set(false);
     this.errorMessage.set('');
@@ -414,7 +162,7 @@ export class AuthForm {
     }
   }
   private async submit(value: AuthInput): Promise<void> {
-    if (this.resending() || ['loading', 'unavailable'].includes(this.auth.state().kind)) return;
+    if (this.resending() || !this.sessionReady()) return;
     this.errorMessage.set('');
     const mode = this.mode();
     try {

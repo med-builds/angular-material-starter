@@ -62,7 +62,7 @@ test('keyboard navigation focuses destination heading and invalid controls; erro
   const link = page.getByRole('link', { name: 'Sign in', exact: true });
   await link.focus();
   await page.keyboard.press('Enter');
-  const heading = page.getByRole('heading', { name: 'Welcome back' });
+  const heading = page.getByRole('heading', { name: 'Sign in' });
   await expect(heading).toBeFocused();
   await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toHaveCount(0);
   const email = page.getByLabel('Email address');
@@ -101,7 +101,7 @@ test('keyboard navigation focuses destination heading and invalid controls; erro
   await expect(page.getByRole('alert')).toContainText('incorrect');
   await expect(password).toBeFocused();
   await page.getByRole('link', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'Create your account' })).toBeFocused();
+  await expect(page.getByRole('heading', { name: 'Create account' })).toBeFocused();
   await expect(page.getByLabel('Email address')).toHaveValue('demo@example.test');
 });
 
@@ -112,7 +112,7 @@ test('one-time code is a pasteable single input, with sample autofill and recove
   const code = page.getByLabel('Verification code');
   await expect(code).toHaveAttribute('autocomplete', 'one-time-code');
   await expect(code).toHaveAttribute('inputmode', 'numeric');
-  await page.getByRole('button', { name: 'Use sample code' }).click();
+  await page.getByRole('button', { name: 'Use code 123456' }).click();
   await expect(code).toHaveValue('123456');
   await expect(code).toBeFocused();
   await page.getByLabel('Email address').fill('new@example.test');

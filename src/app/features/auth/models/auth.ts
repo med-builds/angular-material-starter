@@ -6,26 +6,23 @@ export interface AuthInput {
   confirmPassword: string;
   code: string;
 }
+// Titles and submit actions, with instructions only where the next step needs them.
 export const authCopy = {
-  'sign-in': { title: 'Welcome back', description: 'Sign in to your account.', action: 'Sign in' },
-  register: {
-    title: 'Create your account',
-    description: 'Get started with your email address.',
-    action: 'Create account',
-  },
+  'sign-in': { title: 'Sign in', description: '', action: 'Sign in' },
+  register: { title: 'Create account', description: '', action: 'Create account' },
   'verify-email': {
-    title: 'Verify your email',
-    description: 'Enter the verification code for your account.',
+    title: 'Verify email',
+    description: 'Enter your verification code.',
     action: 'Verify email',
   },
   'forgot-password': {
-    title: 'Reset your password',
-    description: 'Request a password reset code.',
-    action: 'Continue',
+    title: 'Forgot password?',
+    description: 'Enter your email to request a reset code.',
+    action: 'Send code',
   },
   'reset-password': {
-    title: 'Choose a new password',
-    description: 'Enter your reset code and new password.',
+    title: 'Reset password',
+    description: 'Enter the reset code and a new password.',
     action: 'Reset password',
   },
 } satisfies Record<AuthMode, { title: string; description: string; action: string }>;
