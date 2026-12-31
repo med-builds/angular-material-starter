@@ -10,65 +10,14 @@ html {
         primary: brand.$primary-palette,
         tertiary: brand.$tertiary-palette,
       ),
-      typography: (
-        brand-family: '"Roboto Flex", sans-serif',
-        plain-family: '"Roboto Flex", sans-serif',
-        bold-weight: 700,
-        medium-weight: 500,
-        regular-weight: 400,
-      ),
+      typography: Roboto,
       density: 0,
     )
   );
 
-  @include mat.strong-focus-indicators();
-
-  &[data-theme='light'] {
-    color-scheme: light;
-  }
-
-  &[data-theme='dark'] {
-    color-scheme: dark;
-  }
-
   @media (prefers-contrast: more) {
     @include brand.high-contrast-overrides(color-scheme);
   }
-
-  @include mat.sidenav-overrides(
-    (
-      container-width: 16rem,
-    )
-  );
-
-  @include mat.card-overrides(
-    (
-      elevated-container-shape: var(--mat-sys-corner-extra-large),
-      outlined-container-shape: var(--mat-sys-corner-large),
-    )
-  );
-}
-
-.btn-destructive {
-  @include mat.button-overrides(
-    (
-      filled-container-color: var(--mat-sys-error),
-      filled-label-text-color: var(--mat-sys-on-error),
-      outlined-label-text-color: var(--mat-sys-error),
-      outlined-outline-color: var(--mat-sys-error),
-    )
-  );
-}
-
-.btn-tertiary {
-  @include mat.button-overrides(
-    (
-      filled-container-color: var(--mat-sys-tertiary),
-      filled-label-text-color: var(--mat-sys-on-tertiary),
-      tonal-container-color: var(--mat-sys-tertiary-container),
-      tonal-label-text-color: var(--mat-sys-on-tertiary-container),
-    )
-  );
 }
 
 body {
