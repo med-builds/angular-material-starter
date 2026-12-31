@@ -44,3 +44,27 @@ References: [Angular CLI and Tailwind](https://angular.dev/guide/tailwind),
 [Material system variables](https://material.angular.dev/guide/system-variables),
 [Tailwind theme variables](https://tailwindcss.com/docs/theme),
 [Material 3 Expressive](https://m3.material.io/blog/building-with-m3-expressive).
+
+## Interactive starter
+
+The application shell has desktop navigation and a Material mobile drawer,
+route titles and keyboard focus restoration, plus a persisted system/light/dark
+appearance selector. All showcase pages are lazy-loaded routes.
+
+- **Overview** — responsive cards and a primary action.
+- **Foundations** — live Material color, typography, shape, elevation and all five breakpoints.
+- **Actions** — button variants, FABs, icon actions, badges, menus and selection.
+- **Forms** — outlined fields, validation, autocomplete, chips, dates, times, selection and sliders.
+- **Layout & navigation** — cards, tabs, expansion, stepper, grid and dividers.
+- **Data display** — sortable/filterable paginated table, selection list and expandable tree.
+- **Feedback & overlays** — dialog, bottom sheet, snackbar, tooltip and progress.
+
+The showcase uses local example state only; no backend or authentication is
+configured. Keep the shell and design-system files, then replace the example
+routes and features with your application.
+
+`provideDesignSystem()` configures outlined/dynamic form fields, the native date
+adapter, notification duration, dialog maximum width, paginator defaults, and
+tooltip delay. Material retains its own focus management; strong focus
+indicators are enabled using its public Sass mixin. No additional UI library
+or custom control wrappers are required.

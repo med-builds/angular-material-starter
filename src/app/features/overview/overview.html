@@ -1,0 +1,62 @@
+<div class="space-y-6">
+  <header>
+    <p class="mat-font-label-lg text-primary">ANGULAR 22 STARTER</p>
+    <h1 class="mat-font-headline-lg text-on-surface">Overview</h1>
+  </header>
+  <section class="rounded-xl bg-primary-container p-6 text-on-primary-container medium:p-8">
+    <div class="flex flex-col gap-6 medium:flex-row medium:items-center">
+      <div class="max-w-2xl flex-1 space-y-3">
+        <h2 class="mat-font-display-sm">Build with confidence.</h2>
+        <p class="mat-font-body-lg">
+          A responsive starter built on Angular Material 3, with a single theme and Tailwind layout
+          utilities.
+        </p>
+        <div class="flex flex-wrap gap-2 pt-2">
+          <a matButton="filled" routerLink="/foundations"
+            ><mat-icon>palette</mat-icon> Explore foundations</a
+          >
+          <a matButton="text" routerLink="/forms"
+            >Try the components <mat-icon iconPositionEnd>arrow_forward</mat-icon></a
+          >
+        </div>
+      </div>
+      <div
+        class="hidden size-36 shrink-0 items-center justify-center rounded-xl bg-primary text-on-primary expanded:flex"
+        aria-hidden="true"
+      >
+        <span class="mat-font-display-lg">M3</span>
+      </div>
+    </div>
+  </section>
+  <section aria-labelledby="explore-title" class="space-y-3">
+    <h2 id="explore-title" class="mat-font-title-lg">Explore the system</h2>
+    <div class="grid gap-3 medium:grid-cols-2 large:grid-cols-3">
+      @for (section of sections; track section.path) {
+        <a
+          [routerLink]="section.path"
+          class="block rounded-lg text-on-surface no-underline focus-visible:outline-2 focus-visible:outline-primary"
+        >
+          <mat-card appearance="outlined" class="h-full">
+            <mat-card-content>
+              <div class="flex items-center gap-3 medium:flex-col medium:items-start">
+                <span
+                  class="grid size-12 shrink-0 place-items-center rounded-lg bg-secondary-container text-on-secondary-container"
+                  ><mat-icon>{{ section.icon }}</mat-icon></span
+                >
+                <div class="min-w-0 grow space-y-1">
+                  <h3 class="mat-font-title-md">{{ section.title }}</h3>
+                  <p class="mat-font-body-md text-on-surface-variant">{{ section.description }}</p>
+                </div>
+                <mat-icon class="shrink-0 text-primary">arrow_forward</mat-icon>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </a>
+      }
+    </div>
+  </section>
+  <p class="mat-font-body-sm text-on-surface-variant">
+    Material 3 Expressive inspires the tonal grouping, rounded shapes and action hierarchy.
+    Components remain native Angular Material.
+  </p>
+</div>

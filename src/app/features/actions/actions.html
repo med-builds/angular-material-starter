@@ -1,0 +1,127 @@
+<div class="space-y-6">
+  <header class="space-y-1">
+    <h1 class="mat-font-headline-lg">Actions</h1>
+    <p class="mat-font-body-lg text-on-surface-variant">
+      Use emphasis, shape and feedback to make the next action obvious.
+    </p>
+  </header>
+
+  <section
+    class="space-y-4 rounded-xl bg-surface-container-low p-5 medium:p-6"
+    aria-labelledby="button-title"
+  >
+    <div>
+      <h2 class="mat-font-title-lg" id="button-title">Buttons</h2>
+      <p class="mat-font-body-md text-on-surface-variant">
+        Five Material appearances, semantic variants and a disabled state.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      <button matButton="filled" (click)="perform('Saved')"><mat-icon>check</mat-icon> Save</button>
+      <button matButton="tonal" (click)="perform('Edited')">Edit</button>
+      <button matButton="elevated" (click)="perform('Created')">
+        <mat-icon>add</mat-icon> Create
+      </button>
+      <button matButton="outlined" (click)="perform('Preview opened')">Preview</button>
+      <button matButton="text" (click)="perform('Cancelled')">Cancel</button>
+      <button matButton="tonal" class="btn-tertiary" (click)="perform('Shared')">
+        <mat-icon>share</mat-icon> Share
+      </button>
+      <button
+        matButton="outlined"
+        class="btn-destructive"
+        (click)="perform('Delete example selected')"
+      >
+        Delete example
+      </button>
+      <button matButton="filled" disabled>Disabled</button>
+    </div>
+    <div class="rounded-lg bg-surface-container p-3 mat-font-body-md" role="status">
+      Last action: {{ lastAction() }}
+    </div>
+  </section>
+
+  <div class="grid gap-4 large:grid-cols-2">
+    <section class="space-y-4 rounded-xl bg-surface-container p-5" aria-labelledby="fab-title">
+      <h2 class="mat-font-title-lg" id="fab-title">Floating actions</h2>
+      <div class="flex flex-wrap items-center gap-4">
+        <button matFab aria-label="Add example" (click)="perform('Item added')">
+          <mat-icon>add</mat-icon>
+        </button>
+        <button matFab extended (click)="perform('Note created')">
+          <mat-icon>edit</mat-icon> New note
+        </button>
+        <button matMiniFab aria-label="Refresh example" (click)="perform('Refreshed')">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </section>
+    <section class="space-y-4 rounded-xl bg-surface-container p-5" aria-labelledby="icon-title">
+      <h2 class="mat-font-title-lg" id="icon-title">Icon buttons & badges</h2>
+      <div class="flex flex-wrap items-center gap-2">
+        <span
+          class="inline-flex"
+          [matBadge]="count()"
+          [matBadgeHidden]="count() === 0"
+          [matBadgeDescription]="count() + ' unread notifications'"
+        >
+          <button
+            mat-icon-button
+            [attr.aria-label]="'Mark notifications read (' + count() + ' unread)'"
+            matTooltip="Mark notifications read"
+            (click)="count.set(0); perform('Notifications cleared')"
+          >
+            <mat-icon>notifications</mat-icon>
+          </button>
+        </span>
+        <button
+          mat-icon-button
+          aria-label="Add a notification"
+          matTooltip="Add a notification"
+          (click)="count.update((value) => value + 1)"
+        >
+          <mat-icon>add_circle</mat-icon>
+        </button>
+        <button mat-icon-button aria-label="More actions" [matMenuTriggerFor]="actions">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #actions="matMenu">
+          <button mat-menu-item (click)="perform('Copied')">
+            <mat-icon>content_copy</mat-icon> Copy
+          </button>
+          <button mat-menu-item (click)="perform('Archived')">
+            <mat-icon>archive</mat-icon> Archive
+          </button>
+        </mat-menu>
+      </div>
+      <p class="mat-font-body-md text-on-surface-variant">{{ count() }} unread notifications</p>
+    </section>
+  </div>
+
+  <section
+    class="space-y-4 rounded-xl bg-surface-container-low p-5"
+    aria-labelledby="selection-title"
+  >
+    <h2 class="mat-font-title-lg" id="selection-title">Selection</h2>
+    <mat-button-toggle-group
+      [value]="selectedView()"
+      (change)="selectedView.set($event.value)"
+      aria-label="Example view"
+    >
+      <mat-button-toggle value="list"><mat-icon>view_list</mat-icon> List</mat-button-toggle>
+      <mat-button-toggle value="grid"><mat-icon>grid_view</mat-icon> Grid</mat-button-toggle>
+    </mat-button-toggle-group>
+    <mat-chip-listbox
+      aria-label="Filter category"
+      [value]="selectedCategory()"
+      (change)="selectedCategory.set($event.value ?? 'All')"
+    >
+      @for (category of ['All', 'Active', 'Archived']; track category) {
+        <mat-chip-option [value]="category">{{ category }}</mat-chip-option>
+      }
+    </mat-chip-listbox>
+    <p class="mat-font-body-md text-on-surface-variant" role="status">
+      {{ selectedView() }} view · {{ selectedCategory() }}
+    </p>
+  </section>
+</div>

@@ -1,0 +1,180 @@
+<div class="space-y-6">
+  <header class="space-y-1">
+    <h1 class="mat-font-headline-lg">Forms</h1>
+    <p class="mat-font-body-lg text-on-surface-variant">
+      Native Material field behavior, accessible labels and real validation. Examples stay in this
+      browser.
+    </p>
+  </header>
+  <section
+    class="space-y-4 rounded-xl bg-surface-container-low p-5 medium:p-6"
+    aria-labelledby="field-title"
+  >
+    <h2 class="mat-font-title-lg" id="field-title">Text fields & choices</h2>
+    <div class="grid min-w-0 gap-4 medium:grid-cols-2">
+      <mat-form-field>
+        <mat-label>Project name</mat-label>
+        <input matInput [formControl]="name" required autocomplete="off" />
+        <mat-hint>At least 2 characters</mat-hint>
+        @if (name.hasError('required')) {
+          <mat-error>Enter a project name.</mat-error>
+        } @else if (name.hasError('minlength')) {
+          <mat-error>Use at least 2 characters.</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Email</mat-label>
+        <input matInput type="email" [formControl]="email" required autocomplete="email" />
+        @if (email.hasError('required')) {
+          <mat-error>Enter an email address.</mat-error>
+        } @else if (email.hasError('email')) {
+          <mat-error>Enter a valid email address.</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Category</mat-label>
+        <mat-select [value]="category()" (selectionChange)="category.set($event.value)">
+          @for (option of ['Design', 'Development', 'Research']; track option) {
+            <mat-option [value]="option">{{ option }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Technology</mat-label>
+        <input
+          matInput
+          [ngModel]="query()"
+          (ngModelChange)="query.set($event)"
+          [matAutocomplete]="tech"
+        />
+        <mat-autocomplete #tech="matAutocomplete">
+          @for (suggestion of matches(); track suggestion) {
+            <mat-option [value]="suggestion">{{ suggestion }}</mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+      <mat-form-field class="medium:col-span-2">
+        <mat-label>Description</mat-label>
+        <textarea
+          matInput
+          rows="3"
+          [ngModel]="description()"
+          (ngModelChange)="description.set($event)"
+          maxlength="160"
+        ></textarea>
+        <mat-hint align="end">{{ description().length }}/160</mat-hint>
+      </mat-form-field>
+      <mat-form-field class="medium:col-span-2">
+        <mat-label>Tags</mat-label>
+        <mat-chip-grid #chipGrid aria-label="Project tags">
+          @for (tag of tags(); track tag) {
+            <mat-chip-row (removed)="removeTag(tag)"
+              >{{ tag
+              }}<button matChipRemove [attr.aria-label]="'Remove ' + tag">
+                <mat-icon>cancel</mat-icon>
+              </button></mat-chip-row
+            >
+          }
+        </mat-chip-grid>
+        <input
+          placeholder="Add a tag"
+          [matChipInputFor]="chipGrid"
+          (matChipInputTokenEnd)="addTag($event)"
+        />
+      </mat-form-field>
+    </div>
+  </section>
+
+  <section class="space-y-4 rounded-xl bg-surface-container p-5" aria-labelledby="date-title">
+    <h2 class="mat-font-title-lg" id="date-title">Date & time</h2>
+    <div class="grid min-w-0 gap-4 medium:grid-cols-2">
+      <mat-form-field>
+        <mat-label>Start date</mat-label>
+        <input
+          matInput
+          [matDatepicker]="picker"
+          [ngModel]="date()"
+          (ngModelChange)="date.set($event)"
+        />
+        <mat-datepicker-toggle matIconSuffix [for]="picker" />
+        <mat-datepicker #picker />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Meeting time</mat-label>
+        <input
+          matInput
+          [matTimepicker]="timepicker"
+          [ngModel]="time()"
+          (ngModelChange)="time.set($event)"
+        />
+        <mat-timepicker-toggle matIconSuffix [for]="timepicker" />
+        <mat-timepicker #timepicker />
+      </mat-form-field>
+      <mat-form-field class="medium:col-span-2">
+        <mat-label>Date range</mat-label>
+        <mat-date-range-input [rangePicker]="rangePicker">
+          <input
+            matStartDate
+            placeholder="Start"
+            [ngModel]="startDate()"
+            (ngModelChange)="startDate.set($event)"
+          />
+          <input
+            matEndDate
+            placeholder="End"
+            [ngModel]="endDate()"
+            (ngModelChange)="endDate.set($event)"
+          />
+        </mat-date-range-input>
+        <mat-datepicker-toggle matIconSuffix [for]="rangePicker" />
+        <mat-date-range-picker #rangePicker />
+      </mat-form-field>
+    </div>
+  </section>
+
+  <section
+    class="space-y-4 rounded-xl bg-surface-container-low p-5"
+    aria-labelledby="controls-title"
+  >
+    <h2 class="mat-font-title-lg" id="controls-title">Selection controls</h2>
+    <mat-slide-toggle [checked]="notifications()" (change)="notifications.set($event.checked)"
+      >Enable notifications</mat-slide-toggle
+    >
+    <fieldset class="space-y-2">
+      <legend class="mat-font-title-sm">Frequency</legend>
+      <mat-radio-group
+        class="flex flex-wrap gap-2"
+        aria-label="Notification frequency"
+        [value]="preference()"
+        (change)="preference.set($event.value)"
+      >
+        @for (option of ['Daily', 'Weekly', 'Never']; track option) {
+          <mat-radio-button [value]="option">{{ option }}</mat-radio-button>
+        }
+      </mat-radio-group>
+    </fieldset>
+    <div>
+      <span class="mat-font-title-sm">Volume · {{ volume() }}%</span>
+      <div class="flex max-w-96">
+        <mat-slider min="0" max="100" step="5" discrete class="flex-1"
+          ><input
+            matSliderThumb
+            aria-label="Volume"
+            [value]="volume()"
+            (valueChange)="volume.set($event)"
+        /></mat-slider>
+      </div>
+    </div>
+    <mat-checkbox [checked]="accepted()" (change)="accepted.set($event.checked)"
+      >I confirm this example</mat-checkbox
+    >
+    <div class="flex flex-wrap items-center gap-3">
+      <button matButton="filled" (click)="submit()">
+        <mat-icon>check</mat-icon> Submit example
+      </button>
+      @if (submitted()) {
+        <span class="mat-font-body-md text-primary" role="status">Saved in this demo.</span>
+      }
+    </div>
+  </section>
+</div>
