@@ -110,20 +110,30 @@ test('same-origin login navigation and account control work on mobile with eithe
   await page.route(fixture + '/api/auth/session', (route) =>
     route.fulfill({ json: loggedIn ? authenticated : { authenticated: false } }),
   );
-  // This is a contract test only: the production app never simulates authentication.
+  // Verify the browser navigation to the backend entry point. The real
+  // identity-provider redirect and callback belong to the backend; WebKit
+  // cannot fulfill redirect codes via Playwright's route interception.
   await page.route(fixture + '/api/auth/login', async (route) => {
     expect(route.request().method()).toBe('GET');
+    expect(route.request().isNavigationRequest()).toBe(true);
     loginRequests++;
-    loggedIn = true;
-    await route.fulfill({ status: 303, headers: { location: fixture + '/' } });
+    await route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<p>Test backend sign-in handoff</p>',
+    });
   });
   await page.goto(fixture);
   await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
   await page.evaluate(() => document.documentElement.removeAttribute('data-design'));
   await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCSS('height', '40px');
   await page.getByRole('link', { name: 'Sign in' }).click();
-  await expect(page.getByText('Fixture user', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(fixture + '/api/auth/login');
   expect(loginRequests).toBe(1);
+  // Only test code simulates the return from an authenticated backend.
+  loggedIn = true;
+  await page.goto(fixture);
+  await expect(page.getByText('Fixture user', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });

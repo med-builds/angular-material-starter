@@ -151,6 +151,9 @@ Run the standard quality gate and browser suite. The auth fixture at port
 controlled HTTP test responses only. It tests enabled/disabled states,
 authenticated/anonymous/unavailable identity, guarded navigation, native XSRF
 logout and failure handling. The normal public build remains authentication
-free. The backend contract and identity provider login/callback are **not**
+free. A separate local HTTP contract check verified an actual 303 browser redirect,
+CSRF cookie/header and POST sign-out in Chromium, Firefox and WebKit. It used
+only a disposable test server, not a real identity provider. The backend
+contract and identity provider login/callback are **not**
 a deployed identity system; verify end to end with the actual Spring Boot
 application and configured OIDC provider before shipping authenticated data.
