@@ -1,1 +1,3 @@
-export { default } from '../../demo/auth/server/vercel-handler.mjs';
+import handleMockAuth from '../../demo/auth/server/vercel-handler.mjs';
+
+export default { fetch: handleMockAuth };

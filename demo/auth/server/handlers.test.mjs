@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { createServer } from '@msw/serve';
 import { parseSetCookie, stringifyCookie } from 'cookie';
 import { createAuthHandlers } from './handlers.mjs';
-import hostedHandler from './vercel-handler.mjs';
+import hostedSession from '../../../api/auth/session.mjs';
+import hostedLogin from '../../../api/auth/login.mjs';
+import hostedLogout from '../../../api/auth/logout.mjs';
 
 let server;
 let origin;
@@ -103,20 +105,33 @@ test('other APIs remain unhandled, and the hosted adapter defaults to off', asyn
   const old = process.env.STARTER_MOCK_AUTH;
   try {
     delete process.env.STARTER_MOCK_AUTH;
-    const disabled = await hostedHandler(new Request('https://example.test/api/auth/session'));
+    const disabled = await hostedSession.fetch(
+      new Request('https://example.test/api/auth/session'),
+    );
     assert.equal(disabled.status, 404);
     process.env.STARTER_MOCK_AUTH = 'true';
-    const login = await hostedHandler(new Request('https://example.test/api/auth/login'));
+    const login = await hostedLogin.fetch(new Request('https://example.test/api/auth/login'));
     assert.equal(login.status, 303);
     const cookies = setCookies(login);
     assert.equal(cookies.length, 2);
     assert.ok(cookies.every(({ secure }) => secure === true));
-    const session = await hostedHandler(
+    const session = await hostedSession.fetch(
       new Request('https://example.test/api/auth/session', {
         headers: { cookie: cookieHeader(cookies) },
       }),
     );
     assert.equal((await session.json()).authenticated, true);
+    const logout = await hostedLogout.fetch(
+      new Request('https://example.test/api/auth/logout', {
+        method: 'POST',
+        headers: {
+          cookie: cookieHeader(cookies),
+          'X-XSRF-TOKEN': cookies.find(({ name }) => name === 'XSRF-TOKEN').value,
+        },
+      }),
+    );
+    assert.equal(logout.status, 204);
+    assert.equal(setCookies(logout).length, 2);
   } finally {
     if (old === undefined) delete process.env.STARTER_MOCK_AUTH;
     else process.env.STARTER_MOCK_AUTH = old;
