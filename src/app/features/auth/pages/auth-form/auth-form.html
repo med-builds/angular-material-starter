@@ -1,57 +1,80 @@
 <section
-  class="design-touch-actions mx-auto grid max-w-sm gap-5 medium:pt-8 expanded:mt-10 expanded:max-w-4xl expanded:grid-cols-2 expanded:gap-10 expanded:rounded-2xl expanded:bg-surface-container-low expanded:p-10"
+  class="design-touch-actions mx-auto grid max-w-sm gap-5 medium:pt-8 expanded:mt-4 expanded:max-w-none expanded:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] expanded:gap-6 expanded:pt-0 large:mt-10 large:gap-10"
 >
-  <header class="min-w-0">
-    <h1
-      id="auth-heading"
-      tabindex="-1"
-      data-route-focus
-      class="type-headline-lg-emphasized expanded:type-display-md-emphasized"
-    >
-      {{ copy().title }}
-    </h1>
-    @if (copy().description) {
-      <p id="auth-description" class="mt-3 type-body-md text-on-surface-variant">
-        {{ copy().description }}
-      </p>
-    }
-
-    @if (sampleAccount) {
-      <div
-        class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 expanded:flex-col expanded:items-start"
+  <header
+    class="min-w-0 expanded:flex expanded:min-h-96 expanded:flex-col expanded:justify-between expanded:rounded-2xl expanded:bg-primary-container expanded:p-8 expanded:text-on-primary-container large:min-h-112 large:p-10"
+  >
+    <div>
+      <h1
+        id="auth-heading"
+        tabindex="-1"
+        data-route-focus
+        class="type-headline-lg-emphasized expanded:type-display-md-emphasized large:type-display-lg-emphasized"
       >
-        <p id="sample-notice" class="type-body-sm text-on-surface-variant">
-          @if (mode() === 'register') {
-            Use an example.test email and a made-up password.
-          } @else if (mode() === 'sign-in') {
-            Sample credentials only.
-          } @else {
-            Sample accounts only; no email is sent.
-          }
+        {{ copy().title }}
+      </h1>
+      @if (copy().description) {
+        <p
+          id="auth-description"
+          class="mt-3 type-body-md text-on-surface-variant expanded:text-on-primary-container"
+        >
+          {{ copy().description }}
         </p>
-        @if (mode() === 'sign-in') {
-          <button matButton="tonal" type="button" (click)="fillSample()">Use sample account</button>
-        }
-      </div>
-    }
+      }
+    </div>
+    <div>
+      @if (sampleAccount) {
+        <div
+          class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 expanded:mt-8 expanded:flex-col expanded:items-start"
+        >
+          <p
+            id="sample-notice"
+            class="type-body-sm text-on-surface-variant expanded:text-on-primary-container"
+          >
+            @if (mode() === 'register') {
+              Use an example.test email and a made-up password.
+            } @else if (mode() === 'sign-in') {
+              Sample credentials only.
+            } @else {
+              Sample accounts only; no email is sent.
+            }
+          </p>
+          @if (mode() === 'sign-in') {
+            <button matButton="tonal" type="button" (click)="fillSample()">
+              Use sample account
+            </button>
+          }
+        </div>
+      }
 
-    @if (completed() === 'verified') {
-      <p role="status" class="mt-3 type-body-md text-on-surface">
-        Email verified. You can now sign in.
-      </p>
-    } @else if (completed() === 'reset') {
-      <p role="status" class="mt-3 type-body-md text-on-surface">
-        Password reset. Sign in with your new password.
-      </p>
-    }
-    @if (auth.state().kind === 'unavailable') {
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <p role="alert" class="type-body-md text-error">Authentication is unavailable.</p>
-        <button matButton type="button" (click)="auth.refresh()">Retry</button>
-      </div>
-    }
+      @if (completed() === 'verified') {
+        <p
+          role="status"
+          class="mt-3 type-body-md text-on-surface expanded:text-on-primary-container"
+        >
+          Email verified. You can now sign in.
+        </p>
+      } @else if (completed() === 'reset') {
+        <p
+          role="status"
+          class="mt-3 type-body-md text-on-surface expanded:text-on-primary-container"
+        >
+          Password reset. Sign in with your new password.
+        </p>
+      }
+      @if (auth.state().kind === 'unavailable') {
+        <div
+          class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-error-container p-3 text-on-error-container"
+        >
+          <p role="alert" class="type-body-md">Authentication is unavailable.</p>
+          <button matButton type="button" (click)="auth.refresh()">Retry</button>
+        </div>
+      }
+    </div>
   </header>
-  <div class="min-w-0">
+  <div
+    class="min-w-0 expanded:flex expanded:flex-col expanded:justify-center expanded:py-8 expanded:px-4 large:px-12"
+  >
     <p role="status" aria-atomic="true" class="sr-only">
       {{
         authForm().submitting()
@@ -235,7 +258,10 @@
         type="submit"
         [disabledInteractive]="true"
         [disabled]="busy() || !sessionReady()"
+        [showProgress]="authForm().submitting()"
+        [attr.aria-label]="copy().action"
       >
+        <mat-spinner progressIndicator [diameter]="24" aria-hidden="true" />
         {{ copy().action }}
       </button>
     </form>

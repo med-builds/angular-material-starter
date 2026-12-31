@@ -212,3 +212,12 @@ VoiceOver/TalkBack and other assistive-technology testing. References:
 [accessible authentication](https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum),
 [Angular Signal Forms focus management](https://angular.dev/guide/forms/signals/field-state-management),
 and [web.dev sign-in forms](https://web.dev/articles/sign-in-form-best-practices).
+
+The editorial auth composition uses a single Material primary-container panel
+on expanded displays with a plain form alongside; compact screens omit the
+panel. Its geometry is mapped to the existing Expressive shape scale, and
+turning the preset off restores standard M3 corners and type. Submission
+feedback uses the Material button's native progress slot, not a custom loader.
+Visual references: [Awwwards minimal design](https://www.awwwards.com/websites/minimal/),
+[forms and input](https://www.awwwards.com/websites/forms-and-input/) and
+[Google Design's Expressive research](https://design.google/library/expressive-material-design-google-research).

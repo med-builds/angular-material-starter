@@ -174,11 +174,42 @@ test('auth layout adapts to expanded windows and Expressive falls back to baseli
   await expect(section).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px$/);
   await page.setViewportSize({ width: 840, height: 800 });
   await expect(section).toHaveCSS('grid-template-columns', /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/);
-  await expect(section).toHaveCSS('border-top-left-radius', '48px');
+  const lead = section.locator('header');
+  await expect(lead).toHaveCSS('border-top-left-radius', '48px');
   const primary = page.getByRole('button', { name: 'Sign in', exact: true });
   await expect(primary).toHaveCSS('height', '56px');
   await page.evaluate(() => document.documentElement.removeAttribute('data-design'));
-  await expect(section).toHaveCSS('border-top-left-radius', '28px');
+  await expect(lead).toHaveCSS('border-top-left-radius', '28px');
   await expect(primary).toHaveCSS('height', '48px');
   await scan(page);
+});
+
+test('native Material submission progress keeps the action named and prevents duplicate requests', async ({
+  page,
+}) => {
+  await authPage(page, 'sign-in');
+  await page.getByRole('button', { name: 'Use sample account' }).click();
+  let requests = 0;
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/api/auth/login', async (route) => {
+    requests++;
+    await gate;
+    await route.continue();
+  });
+  const button = page.getByRole('button', { name: 'Sign in', exact: true });
+  await button.click();
+  try {
+    await expect(button).toHaveAttribute('aria-disabled', 'true');
+    await expect(button.locator('mat-spinner')).toBeVisible();
+    await expect(page.getByRole('form')).toHaveAttribute('aria-busy', 'true');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    expect(requests).toBe(1);
+  } finally {
+    release();
+  }
+  await expect(page.getByRole('link', { name: /My account/ })).toBeVisible();
 });

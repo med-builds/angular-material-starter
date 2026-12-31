@@ -15,6 +15,7 @@ import {
 import { MatButton } from '@angular/material/button';
 import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
 import { SESSION_AUTH_CONFIG } from '../../../../core/auth/config/session-auth-config';
 import { AuthSession } from '../../../../core/auth/data-access/auth-session';
@@ -31,6 +32,7 @@ import { AuthMode, AuthInput, authCopy } from '../../models/auth';
     MatLabel,
     MatSuffix,
     MatInput,
+    MatProgressSpinner,
     FormField,
     FormRoot,
     RouterLink,

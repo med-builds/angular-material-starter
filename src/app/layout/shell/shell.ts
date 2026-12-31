@@ -14,12 +14,16 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
       >Skip to main content</a
     >
     <header>
-      <div class="mx-auto flex min-h-16 max-w-4xl items-center justify-between gap-4 px-6">
+      <div
+        class="mx-auto flex min-h-16 items-center justify-between gap-4 px-6"
+        [class.max-w-4xl]="!authPage()"
+        [class.max-w-6xl]="authPage()"
+      >
         @if (authPage()) {
           <a
             routerLink="/"
             aria-label="Starter home"
-            class="inline-flex min-h-12 items-center rounded-sm type-title-lg text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            class="inline-flex min-h-12 items-center rounded-sm type-title-lg-emphasized text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >Starter</a
           >
         } @else {
@@ -42,7 +46,9 @@ import { SESSION_AUTH_CONFIG } from '../../core/auth/config/session-auth-config'
       #main
       id="main-content"
       tabindex="-1"
-      class="mx-auto max-w-4xl bg-surface p-6 text-on-surface"
+      class="mx-auto bg-surface p-6 text-on-surface"
+      [class.max-w-4xl]="!authPage()"
+      [class.max-w-6xl]="authPage()"
     >
       <router-outlet (activate)="focusPage(main)" />
     </main>
