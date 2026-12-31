@@ -4,6 +4,8 @@ A reusable, minimal Angular 22 application using Angular Material (Material 3)
 and Tailwind CSS v4. Standalone, zoneless, default OnPush, Vitest. Official
 support and built-in features first. Add only what a real feature needs.
 
+[Live starter demo](https://angular-material-starter.vercel.app)
+
 ## Run locally
 
 ```sh
@@ -14,6 +16,16 @@ npm test -- --watch=false
 npm run format:check
 npm run check
 ```
+
+## Continuous verification
+
+The GitHub Actions quality workflow runs `npm ci` and `npm run check` on
+standard hosted Ubuntu runners for public repositories, for pull requests,
+main-branch pushes, and manual runs. Private repositories skip the job by
+default to avoid runner costs. Set the repository variable
+`ENABLE_PRIVATE_CI` to `true` only if you choose to use private runner minutes.
+The Vercel project builds `main` automatically; configure a new host only
+when the app needs one.
 
 ## Start a new application from this starter
 
